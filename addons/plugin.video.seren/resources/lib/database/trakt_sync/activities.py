@@ -5,7 +5,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib.database import trakt_sync
-from resources.lib.database.trakt_sync import hidden
+from resources.lib.database.trakt_sync import hidden, reset_watching
 from resources.lib.modules.exceptions import ActivitySyncFailure
 from resources.lib.modules.global_lock import GlobalLock
 from resources.lib.modules.globals import g
@@ -517,6 +517,14 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 trakt_watched.extend(paged_items)
             if not trakt_watched:
                 return
+            # shows reset on Trakt (rewatch): Next Up counts only the episodes watched since the reset (see reset_watching)
+            reset_watching.save(
+                {
+                    int(show.get("trakt_id")): get(show, "reset_at")
+                    for show in trakt_watched
+                    if show.get("trakt_id") and get(show, "reset_at")
+                }
+            )
             self.insert_trakt_shows(trakt_watched)
             self._mill_if_needed(trakt_watched, self._queue_with_progress)
 
@@ -524,6 +532,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 "_episodes_watched",
                 ["trakt_show_id", "season", "episode", "last_watched_at", "watched"],
                 primary_key="trakt_show_id, season, episode",
+                column_types={"trakt_show_id": "INTEGER", "season": "INTEGER", "episode": "INTEGER"},
             ) as temp_table:
                 temp_table.insert_data(
                     [
@@ -593,6 +602,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 "_episodes_collected",
                 ["trakt_show_id", "season", "episode", "collected_at", "collected"],
                 primary_key="trakt_show_id, season, episode",
+                column_types={"trakt_show_id": "INTEGER", "season": "INTEGER", "episode": "INTEGER"},
             ) as temp_table:
                 temp_table.insert_data(
                     [
@@ -735,7 +745,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 )
 
             with self.create_temp_table(
-                "_episodes_rated", ["trakt_id", "user_rating"], primary_key="trakt_id"
+                "_episodes_rated", ["trakt_id", "user_rating"], primary_key="trakt_id", column_types={"trakt_id": "INT"}
             ) as temp_table:
                 temp_table.insert_data(
                     [

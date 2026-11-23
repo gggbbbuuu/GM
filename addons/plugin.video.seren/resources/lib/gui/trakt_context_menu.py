@@ -27,6 +27,7 @@ class TraktContextMenu:
 
         if scope == "trakt" and g.get_setting("trakt.auth") and g.get_bool_setting("trakt.enabled", False):
             self._handle_watched_options(item_information, item_type)
+            self._handle_unwatched_pickers("trakt", item_information, item_type)
             self._handle_collected_options(item_information, trakt_id, display_type)
             self._handle_watchlist_options(item_information, item_type, trakt_id)
             self._handle_favorited_options(item_information, item_type, trakt_id)
@@ -73,6 +74,14 @@ class TraktContextMenu:
                     },
                     g.get_language_string(30279): {
                         "method": self._mark_unwatched,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(31664): {
+                        "method": self._trakt_unwatched_seasons,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(31665): {
+                        "method": self._trakt_unwatched_episodes,
                         "info_key": "info",
                     },
                     g.get_language_string(30280): {
@@ -134,6 +143,22 @@ class TraktContextMenu:
                     watched_count = MDBListSyncDatabase().get_watched_episode_count(info.get("tmdb_id"))
                 watched = total > 0 and watched_count >= total
             self.dialog_list.append(g.get_language_string(30955 if watched else 30954))
+            self._handle_unwatched_pickers("mdblist", item_information, item_type)
+
+            # Collection and Watchlist (3.9.134), placed after the watched toggle like Trakt's own order (watched, collected,
+            # watchlisted). Gated on the local membership store only: the single applicable option, nothing before the
+            # first sync of that kind (no guessing, no live request).
+            if item_type in ("movie", "tvshow"):
+                from resources.lib.database.mdblist_membership import MDBListMembershipDatabase
+
+                member_type = "movie" if item_type == "movie" else "show"
+                membership = MDBListMembershipDatabase()
+                collected = membership.is_member("collection", member_type, info.get("tmdb_id"))
+                if collected is not None:
+                    self.dialog_list.append(g.get_language_string(30275 if collected else 30274).format(display_type))
+                watchlisted = membership.is_member("watchlist", member_type, info.get("tmdb_id"))
+                if watchlisted is not None:
+                    self.dialog_list.append(g.get_language_string(30277 if watchlisted else 30276))
 
             # Add to Custom List always shows (its picker has its own "New List..."
             # entry, see _mdblist_add_to_list, so it's never a dead end - and hiding it
@@ -159,12 +184,36 @@ class TraktContextMenu:
 
             options.update(
                 {
+                    g.get_language_string(30274).format(display_type): {
+                        "method": self._mdblist_add_to_collection,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(30275).format(display_type): {
+                        "method": self._mdblist_remove_from_collection,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(30276): {
+                        "method": self._mdblist_add_to_watchlist,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(30277): {
+                        "method": self._mdblist_remove_from_watchlist,
+                        "info_key": "info",
+                    },
                     g.get_language_string(30954): {
                         "method": self._mdblist_mark_watched,
                         "info_key": "info",
                     },
                     g.get_language_string(30955): {
                         "method": self._mdblist_mark_unwatched,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(31664): {
+                        "method": self._mdblist_unwatched_seasons,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(31665): {
+                        "method": self._mdblist_unwatched_episodes,
                         "info_key": "info",
                     },
                     g.get_language_string(31044): {
@@ -376,6 +425,8 @@ class TraktContextMenu:
             self.dialog_list.append(g.get_language_string(30284))
 
     def _handle_collected_options(self, item_information, trakt_id, display_type):
+        if item_information["info"]["mediatype"] == "episode":
+            return  # Trakt's collection holds movies and shows: on an episode the entry changed the whole show's collection state
         if item_information["info"]["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
 
@@ -390,6 +441,45 @@ class TraktContextMenu:
             self.dialog_list.append(g.get_language_string(30275).format(display_type))
         else:
             self.dialog_list.append(g.get_language_string(30274).format(display_type))
+
+    def _handle_unwatched_pickers(self, service, item_information, item_type):
+        """Unwatched Seasons / Unwatched Episodes, directly after the watched toggle of the Trakt and MDBList menus (shows, seasons and
+        episodes). Gated on that service's LOCAL data only: shown when it holds something watched for the show, no request is made."""
+        if item_type not in ("tvshow", "season", "episode"):
+            return
+        from resources.lib.modules import unwatched_picker
+
+        info = item_information["info"]
+        try:
+            if service == "trakt":
+                has_watched = unwatched_picker.trakt_has_watched(self._get_show_id(info))
+            else:
+                has_watched = unwatched_picker.mdblist_has_watched(
+                    info.get("tmdb_id") if item_type == "tvshow" else info.get("tmdb_show_id")
+                )
+        except Exception:
+            g.log_stacktrace()
+            return
+        if has_watched:
+            self.dialog_list.extend([g.get_language_string(31664), g.get_language_string(31665)])
+
+    def _run_unwatched_picker(self, service, info, kind):
+        from resources.lib.modules import unwatched_picker
+
+        api = self.trakt_api if service == "trakt" else self.mdblist_api
+        unwatched_picker.run(service, info, kind, api, f"{g.ADDON_NAME}: {self.header_text}")
+
+    def _trakt_unwatched_seasons(self, info):
+        self._run_unwatched_picker("trakt", info, "seasons")
+
+    def _trakt_unwatched_episodes(self, info):
+        self._run_unwatched_picker("trakt", info, "episodes")
+
+    def _mdblist_unwatched_seasons(self, info):
+        self._run_unwatched_picker("mdblist", info, "seasons")
+
+    def _mdblist_unwatched_episodes(self, info):
+        self._run_unwatched_picker("mdblist", info, "episodes")
 
     def _handle_watched_options(self, item_information, item_type):
         if item_type in ["movie", "episode"]:
@@ -1012,6 +1102,56 @@ class TraktContextMenu:
     def _mdblist_response_key(mediatype):
         return {"movie": "movies", "tvshow": "shows", "season": "seasons", "episode": "episodes"}.get(mediatype)
 
+    def _mdblist_add_to_watchlist(self, item_information):
+        self._mdblist_change_membership(item_information, "watchlist", True)
+
+    def _mdblist_remove_from_watchlist(self, item_information):
+        self._mdblist_change_membership(item_information, "watchlist", False)
+
+    def _mdblist_add_to_collection(self, item_information):
+        self._mdblist_change_membership(item_information, "collection", True)
+
+    def _mdblist_remove_from_collection(self, item_information):
+        self._mdblist_change_membership(item_information, "collection", False)
+
+    def _mdblist_change_membership(self, item_information, kind, add):
+        """Add / remove one movie or show to MDBList's watchlist or collection (3.9.134). watchlist/items/{add|remove} takes the
+        flat {movies|shows: [{tmdb}]} shape (cross_sync's helper), sync/collection and /remove the nested {ids: {tmdb}} shape.
+        The local membership store is written through on success, so the menu flips at once."""
+        mediatype = item_information["mediatype"]
+        tmdb_id = item_information.get("tmdb_id")
+        if mediatype not in ("movie", "tvshow") or not tmdb_id:
+            return
+        if kind == "watchlist":
+            from resources.lib.modules import cross_sync
+
+            payload = cross_sync._mdblist_flat_payload(item_information)  # pylint: disable=protected-access
+            path = "watchlist/items/add" if add else "watchlist/items/remove"
+        else:
+            payload = {("movies" if mediatype == "movie" else "shows"): [{"ids": {"tmdb": tmdb_id}}]}
+            path = "sync/collection" if add else "sync/collection/remove"
+        response = self.mdblist_api.post_json(path, payload)
+        if not response or response.get("error"):
+            g.notification(f"{g.ADDON_NAME}: {self.header_text}", g.get_language_string(30287))
+            g.log(f"MDBList {path} failed\nResponse: {response}", "warning")
+            return
+
+        from resources.lib.database.mdblist_membership import MDBListMembershipDatabase
+
+        member_type = "movie" if mediatype == "movie" else "show"
+        store = MDBListMembershipDatabase()
+        if add:
+            store.add(kind, member_type, int(tmdb_id))
+        else:
+            store.remove(kind, member_type, int(tmdb_id))
+        g.notification(
+            f"{g.ADDON_NAME}: {self.header_text}",
+            g.get_language_string(31049 if add else 31050).format("Watchlist" if kind == "watchlist" else "Collection"),
+        )
+        if not add:
+            g.container_refresh()
+        g.trigger_widget_refresh()
+
     def _mdblist_mark_watched(self, item_information):
         payload = self._info_to_mdblist_object(item_information)
         if payload is None:
@@ -1528,6 +1668,8 @@ class TraktContextMenu:
         )
         from resources.lib.modules import cross_sync
 
+        # Simkl hides the resume point of a finished item by itself; Seren's own copy of it stayed until the next sync
+        cross_sync.clear_resume_simkl(item_information)
         cross_sync.mirror_watched("simkl", item_information, True)
         g.trigger_widget_refresh()
 
@@ -1706,6 +1848,27 @@ class TraktContextMenu:
         g.container_refresh()
         g.trigger_widget_refresh()
 
+    def _simkl_live_playback_id(self, media_type, tmdb_id, season, number):
+        try:
+            entries = self.simkl_api.get_json("sync/playback")
+        except Exception:
+            return None
+        if isinstance(entries, dict):
+            entries = entries.get("items") or []
+        for entry in entries or []:
+            if entry.get("type") != media_type:
+                continue
+            if media_type == "movie":
+                ids = (entry.get("movie") or {}).get("ids") or {}
+            else:
+                episode = entry.get("episode") or {}
+                if episode.get("season") != season or episode.get("number") != number:
+                    continue
+                ids = (entry.get("show") or {}).get("ids") or {}
+            if str(ids.get("tmdb")) == str(tmdb_id):
+                return entry.get("id")
+        return None
+
     def _simkl_remove_playback_history(self, item_information):
         from resources.lib.database.simkl_sync import SimklSyncDatabase
 
@@ -1732,7 +1895,8 @@ class TraktContextMenu:
 
         cleared = False
         for row in rows:
-            playback_id = row["playback_id"]
+            # a row Seren wrote itself at a pause / stop (3.9.132) has no playback id: look it up in Simkl's live list
+            playback_id = row["playback_id"] or self._simkl_live_playback_id(media_type, tmdb_id, season, number)
             if not playback_id:
                 continue
             try:

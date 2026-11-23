@@ -3779,8 +3779,8 @@ msgid "External Cache Check"
 msgstr "External Cache Check"
 
 msgctxt "#30678"
-msgid "When enabled, uses Torrentio and DMM APIs to verify which torrents are actually cached on Real-Debrid before showing results. Reduces failed playback attempts. Disable to show all results without verification."
-msgstr "When enabled, uses Torrentio and DMM APIs to verify which torrents are actually cached on Real-Debrid before showing results. Reduces failed playback attempts. Disable to show all results without verification."
+msgid "When enabled, uses Torrentio (and MediaFusion, if configured) to verify which torrents are actually cached on Real-Debrid before showing results. Reduces failed playback attempts. Disable to show all results without verification."
+msgstr "When enabled, uses Torrentio (and MediaFusion, if configured) to verify which torrents are actually cached on Real-Debrid before showing results. Reduces failed playback attempts. Disable to show all results without verification."
 
 msgctxt "#30679"
 msgid "When enabled, uses AIOStreams API to verify which torrents are actually cached on AllDebrid before showing results. Reduces failed playback attempts. Disable to show all results without verification."
@@ -7469,3 +7469,195 @@ msgstr "Copy anime un-watches"
 msgctxt "#31631"
 msgid "Un-watching an anime episode on one service un-watches it on the others, by season entry and number: an episode you un-watch on Simkl is removed from Trakt and MDBList, and one you un-watch on Trakt or MDBList is removed from Simkl. Works only with Copy removals made elsewhere set to Also watched history and Anime episodes from Simkl On, and with the same guards (missing on two runs in a row and for three minutes, nothing removed when many vanish at once, an episode played again is kept). Log only writes what would be removed to the Kodi log. Whatever this is set to, an episode you un-watch on Simkl is not sent back from Trakt by Anime episodes to Simkl until you play it again on Trakt."
 msgstr "Un-watching an anime episode on one service un-watches it on the others, by season entry and number: an episode you un-watch on Simkl is removed from Trakt and MDBList, and one you un-watch on Trakt or MDBList is removed from Simkl. Works only with Copy removals made elsewhere set to Also watched history and Anime episodes from Simkl On, and with the same guards (missing on two runs in a row and for three minutes, nothing removed when many vanish at once, an episode played again is kept). Log only writes what would be removed to the Kodi log. Whatever this is set to, an episode you un-watch on Simkl is not sent back from Trakt by Anime episodes to Simkl until you play it again on Trakt."
+
+msgctxt "#31632"
+msgid "Auto-skip countdown (seconds)"
+msgstr "Auto-skip countdown (seconds)"
+
+msgctxt "#31633"
+msgid "How many seconds the Skip button counts down before an auto-skip happens by itself. Press Cancel to keep watching. Set to 0 to skip at once, without a countdown. Only applies to the segment types set to skip by themselves."
+msgstr "How many seconds the Skip button counts down before an auto-skip happens by itself. Press Cancel to keep watching. Set to 0 to skip at once, without a countdown. Only applies to the segment types set to skip by themselves."
+
+msgctxt "#31634"
+msgid "Stay seated card (films)"
+msgstr "Stay seated card (films)"
+
+msgctxt "#31635"
+msgid "When TMDB says a film has a scene during or after the credits, a card appears as the credits begin, with Keep watching and Stop. The Skip Credits button is not shown for those films. Needs TheIntroDB to know where the credits begin."
+msgstr "When TMDB says a film has a scene during or after the credits, a card appears as the credits begin, with Keep watching and Stop. The Skip Credits button is not shown for those films. Needs TheIntroDB to know where the credits begin."
+
+msgctxt "#31636"
+msgid "After the credits"
+msgstr "After the credits"
+
+msgctxt "#31637"
+msgid "Stay seated: there is one more scene"
+msgstr "Stay seated: there is one more scene"
+
+msgctxt "#31638"
+msgid "Stay seated: there is more to come"
+msgstr "Stay seated: there is more to come"
+
+msgctxt "#31639"
+msgid "This film has a scene during the credits."
+msgstr "This film has a scene during the credits."
+
+msgctxt "#31640"
+msgid "This film has a scene after the credits."
+msgstr "This film has a scene after the credits."
+
+msgctxt "#31641"
+msgid "This film has a scene during and after the credits."
+msgstr "This film has a scene during and after the credits."
+
+msgctxt "#31642"
+msgid "Keep watching"
+msgstr "Keep watching"
+
+msgctxt "#31643"
+msgid "Stop"
+msgstr "Stop"
+
+msgctxt "#31644"
+msgid "Prefetch sources for your next episode"
+msgstr "Prefetch sources for your next episode"
+
+msgctxt "#31645"
+msgid "While Kodi is idle, quietly scrape the torrent providers for the next episode of the shows you watched most recently (Trakt; MDBList and Simkl when Trakt has nothing to queue) - one show every 13-17 minutes, only when no results are stored for it yet - so playing it can start from the stored results. Needs the torrent cache. This setting never scrapes while a video is playing."
+msgstr "While Kodi is idle, quietly scrape the torrent providers for the next episode of the shows you watched most recently (Trakt; MDBList and Simkl when Trakt has nothing to queue) - one show every 13-17 minutes, only when no results are stored for it yet - so playing it can start from the stored results. Needs the torrent cache. This setting never scrapes while a video is playing."
+
+msgctxt "#31646"
+msgid "Prefetch the next episode while you watch"
+msgstr "Prefetch the next episode while you watch"
+
+msgctxt "#31647"
+msgid "About a minute into an episode, quietly scrape the torrent providers for the episode after it (the first of the next season at a season end), so the stored results are ready when it ends. Torrent search only: nothing is resolved or played. Uses some network while you stream. Needs the torrent cache."
+msgstr "About a minute into an episode, quietly scrape the torrent providers for the episode after it (the first of the next season at a season end), so the stored results are ready when it ends. Torrent search only: nothing is resolved or played. Uses some network while you stream. Needs the torrent cache."
+
+msgctxt "#31648"
+msgid "Torrent Probe Cache Check"
+msgstr "Torrent Probe Cache Check"
+
+msgctxt "#31649"
+msgid "Probe up to 10 unchecked torrents (best quality first) by adding each magnet to Real-Debrid and seeing whether it is already downloaded. Each probe is deleted again straight away. Skipped for background scrapes, while a video is playing and when Real-Debrid has few free download slots; pauses for ten minutes if Real-Debrid says too many requests. Torrents Real-Debrid blocks are remembered for 7 days."
+msgstr "Probe up to 10 unchecked torrents (best quality first) by adding each magnet to Real-Debrid and seeing whether it is already downloaded. Each probe is deleted again straight away. Skipped for background scrapes, while a video is playing and when Real-Debrid has few free download slots; pauses for ten minutes if Real-Debrid says too many requests. Torrents Real-Debrid blocks are remembered for 7 days."
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31650"
+msgid "MDBList - Recent Episodes"
+msgstr "MDBList - Recent Episodes"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31651"
+msgid "Episodes that aired in the last 14 days from the shows you recently watched or have on your MDBList watchlist"
+msgstr "Episodes that aired in the last 14 days from the shows you recently watched or have on your MDBList watchlist"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31652"
+msgid "MDBList - Upcoming Episodes"
+msgstr "MDBList - Upcoming Episodes"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31653"
+msgid "Episodes airing in the next 30 days from the shows you recently watched or have on your MDBList watchlist"
+msgstr "Episodes airing in the next 30 days from the shows you recently watched or have on your MDBList watchlist"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31654"
+msgid "MDBList - Watched Episodes"
+msgstr "MDBList - Watched Episodes"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31655"
+msgid "Episodes you have watched on MDBList one by one, newest first (a whole show or season marked watched on mdblist.com is not listed)"
+msgstr "Episodes you have watched on MDBList one by one, newest first (a whole show or season marked watched on mdblist.com is not listed)"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31656"
+msgid "MDBList - Unfinished Shows in Collection"
+msgstr "MDBList - Unfinished Shows in Collection"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31657"
+msgid "Shows in your MDBList collection that still have an aired episode you have not watched"
+msgstr "Shows in your MDBList collection that still have an aired episode you have not watched"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31658"
+msgid "Simkl - Recent Episodes"
+msgstr "Simkl - Recent Episodes"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31659"
+msgid "Episodes that aired in the last 14 days from the shows you are watching, plan to watch or recently watched on Simkl"
+msgstr "Episodes that aired in the last 14 days from the shows you are watching, plan to watch or recently watched on Simkl"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31660"
+msgid "Simkl - Upcoming Episodes"
+msgstr "Simkl - Upcoming Episodes"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31661"
+msgid "Episodes airing in the next 30 days from the shows you are watching, plan to watch or recently watched on Simkl"
+msgstr "Episodes airing in the next 30 days from the shows you are watching, plan to watch or recently watched on Simkl"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31662"
+msgid "Simkl - Watched Episodes"
+msgstr "Simkl - Watched Episodes"
+
+#: /resources/lib/gui/tvshowMenus.py
+msgctxt "#31663"
+msgid "Every TV episode you have watched on Simkl, newest first (anime is not included)"
+msgstr "Every TV episode you have watched on Simkl, newest first (anime is not included)"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31664"
+msgid "Unwatched Seasons"
+msgstr "Unwatched Seasons"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31665"
+msgid "Unwatched Episodes"
+msgstr "Unwatched Episodes"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31666"
+msgid "Seasons to mark as unwatched"
+msgstr "Seasons to mark as unwatched"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31667"
+msgid "Episodes to mark as unwatched"
+msgstr "Episodes to mark as unwatched"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31668"
+msgid "Season {} ({} watched)"
+msgstr "Season {} ({} watched)"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31669"
+msgid "Specials ({} watched)"
+msgstr "Specials ({} watched)"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31670"
+msgid "Season {} (marked watched as a whole)"
+msgstr "Season {} (marked watched as a whole)"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31671"
+msgid "Specials (marked watched as a whole)"
+msgstr "Specials (marked watched as a whole)"
+
+#: /resources/lib/modules/unwatched_picker.py
+msgctxt "#31672"
+msgid "Whole show (marked watched as a whole)"
+msgstr "Whole show (marked watched as a whole)"
+
+#: /resources/lib/gui/windows/calendar_context_menu.py
+msgctxt "#31673"
+msgid "No options are available for this item"
+msgstr "No options are available for this item"

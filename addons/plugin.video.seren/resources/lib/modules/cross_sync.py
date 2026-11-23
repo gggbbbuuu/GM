@@ -160,6 +160,58 @@ def mirror_watched(source, item_information, watched):
             g.log(f"cross_sync: failed to mirror watched={watched} from {source} to {target}: {e}", "error")
 
 
+def mirror_bulk_unwatched(source, show_tmdb_id, seasons, episodes, whole=False):
+    """One removal request per target for several seasons / episodes of ONE show (the Unwatched Seasons / Unwatched Episodes pickers,
+    resources/lib/modules/unwatched_picker.py): looping mirror_watched over the ticked items would be one write each and run into
+    Trakt's write rate limit. seasons = season numbers removed whole, episodes = {season: [numbers]}, whole = the show's whole history.
+    Local writes follow the same rule as the single-item mirror: only after the target answered."""
+    from resources.lib.modules import unwatched_picker
+
+    payload = unwatched_picker.tmdb_payload(show_tmdb_id, seasons, episodes, whole)
+    if payload is None:
+        return
+    for target in _targets(source):
+        try:
+            if target == "trakt":
+                _push_bulk_unwatched_to_trakt(payload, show_tmdb_id, seasons, episodes, whole)
+            elif target == "mdblist":
+                from resources.lib.indexers.mdblist import MDBListAPI
+
+                if MDBListAPI().post_json("sync/watched/remove", payload):
+                    unwatched_picker.mdblist_clear_local(show_tmdb_id, seasons, episodes, whole)
+            elif target == "simkl":
+                from resources.lib.indexers.simkl import SimklAPI
+
+                SimklAPI().post_json("sync/history/remove", payload)
+        except Exception as e:
+            g.log(f"cross_sync: failed to mirror a bulk unwatched removal from {source} to {target}: {e}", "error")
+
+
+def _push_bulk_unwatched_to_trakt(payload, show_tmdb_id, seasons, episodes, whole):
+    from resources.lib.indexers.trakt import TraktAPI
+
+    response = TraktAPI().post_json("sync/history/remove", payload)
+    if not response:
+        g.log("cross_sync: trakt bulk unwatched push got no response, skipping local write", "warning")
+        return
+    trakt_id = _resolve_trakt_id({"mediatype": "season", "tmdb_show_id": show_tmdb_id})
+    if not trakt_id:
+        return
+    from resources.lib.database.trakt_sync.shows import TraktSyncDatabase
+
+    db = TraktSyncDatabase()
+    if whole:
+        db.mark_show_watched(trakt_id, 0)
+        return
+    for season in seasons:
+        db.mark_season_watched(trakt_id, int(season), 0)
+    for season, numbers in episodes.items():
+        if int(season) in {int(s) for s in seasons}:
+            continue
+        for number in numbers:
+            db.mark_episode_unwatched(trakt_id, int(season), int(number))
+
+
 def _push_watched_to_trakt(item_information, watched):
     from resources.lib.indexers.trakt import TraktAPI
 
@@ -213,6 +265,7 @@ def _push_watched_to_mdblist(item_information, watched):
         from resources.lib.database.mdblist_sync import MDBListSyncDatabase
 
         MDBListSyncDatabase().write_watched_locally(item_information["mediatype"], item_information)
+        clear_resume_mdblist(item_information)
 
 
 def _push_watched_to_simkl(item_information, watched):
@@ -221,7 +274,72 @@ def _push_watched_to_simkl(item_information, watched):
     payload = _ids_payload(item_information)
     if payload is None:
         return
-    SimklAPI().post_json("sync/history" if watched else "sync/history/remove", payload)
+    response = SimklAPI().post_json("sync/history" if watched else "sync/history/remove", payload)
+    if watched and response:
+        clear_resume_simkl(item_information)
+
+
+def _resume_key(item_information):
+    """(media_type, tmdb_id, season, number) of a movie or an episode (the tmdb id of an episode is its show's), else None."""
+    mediatype = item_information.get("mediatype")
+    if mediatype == "movie":
+        key = ("movie", item_information.get("tmdb_id"), None, None)
+    elif mediatype == "episode":
+        key = ("episode", item_information.get("tmdb_show_id"), item_information.get("season"), item_information.get("episode"))
+    else:
+        return None
+    return key if key[1] and (key[0] == "movie" or (key[2] is not None and key[3] is not None)) else None
+
+
+def clear_resume_mdblist(item_information):
+    """A finished movie / episode must not keep a resume point on the target it was mirrored to as watched: MDBList's sync/watched
+    leaves the resume entry in place (only scrobble/stop clears it), so the item stayed in its In Progress list with its old
+    percentage (TMDb Helper 7.0.91). Clears the entry on the server and the local bookmark. Failures are logged only."""
+    key = _resume_key(item_information)
+    if key is None:
+        return
+    try:
+        from resources.lib.database.mdblist_sync import MDBListSyncDatabase
+        from resources.lib.indexers.mdblist import MDBListAPI
+
+        api = MDBListAPI()
+        playback = api.get_json("sync/playback")
+        if isinstance(playback, dict):
+            playback = playback.get("items")
+        if isinstance(playback, list):
+            for entry in playback:
+                if not isinstance(entry, dict) or entry.get("id") is None:
+                    continue
+                if key[0] == "movie":
+                    if str(((entry.get("movie") or {}).get("ids") or {}).get("tmdb")) != str(key[1]):
+                        continue
+                else:
+                    episode = entry.get("episode") or {}
+                    if (
+                        str(((entry.get("show") or {}).get("ids") or {}).get("tmdb")) != str(key[1])
+                        or episode.get("season") != key[2]
+                        or episode.get("number") != key[3]
+                    ):
+                        continue
+                api.post_json("scrobble/clear", {"id": entry["id"]})
+        MDBListSyncDatabase().remove_bookmark(key[1], key[0], key[2], key[3])
+    except Exception as e:
+        g.log(f"cross_sync: could not clear the MDBList resume point of a mirrored watched mark: {e}", "warning")
+
+
+def clear_resume_simkl(item_information):
+    """Simkl hides the playback entry of an item marked watched by itself, but Seren's local bookmark row stayed until the next
+    sync (up to 15 minutes): the movie / episode kept its old percentage in the In Progress list. Local row only: a DELETE right
+    after the history write would run into Simkl's 20 s write lock."""
+    key = _resume_key(item_information)
+    if key is None:
+        return
+    try:
+        from resources.lib.database.simkl_sync import SimklSyncDatabase
+
+        SimklSyncDatabase().remove_bookmark(key[1], key[0], key[2], key[3])
+    except Exception as e:
+        g.log(f"cross_sync: could not clear the Simkl resume point of a mirrored watched mark: {e}", "warning")
 
 
 # endregion

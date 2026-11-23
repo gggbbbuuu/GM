@@ -1,6 +1,6 @@
 from resources.lib.common.thread_pool import ThreadPool
 from resources.lib.database import trakt_sync
-from resources.lib.database.trakt_sync import _list_cache_key, list_cache_get, list_cache_set
+from resources.lib.database.trakt_sync import _list_cache_key, list_cache_get, list_cache_set, reset_watching
 from resources.lib.modules.globals import g
 from resources.lib.modules.guard_decorators import guard_against_none
 from resources.lib.modules.guard_decorators import guard_against_none_or_empty
@@ -553,14 +553,23 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                              INNER JOIN seasons AS se
                                         ON se.trakt_id = e.trakt_season_id
                              INNER JOIN shows AS s ON s.trakt_id = e.trakt_show_id
+                             -- absoluteNumber: regular episodes up to and including this one (specials, season 0, are not
+                             -- counted; a special counts the specials up to it). The old season * 10 + number key counted the
+                             -- specials and mis-ordered seasons of 10 or more episodes (Seren 3.9.113).
                              INNER JOIN (SELECT e.trakt_show_id, count(DISTINCT e.trakt_id) AS absoluteNumber
                                          FROM episodes AS e
                                                   INNER JOIN (SELECT e.trakt_show_id,
-                                                                     (e.season * 10 + e.number) AS identifier
+                                                                     e.season AS season,
+                                                                     e.number AS number
                                                               FROM episodes AS e
                                                               WHERE e.trakt_id = {trakt_id}) AS agg
                                                              ON agg.trakt_show_id = e.trakt_show_id
-                                                                 AND agg.identifier >= (e.season * 10 + number)
+                                                                 AND ((agg.season = 0 AND e.season = 0
+                                                                       AND e.number <= agg.number)
+                                                                      OR (agg.season > 0 AND e.season > 0
+                                                                          AND (e.season < agg.season
+                                                                               OR (e.season = agg.season
+                                                                                   AND e.number <= agg.number))))
                                          GROUP BY e.trakt_show_id) AS a
                                         ON a.trakt_show_id = e.trakt_show_id
                     WHERE e.trakt_id = {trakt_id}
@@ -1018,6 +1027,11 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
             order_by = "ORDER BY inner_episodes.last_watched_at DESC"
         else:
             order_by = "ORDER BY e.air_date DESC"
+        # A show reset on Trakt (rewatch) only counts the episodes watched since the reset; with no reset these are the plain
+        # `watched >= 1` / `watched = 0` conditions.
+        resets = reset_watching.load()
+        watched_plain = reset_watching.watched_sql(resets)
+        unwatched_e = reset_watching.unwatched_sql(resets, "e.")
         query = f"""
             SELECT e.trakt_id,
                    e.number  AS episode_x,
@@ -1063,7 +1077,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                                                                                           Max(last_watched_at)
                                                                                                 AS last_watched_at
                                                                                    FROM episodes
-                                                                                   WHERE watched >= 1 AND season > 0
+                                                                                   WHERE {watched_plain} AND season > 0
                                                                                    GROUP BY trakt_show_id, season
                                                                        ) AS mw_ep
                                                                           ON mw_se.trakt_show_id = mw_ep.trakt_show_id
@@ -1072,14 +1086,14 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                                                             ON e.trakt_show_id = mw.trakt_show_id
                                                   WHERE (e.season = mw.max_watched_season AND
                                                          e.number = mw.max_watched_episode_number + 1
-                                                      AND watched = 0)
+                                                      AND {unwatched_e})
                                                      OR (e.season = mw.max_watched_season + 1 AND e.number = 1)
                                                   GROUP BY e.trakt_show_id) AS nw
                                                  ON (e.trakt_show_id == nw.trakt_show_id
                                                      AND e.season == nw.season
                                                      AND e.number >= nw.number)
                                  WHERE e.season > 0
-                                   AND watched = 0
+                                   AND {unwatched_e}
                                    AND e.trakt_show_id NOT IN (SELECT trakt_id AS trakt_show_id
                                                                FROM hidden
                                                                WHERE SECTION IN ('progress_watched'))
@@ -1094,6 +1108,31 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
             """
 
         return self.wrap_in_trakt_object(self.fetchall(query))
+
+    def get_following_episode(self, trakt_id):
+        """The aired, non-special episode right after the given episode: the next number in its season, else episode 1 of
+        the next season (the row must be in the local episodes table; a season Trakt has not listed yet gives None).
+        Season/number come from the database columns, not from info (which can hold TMDb absolute numbering).
+        :param trakt_id: Trakt ID of the episode
+        :return: dict with trakt_id, trakt_show_id, trakt_season_id, or None
+        """
+        current = self.fetchone(
+            "SELECT trakt_show_id, season, number FROM episodes WHERE trakt_id=?", (int(trakt_id),)
+        )
+        if not current or not current.get("season"):
+            return None
+        return self.fetchone(
+            """
+            SELECT trakt_id, trakt_show_id, trakt_season_id
+            FROM (SELECT trakt_id, trakt_show_id, trakt_season_id, air_date
+                  FROM episodes
+                  WHERE trakt_show_id = ? AND season > 0 AND (season > ? OR (season = ? AND number > ?))
+                  ORDER BY season, number
+                  LIMIT 1)
+            WHERE Datetime(air_date) < Datetime(?)
+            """,
+            (current["trakt_show_id"], current["season"], current["season"], current["number"], self._get_aired_cutoff()),
+        )
 
     def get_watched_episodes(self, page=1):
         """

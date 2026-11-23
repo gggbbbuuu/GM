@@ -388,6 +388,24 @@ class Menus:
                 menu_item=g.create_icon_dict("shows_watched", g.ICONS_PATH),
             )
             g.add_directory_item(
+                g.get_language_string(31650),
+                action="mdblistRecentEpisodes",
+                description=g.get_language_string(31651),
+                menu_item=g.create_icon_dict("shows_recent", g.ICONS_PATH),
+            )
+            g.add_directory_item(
+                g.get_language_string(31652),
+                action="mdblistUpcomingEpisodes",
+                description=g.get_language_string(31653),
+                menu_item=g.create_icon_dict("shows_update", g.ICONS_PATH),
+            )
+            g.add_directory_item(
+                g.get_language_string(31656),
+                action="mdblistUnfinishedShows",
+                description=g.get_language_string(31657),
+                menu_item=g.create_icon_dict("shows_progress", g.ICONS_PATH),
+            )
+            g.add_directory_item(
                 g.get_language_string(30996),
                 action="mdblistMyLists",
                 mediatype="shows",
@@ -407,6 +425,12 @@ class Menus:
                 mediatype="shows",
                 description=g.get_language_string(31064),
                 menu_item=g.create_icon_dict("list_trakt", g.ICONS_PATH),
+            )
+            g.add_directory_item(
+                g.get_language_string(31654),
+                action="mdblistWatchedEpisodes",
+                description=g.get_language_string(31655),
+                menu_item=g.create_icon_dict("shows_watched", g.ICONS_PATH),
             )
         if g.get_setting('simkl.auth') and g.get_bool_setting('simkl.enabled'):
             g.add_directory_item(
@@ -455,6 +479,24 @@ class Menus:
                 g.get_language_string(31107),
                 action="simklRecentShows",
                 description=g.get_language_string(31108),
+                menu_item=g.create_icon_dict("shows_watched", g.ICONS_PATH),
+            )
+            g.add_directory_item(
+                g.get_language_string(31658),
+                action="simklRecentEpisodes",
+                description=g.get_language_string(31659),
+                menu_item=g.create_icon_dict("shows_recent", g.ICONS_PATH),
+            )
+            g.add_directory_item(
+                g.get_language_string(31660),
+                action="simklUpcomingEpisodes",
+                description=g.get_language_string(31661),
+                menu_item=g.create_icon_dict("shows_update", g.ICONS_PATH),
+            )
+            g.add_directory_item(
+                g.get_language_string(31662),
+                action="simklWatchedEpisodes",
+                description=g.get_language_string(31663),
                 menu_item=g.create_icon_dict("shows_watched", g.ICONS_PATH),
             )
         g.close_directory(g.CONTENT_MENU)
@@ -724,13 +766,12 @@ class Menus:
 
     @trakt_auth_guard
     def my_recent_episodes(self):
+        from resources.lib.modules.calendar_data import fetch_my_calendar_days
+
         hidden_shows = self.hidden_database.get_hidden_items("calendar", "tvshow")
-        date_string = datetime.datetime.now() - datetime.timedelta(days=13)
-        trakt_list = self.trakt_api.get_json(
-            f"calendars/my/shows/{date_string.strftime('%Y-%m-%d')}/14", extended="full", pull_all=True
-        )
-        if trakt_list is None:
-            trakt_list = []
+        # By each episode's own air day, not by where Trakt's calendar index files it (3.9.142: an episode airing next
+        # week could sit under last week's date and show here as a future-dated row).
+        trakt_list = fetch_my_calendar_days(self.trakt_api, datetime.date.today() - datetime.timedelta(days=13), 14)
         trakt_list = sorted(
             [i for i in trakt_list if i.get("trakt_show_id") not in hidden_shows],
             key=lambda t: (t.get("first_aired") or ""),
@@ -741,12 +782,13 @@ class Menus:
 
     @trakt_auth_guard
     def my_upcoming_episodes(self):
-        tomorrow = g.datetime_to_string(datetime.date.today() + datetime.timedelta(days=1))
-        upcoming_episodes = self.trakt_api.get_json(
-            f"calendars/my/shows/{tomorrow}/30", extended="full", pull_all=True
+        from resources.lib.modules.calendar_data import fetch_my_calendar_days
+
+        # By each episode's own air day (3.9.142): the calendar index can file an episode a week before it airs, which
+        # left it out of this list.
+        upcoming_episodes = fetch_my_calendar_days(
+            self.trakt_api, datetime.date.today() + datetime.timedelta(days=1), 30
         )
-        if upcoming_episodes is None:
-            upcoming_episodes = []
         start = (g.PAGE - 1) * self.page_limit
         page_slice = upcoming_episodes[start : start + self.page_limit]
         self.list_builder.mixed_episode_builder(

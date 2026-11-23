@@ -172,6 +172,10 @@ _ROUTE_TABLE = {
     # --- MDBList menus ---
     "mdblistRecentMovies":       _menu("resources.lib.gui.mdblistMenus", "recent_movies"),
     "mdblistRecentShows":        _menu("resources.lib.gui.mdblistMenus", "recent_shows"),
+    "mdblistRecentEpisodes":     _menu("resources.lib.gui.mdblistMenus", "recent_episodes"),
+    "mdblistUpcomingEpisodes":   _menu("resources.lib.gui.mdblistMenus", "upcoming_episodes"),
+    "mdblistWatchedEpisodes":    _menu("resources.lib.gui.mdblistMenus", "watched_episodes"),
+    "mdblistUnfinishedShows":    _menu("resources.lib.gui.mdblistMenus", "unfinished_collection_shows"),
     "mdblistNextUp":             _menu("resources.lib.gui.mdblistMenus", "next_up"),
     "mdblistInProgressMovies":   _menu("resources.lib.gui.mdblistMenus", "in_progress_movies"),
     "mdblistInProgressEpisodes": _menu("resources.lib.gui.mdblistMenus", "in_progress_episodes"),
@@ -196,6 +200,9 @@ _ROUTE_TABLE = {
     # --- Simkl menus ---
     "simklRecentMovies":         _menu("resources.lib.gui.simklMenus", "recent_movies"),
     "simklRecentShows":          _menu("resources.lib.gui.simklMenus", "recent_shows"),
+    "simklRecentEpisodes":       _menu("resources.lib.gui.simklMenus", "recent_episodes"),
+    "simklUpcomingEpisodes":     _menu("resources.lib.gui.simklMenus", "upcoming_episodes"),
+    "simklWatchedEpisodes":      _menu("resources.lib.gui.simklMenus", "watched_episodes"),
     "simklInProgressMovies":     _menu("resources.lib.gui.simklMenus", "in_progress_movies"),
     "simklInProgressEpisodes":   _menu("resources.lib.gui.simklMenus", "in_progress_episodes"),
     "simklNextUp":               _menu("resources.lib.gui.simklMenus", "next_up"),
@@ -231,6 +238,7 @@ _ROUTE_TABLE = {
     "titleSubsClearAll":         _func("resources.lib.database.titleSubs", "title_subs_clear_all"),
     # --- Anime Skip ---
     "showSkipIntro":             _func("resources.lib.modules.player", "show_skip_intro_dialog"),
+    "showStaySeated":            _func("resources.lib.modules.player", "show_stay_seated_dialog"),
 
     # --- Providers ---
     "installProviders":     _call("resources.lib.modules.providers.install_manager", "ProviderInstallManager", "install_package", "action_args"),
@@ -453,12 +461,30 @@ def dispatch(params):
         item_information = helpers.SourcesHelper._get_item_information_for_play(action_args)
         if not item_information:
             g.log("getSources: Unable to identify item (missing or unresolvable Trakt ID)", "warning")
+            g.reset_playback_result()
+            g.set_playback_result_for_unidentified(action_args, "failed")
             g.cancel_playback()
+            # After cancel_playback: it closes every dialog, which would close a toast shown before it
+            g.notification(g.ADDON_NAME, "Not found in Trakt's data")   # short: this skin's pop-up shows one line and cuts a longer text off
+            return
+        # A request for the item that is already starting (see claim_play_start below) is turned away before it can touch
+        # anything: the playlist branch further down can clear and rebuild the playlist and call Player.play(PLAYLIST), which
+        # would stop the stream the first request is opening. The claim itself is written only after that branch (it re-invokes
+        # this action for the same item on purpose), so the re-invocation is never mistaken for a duplicate.
+        duplicate_age = g.duplicate_play_age(item_information)
+        if duplicate_age is not None:
+            g.log(
+                f"Duplicate play request for the same item {duplicate_age:.1f}s after the first one - ignored, "
+                f"the first request is still starting playback",
+                "warning",
+            )
+            g.reject_duplicate_play()
             return
         g.reset_playback_result()
         smart_play = SmartPlay(item_information)
         background = None
         resolver_window = None
+        play_token = ""
 
         try:
             # Check to confirm user has a debrid provider authenticated and enabled
@@ -480,7 +506,23 @@ def dispatch(params):
                 xbmc.Player().play(g.PLAYLIST)
                 return
 
-            resume_time = smart_play.handle_resume_prompt(resume, force_resume_off, force_resume_on, force_resume_check)
+            # A second request for the item that is already starting (double click, impatient second press, another add-on
+            # asking again) must not start a second scrape + watchdog: two watchdogs on one item restart the stream under each
+            # other and both scrobble / smart-delete. Placed after the playlist branch above, which re-invokes this action for
+            # the same item on purpose.
+            play_token, play_start_age = g.claim_play_start(item_information)
+            if play_token is None:
+                g.log(
+                    f"Duplicate play request for the same item {play_start_age:.1f}s after the first one - ignored, "
+                    f"the first request is still starting playback",
+                    "warning",
+                )
+                g.reject_duplicate_play()
+                return
+
+            resume_time = smart_play.handle_resume_prompt(
+                resume, force_resume_off, force_resume_on, force_resume_check, item_information=item_information
+            )
             background = helpers.show_persistent_window_if_required(item_information)
             # Clear out last resolved title for a show if we are doing a rescrape
             if overwrite_cache and item_information['info']['mediatype'] == g.MEDIA_EPISODE:
@@ -613,8 +655,12 @@ def dispatch(params):
                     if sources2:
                         if watchdog_enabled:
                             from resources.lib.modules.playback_watchdog import PlaybackWatchdog
+                            # Continue the first pass, don't restart it: values only, so the old Player instance can go
+                            carry = (watchdog.attempts_made, set(watchdog.failed_titles))
                             watchdog = PlaybackWatchdog()
-                            stream_link = watchdog.attempt_playback(sources2, ii2, pack_select, resume_time=resume_time)
+                            stream_link = watchdog.attempt_playback(
+                                sources2, ii2, pack_select, resume_time=resume_time, carry=carry
+                            )
                             _release_title = None
                             if isinstance(stream_link, tuple):
                                 stream_link, _release_title = stream_link
@@ -715,6 +761,10 @@ def dispatch(params):
             if not stream_link:
                 raise NoPlayableSourcesException
 
+            # The stream is chosen and playing (or about to be handed to Kodi): the start-up phase is over, so a new request
+            # for this item - a deliberate restart - is no longer a duplicate. Released again in the finally below if we never get here.
+            g.release_play_start(play_token)
+
             try:
                 from resources.lib.modules import player as _player_module
                 seren_player = _player_module.SerenPlayer()
@@ -808,6 +858,8 @@ def dispatch(params):
                 pass
 
             g.cancel_playback()
+        finally:
+            g.release_play_start(play_token)
 
     elif action == "preScrape":
 
@@ -851,12 +903,28 @@ def dispatch(params):
 
         item_information = tools.get_item_information(action_args)
         if item_information:
-            g.log(f"Stale refresh: re-scraping trakt id {item_information.get('trakt_id')}", "info")
-            refresher = Sources(item_information, background_refresh=True)
+            # reason=prefetch (idle) / prefetch_next (queued by the player) come from modules/prefetch.py: own log
+            # wording, re-checked when the scrape starts (a queued scrape can be minutes old), no pop-ups
+            reason = params.get("reason")
+            label = "Prefetch" if reason in ("prefetch", "prefetch_next") else "Stale refresh"
+            if label == "Prefetch":
+                from resources.lib.database.torrentCache import TorrentCache
+                from resources.lib.modules.prefetch import skip_reason
+
+                why = skip_reason(reason, xbmc.Player().isPlayingVideo(), bool(TorrentCache().get_torrents(item_information)))
+                if why == "playing":
+                    g.log("Prefetch: a video is playing now - skipped, the next cycle tries again", "info")
+                    g.clear_runtime_setting(f"prefetch.{item_information.get('trakt_id')}")
+                    return
+                if why == "stored":
+                    g.log("Prefetch: results are stored now - skipped", "info")
+                    return
+            g.log(f"{label}: re-scraping trakt id {item_information.get('trakt_id')}", "info")
+            refresher = Sources(item_information, background_refresh=True, quiet=label == "Prefetch")
             refresher.get_sources()
             newest = refresher.torrent_cache.get_episode_release_expiry(item_information)
             g.log(
-                f"Stale refresh completed: {len(refresher.sources_information['allTorrents'])} torrents found, "
+                f"{label} completed: {len(refresher.sources_information['allTorrents'])} torrents found, "
                 + (
                     f"newest stored release for the episode now expires in {(newest - time.time()) / 3600:.0f}h"
                     if newest
@@ -1156,6 +1224,11 @@ def dispatch(params):
         from resources.lib.modules.player import show_skip_intro_dialog
 
         show_skip_intro_dialog()
+
+    elif action == "showStaySeated":
+        from resources.lib.modules.player import show_stay_seated_dialog
+
+        show_stay_seated_dialog()
 
     elif action == "openSettings":
         xbmc.executebuiltin(f"Addon.OpenSettings({g.ADDON_ID})")

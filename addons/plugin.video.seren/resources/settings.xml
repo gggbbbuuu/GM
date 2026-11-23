@@ -1808,6 +1808,19 @@
 					</dependencies>
 					<control type="toggle"/>
 				</setting>
+				<setting id="realdebrid.torrentprobe" type="boolean" label="31648" help="31649" parent="">
+					<level>0</level>
+					<default>false</default>
+					<dependencies>
+						<dependency type="visible">
+							<and>
+								<condition operator="is" setting="realdebrid.enabled">true</condition>
+								<condition operator="is" setting="rd.torrents">true</condition>
+							</and>
+						</dependency>
+					</dependencies>
+					<control type="toggle"/>
+				</setting>
 				<setting id="realdebrid.storeall" type="boolean" label="30886" help="30893" parent="">
 					<level>0</level>
 					<default>false</default>
@@ -2894,6 +2907,26 @@
 				<setting id="general.torrentCache" type="boolean" label="30111" help="31317">
 					<level>0</level>
 					<default>true</default>
+					<control type="toggle"/>
+				</setting>
+				<setting id="scraping.prefetchNextUp" type="boolean" label="31644" help="31645">
+					<level>0</level>
+					<default>true</default>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="general.torrentCache">true</condition>
+						</dependency>
+					</dependencies>
+					<control type="toggle"/>
+				</setting>
+				<setting id="scraping.prefetchWhilePlaying" type="boolean" label="31646" help="31647">
+					<level>0</level>
+					<default>true</default>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="general.torrentCache">true</condition>
+						</dependency>
+					</dependencies>
 					<control type="toggle"/>
 				</setting>
 				<setting id="general.timeout" type="integer" label="30112" help="31318">
@@ -4325,6 +4358,11 @@
 					<default>false</default>
 					<control type="toggle"/>
 				</setting>
+				<setting id="skip.staySeated" type="boolean" label="31634" help="31635">
+					<level>0</level>
+					<default>true</default>
+					<control type="toggle"/>
+				</setting>
 				<setting id="skip.preview" type="boolean" label="30903" help="30904">
 					<level>0</level>
 					<default>false</default>
@@ -4349,6 +4387,16 @@
 					<level>0</level>
 					<default>false</default>
 					<control type="toggle"/>
+				</setting>
+				<setting id="skip.autoCountdown" type="integer" label="31632" help="31633">
+					<level>0</level>
+					<default>5</default>
+					<constraints>
+						<minimum>0</minimum>
+						<step>1</step>
+						<maximum>15</maximum>
+					</constraints>
+					<control type="slider" format="integer"/>
 				</setting>
 				<setting id="skip.offset" type="integer" label="30907" help="30908">
 					<level>0</level>
