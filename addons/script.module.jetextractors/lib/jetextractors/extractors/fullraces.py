@@ -78,6 +78,31 @@ def _fetch_fullraces_html(url, referer=None):
     xbmc.log('[FullRacesHTTP] No usable HTML for path={}'.format(path), xbmc.LOGERROR)
     return ''
 
+
+# FullRaces uses broad year URLs (/2026, /2025) for its "F1 2026/2025"
+# menus. The year pages contain other motorsports, so filter these menus only.
+# Leave older, dedicated F1 archives untouched; their post titles may omit F1.
+_FORMULA_ONE_ARCHIVE_PATHS = frozenset(('/2026', '/2025'))
+
+
+def _is_formula_one_post(title, link_url):
+    """Accept F1-labelled posts; reject MotoGP, NASCAR and other sports.
+
+    Use both the visible title and the post's own URL, not the category URL.
+    This keeps F1 sessions and features such as Paddock Uncut and press
+    conferences when their titles explicitly identify Formula 1.
+    """
+    from urllib.parse import urlparse
+    import re
+    text = '{} {}'.format(title, urlparse(link_url).path).lower()
+    # The website gives F1 Academy its own category; do not mix it into F1.
+    if re.search(r'(?<![a-z0-9])f1[\s_-]*academy(?![a-z0-9])', text):
+        return False
+    return bool(re.search(
+        r'(?<![a-z0-9])f1(?![a-z0-9])|(?<![a-z0-9])formula[\s_-]*(?:1|one)(?![a-z0-9])',
+        text
+    ))
+
 class FullRaces(JetExtractor):
     domains = ["fullraces.com"]
     name = "Fullraces"
@@ -154,60 +179,46 @@ class FullRaces(JetExtractor):
             return items
 
         base_url = "https://fullraces.com"
-        # Fallback paths checked against FullRaces on 25 October 2026.
-        category_fallback = (
-            ("Formula 1 2026", "/2026"),
-            ("Formula 1 2025", "/2025"),
-            ("Formula 1 2024", "/watch/formula_1/formula_1_2024/21"),
-            ("Formula 1 2023", "/f1-2023"),
-            ("Formula 1 2022", "/formula1-2022"),
-            ("Formula 1 2021", "/formula1-2021"),
-            ("Formula 1 2020", "/f1-2020"),
-            ("Formula 1 2019", "/f1-2019"),
-            ("F1 Archive Races", "/f1-archive-races"),
-            ("NASCAR", "/nascar"),
-            ("IndyCar", "/indycar"),
-            ("WSBK", "/wsbk"),
-            ("WRC", "/wrc"),
-            ("Formula 2", "/f2-full-races"),
-            ("Formula 3", "/f3-full-races"),
-            ("Formula E", "/formula-e"),
-            ("F1 Academy", "/f1-academy"),
-        )
-
         if not params:
-            try:
-                response = _fetch_fullraces_html(base_url)
-                xbmc.log("[FullRacesDiag 3.3.33] homepage fetch returned {} chars".format(len(response or '')), xbmc.LOGWARNING)
-                soup = bs(response or '', 'html.parser')
-                menu = soup.select_one('ul#list_cat')
-                # The old menu selector may be removed; avoid a None.select crash.
-                if menu is not None:
-                    for li in menu.select('li'):
-                        if li.get('class'):
-                            continue  # preserve original exclusion of section headers
-                        a = li.find('a', href=True)
-                        if a is None:
-                            continue
-                        name = a.get_text(' ', strip=True)
-                        destination = urlparse(urljoin(base_url + '/', a['href']))
-                        if (not name or destination.hostname not in
-                                ('fullraces.com', 'www.fullraces.com')):
-                            continue
-                        href = destination.path or '/'
-                        if not any(item.params['href'] == href for item in items):
-                            items.append(JetItem(title=name, links=[], params={'href': href}))
-            except Exception as exc:
-                xbmc.log('[FullRacesDiag 3.3.33] Category fetch failed ({}: {}); using fallback'.format(
-                    type(exc).__name__, exc), xbmc.LOGERROR)
-
-            if not items:
-                xbmc.log('[FullRacesDiag 3.3.33] Category menu absent; using fallback list', xbmc.LOGWARNING)
-                for name, path in category_fallback:
-                    items.append(JetItem(title=name, links=[], params={'href': path}))
-            xbmc.log('[FullRacesDiag 3.3.33] returning {} categories'.format(len(items)), xbmc.LOGWARNING)
+            from ..util.live_site_nav import categories_from_html, default_categories
+            # /2025 returned full live HTML through Go in the Linux test.
+            # It carries the same sitewide category navigation as the homepage.
+            live_nav = _fetch_fullraces_html(base_url + '/2025', referer=base_url)
+            categories = categories_from_html(live_nav, 'fullraces.com')
+            if not categories:
+                categories = default_categories('fullraces.com')
+                xbmc.log('[FullRacesArchive] live navigation unavailable; using menu paths',
+                         xbmc.LOGWARNING)
+            # Keep RSS support for internal use, but do not show a separate
+            # 'Latest Replays (LIVE RSS)' entry in the FullRaces menu.
+            # The site's /other archive carries MotoGP replays but its main
+            # menu omits MotoGP. Add a dedicated filtered view without
+            # reintroducing the mixed year pages or the RSS menu item.
+            has_motogp_menu = any(name.strip().lower() == 'motogp' for name, _ in categories)
+            for index, (name, category_path) in enumerate(categories):
+                items.append(JetItem(title=name, links=[], params={'href': category_path}))
+                if index == 0 and not has_motogp_menu:
+                    items.append(JetItem(title='MotoGP', links=[],
+                                         params={'href': '/other', 'category_filter': 'motogp'}))
+            xbmc.log('[FullRacesArchive] categories={}'.format(len(items)), xbmc.LOGINFO)
             return items
 
+        if params.get('source') == 'rss':
+            from ..util.live_rss import fetch_live_rss
+            posts = fetch_live_rss('fullraces.com')
+            if posts is None:
+                return [JetItem('Live RSS unavailable', links=[])]
+            for entry in posts:
+                if self.progress_update(progress, entry['title']):
+                    return items
+                items.append(JetItem(entry['title'],
+                                     links=[JetLink(entry['url'], links=True)],
+                                     icon=entry['icon']))
+            xbmc.log('[FullRacesRSS] latest={}'.format(len(items)), xbmc.LOGINFO)
+            return items or [JetItem('Live RSS returned no posts', links=[])]
+
+        # Every season/category, including 2026, uses full LIVE site HTML.
+        # The original parser and pagination below are retained.
         href = params.get('href', '')
         category = urlparse(urljoin(base_url + '/', href))
         if category.hostname not in ('fullraces.com', 'www.fullraces.com'):
@@ -217,9 +228,9 @@ class FullRaces(JetExtractor):
             page = max(1, int(params.get('page', 1)))
         except (TypeError, ValueError):
             page = 1
-        # uCoz pagination uses '?page2=', '?page3=', ... (not '?page=2').
+        # The actual uCoz page controls use '?page2', '?page3', etc.
         if page > 1:
-            category_url += '?page{}='.format(page)
+            category_url += '?page{}'.format(page)
 
         response = _fetch_fullraces_html(category_url, referer=base_url)
         xbmc.log('[FullRacesDiag 3.3.33] category fetch {}: {} chars'.format(category.path, len(response or '')), xbmc.LOGWARNING)
@@ -238,8 +249,22 @@ class FullRaces(JetExtractor):
                 continue
             title = title_anchor.get_text(' ', strip=True).replace('Full Game Replay ', '').strip()
             link_url = urljoin(base_url + '/', title_anchor['href'])
-            if not title or urlparse(link_url).hostname not in ('fullraces.com', 'www.fullraces.com'):
+            parsed_link = urlparse(link_url)
+            if (not title or parsed_link.scheme not in ('http', 'https') or
+                    parsed_link.hostname not in ('fullraces.com', 'www.fullraces.com')):
                 continue
+            if (category.path or '/').rstrip('/').lower() in _FORMULA_ONE_ARCHIVE_PATHS:
+                if not _is_formula_one_post(title, link_url):
+                    continue
+            if params.get('category_filter') == 'motogp':
+                # Filter the site's broad /other archive to MotoGP only.
+                import re
+                post_text = '{} {}'.format(title, parsed_link.path).lower()
+                if not re.search(r'(?<![a-z0-9])moto[\s_-]*gp(?![a-z0-9])', post_text):
+                    continue
+            # The uCoz markup includes plain-HTTP post URLs. Normalize the
+            # expected domain before handing links back to JetExtractors.
+            link_url = parsed_link._replace(scheme='https', netloc='fullraces.com', fragment='').geturl()
             if link_url in seen:
                 continue
             seen.add(link_url)
@@ -248,10 +273,18 @@ class FullRaces(JetExtractor):
             icon = urljoin(base_url + '/', image_path) if image_path else ''
             items.append(JetItem(title, links=[JetLink(link_url, links=True)], icon=icon))
 
-        if items:
-            items.append(JetItem('[COLORyellow]Page {}[/COLOR]'.format(page + 1),
-                                 links=[], params={'page': page + 1, 'href': category.path or '/'}))
-        else:
+        next_page = page + 1
+        has_next = any(
+            ('?page{}'.format(next_page) in (anchor.get('href') or ''))
+            for anchor in soup.select('a.swchItem[href]')
+        )
+        if items and has_next:
+            next_params = {'page': next_page, 'href': category.path or '/'}
+            if params.get('category_filter') == 'motogp':
+                next_params['category_filter'] = 'motogp'
+            items.append(JetItem('[COLORyellow]Page {}[/COLOR]'.format(next_page),
+                                 links=[], params=next_params))
+        if not items:
             debug_log('[FullRaces] No race cards found on {}'.format(category_url))
         xbmc.log('[FullRacesDiag 3.3.33] returning {} category-page items'.format(len(items)), xbmc.LOGWARNING)
         return items

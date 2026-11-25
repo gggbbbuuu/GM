@@ -1,10 +1,16 @@
 import re
+import json
+import math
 import base64
+import xbmc
 from datetime import datetime
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 from ..models import *
-from .._core import fetch_page
+from .._core import fetch_page, get_session
 from ..icons import icons
 from ..util.resolver import UniversalResolver
+from ..util.stream_proxy import get_stream_proxy
+from ..tools import debug_log
 
 SPORTS = ["NFL", "NBA", "UFC", "Boxing", "NHL", "MLB", "WWE", "F1", "NCAAB", "CFB", "WNBA", "Soccer"]
 LEAGUE_ICONS = {
@@ -79,6 +85,104 @@ class IHDStreams(JetExtractor):
             return []
         return [JetLink(event_url, name="Stream", headers={"Referer": f"https://{self.domains[0]}/"}, resolveurl=True, extractor=self.name)]
 
+    @staticmethod
+    def _grant_url(page_url: str) -> str:
+        parsed = urlparse(page_url)
+        qs = parse_qs(parsed.query)
+        qs["grant"] = ["1"]
+        query = urlencode({k: v[0] for k, v in qs.items()}, doseq=True)
+        return urlunparse(parsed._replace(query=query))
+
+    def _edgestream_proxy(self, page_url: str, stream_url: str) -> Optional[str]:
+        """Serve edgestream HLS through StreamProxy.
+
+        edgestream does not serve its advertised playlist URL to normal
+        clients (403). The embed page exposes a signed grant JSON instead:
+          page?grant=1 -> {"url": "<signed json>"}
+          <signed json> -> {"sequence": N, "segments": [{duration, url}]}
+        Segments are TikTok-CDN PNG-wrapped MPEG-TS, so the proxy must
+        rewrite absolute segment URLs and strip the PNG wrapper.
+        """
+        grant_url = self._grant_url(page_url)
+        parsed_page = urlparse(page_url)
+        origin = f"{parsed_page.scheme}://{parsed_page.netloc}"
+        headers = {
+            "User-Agent": self.user_agent,
+            "Referer": page_url,
+            "Origin": origin,
+            "Accept": "*/*",
+        }
+
+        def _decode(body: str, _url: str) -> str:
+            if not body:
+                return ""
+            # Called again on already-built media playlists (nested pass).
+            if body.lstrip().startswith("#EXTM3U"):
+                return body
+            try:
+                data = json.loads(body)
+            except Exception:
+                return ""
+            if not isinstance(data, dict):
+                return ""
+            if not data.get("segments") and data.get("url"):
+                try:
+                    resp = get_session().get(data["url"], headers=headers, timeout=12, verify=False)
+                    if resp.status_code != 200:
+                        debug_log(f"[iHDStreams] grant JSON HTTP {resp.status_code}", xbmc.LOGWARNING)
+                        return ""
+                    data = resp.json()
+                except Exception as e:
+                    debug_log(f"[iHDStreams] grant JSON fetch failed: {e}", xbmc.LOGWARNING)
+                    return ""
+            segments = data.get("segments")
+            if not isinstance(segments, list) or not segments:
+                return ""
+            durations = []
+            for seg in segments:
+                try:
+                    durations.append(float(seg.get("duration") or 0))
+                except Exception:
+                    pass
+            target = max(2, int(math.ceil(max(durations) if durations else 4)))
+            try:
+                sequence = int(data.get("sequence") or 0)
+            except Exception:
+                sequence = 0
+            lines = [
+                "#EXTM3U",
+                "#EXT-X-VERSION:3",
+                f"#EXT-X-TARGETDURATION:{target}",
+                f"#EXT-X-MEDIA-SEQUENCE:{sequence}",
+                "#EXT-X-INDEPENDENT-SEGMENTS",
+            ]
+            for seg in segments:
+                seg_url = seg.get("url")
+                if not seg_url:
+                    continue
+                lines.append(f"#EXTINF:{seg.get('duration') or target},")
+                lines.append(seg_url)
+            return "\n".join(lines) + "\n"
+
+        try:
+            proxy = get_stream_proxy(
+                "ihdstreams",
+                headers,
+                options={
+                    "strip_png": True,
+                    "proxy_absolute_urls": True,
+                    "cache_manifest": True,
+                    "manifest_ttl": 1.0,
+                    "prefetch_segments": True,
+                    "prefetch_depth": 2,
+                    "upstream_keep_alive": True,
+                },
+            )
+            return proxy.get_proxy_url(grant_url, headers, manifest_decoder=_decode)
+        except Exception as e:
+            debug_log(f"[iHDStreams] edgestream proxy setup failed: {e}", xbmc.LOGERROR)
+            return None
+
     def get_link(self, url: JetLink) -> JetLink:
         target = url.address if isinstance(url, JetLink) else url
         referer = f"https://{self.domains[0]}/"
@@ -123,6 +227,12 @@ class IHDStreams(JetExtractor):
         if not stream:
             return None
         stream_referer = getattr(self.resolver, "stream_referer", None) or embed_url
+        if "edgestream" in urlparse(stream).netloc and "hls_co.php" in (stream_referer or ""):
+            proxy_url = self._edgestream_proxy(stream_referer, stream)
+            if proxy_url:
+                debug_log(f"[iHDStreams] edgestream proxied: {proxy_url}", xbmc.LOGINFO)
+                return JetLink(proxy_url, inputstream=JetInputstreamFFmpegDirect.default())
+            debug_log("[iHDStreams] edgestream proxy failed; falling back to direct stream", xbmc.LOGWARNING)
         headers = {"User-Agent": self.user_agent, "Referer": stream_referer}
         origin = getattr(self.resolver, "stream_origin", None)
         if origin:

@@ -87,6 +87,44 @@ class SportsVideo(JetExtractor):
         path = params.get('href')
         page_url = urljoin(base_url + '/', str(path)) if path else base_url
 
+        if league == 1:  # MLB only; NFL/Rugby/MMA paths are untouched.
+            if not path:
+                from ..util.live_site_nav import categories_from_html, default_categories
+                nav_html = ''
+                try:
+                    nav_html = self._html(base_url + '/2026-mlb-full-game-replays',
+                                          referer=base_url + '/')
+                except Exception as exc:
+                    xbmc.log('[SportsVideoArchive] live MLB menu: {}'.format(type(exc).__name__),
+                             xbmc.LOGWARNING)
+                categories = categories_from_html(nav_html, domain)
+                if not categories:
+                    categories = default_categories(domain)
+                    xbmc.log('[SportsVideoArchive] builtin category paths used', xbmc.LOGWARNING)
+                items.append(JetItem('Latest MLB Replays (LIVE RSS)', links=[],
+                                     params={'league': league, 'href': '/publ/rss'}))
+                items.append(JetItem('All MLB Replays (LIVE Homepage)', links=[],
+                                     params={'league': league, 'href': '/'}))
+                for name, category_path in categories:
+                    items.append(JetItem(title=name, links=[],
+                                         params={'league': league, 'href': category_path}))
+                xbmc.log('[SportsVideoArchive] MLB categories={}'.format(len(categories)), xbmc.LOGINFO)
+                return items
+            if path == '/publ/rss':
+                from ..util.live_rss import fetch_live_rss
+                posts = fetch_live_rss('mlblive.net')
+                if posts is None:
+                    return self._notice('MLB live RSS unavailable', league)
+                for entry in posts:
+                    if self.progress_update(progress, entry['title']):
+                        return items
+                    items.append(JetItem(entry['title'],
+                                         links=[JetLink(entry['url'], links=True)],
+                                         icon=entry['icon']))
+                xbmc.log('[SportsVideoRSS] latest MLB entries={}'.format(len(items)), xbmc.LOGINFO)
+                return items or self._notice('No posts in live RSS', league)
+            # Every other MLB category uses the original LIVE HTML parser.
+
         try:
             if not path:
                 soup = bs(self._html(page_url), 'html.parser')
@@ -134,7 +172,13 @@ class SportsVideo(JetExtractor):
                 if not a:
                     continue
                 link = urljoin(page_url, a['href'])
-                if urlparse(link).hostname != domain or link in seen:
+                parsed_link = urlparse(link)
+                if parsed_link.hostname != domain or parsed_link.scheme not in ('http', 'https'):
+                    continue
+                if domain == 'mlblive.net':
+                    # uCoz supplies plain-HTTP MLB replay links.
+                    link = parsed_link._replace(scheme='https', netloc=domain, fragment='').geturl()
+                if link in seen:
                     continue
                 title = re.sub(r'\s+', ' ', a.get_text(' ', strip=True))
                 title = re.sub(r'^Full Game Replay\s*[-:]?\s*', '',
@@ -195,6 +239,10 @@ class SportsVideo(JetExtractor):
 
     def get_links(self, url: JetLink) -> List[JetLink]:
         address = url.address
+        parsed_address = urlparse(address)
+        if parsed_address.hostname == 'mlblive.net' and parsed_address.scheme in ('http', 'https'):
+            # Also handle historical saved MLB items that still use HTTP.
+            address = parsed_address._replace(scheme='https', netloc='mlblive.net', fragment='').geturl()
         base_url = 'https://{}/'.format(urlparse(address).netloc)
         try:
             soup = bs(self._html(address, referer=base_url), 'html.parser')

@@ -1,4 +1,5 @@
 import re, json, base64
+import xbmc
 from urllib.parse import urlencode, urlparse, parse_qsl, urlunparse
 from ..models import *
 from .._core import get_session
@@ -29,7 +30,7 @@ class Embedstream(JetExtractor):
 
     def _register_proxy(self, link: JetLink, id: str, referer: str) -> JetLink:
         headers = dict(link.headers or {})
-        if not link.inputstream:
+        if not link.inputstream and not xbmc.getCondVisibility('System.Platform.IOS'):
             link.inputstream = JetInputstreamFFmpegDirect.default()
 
         def refresh():

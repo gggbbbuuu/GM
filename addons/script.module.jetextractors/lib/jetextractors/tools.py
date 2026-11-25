@@ -4,6 +4,19 @@ import xbmc
 import xbmcaddon
 import xbmcvfs
 
+# tools.py is imported by the shared model, HTTP, extractor, and utility layers.
+# Guarding it also protects direct imports that do not go through get_extractors().
+#
+# --- Startup authorization guard (DISABLED) ---
+# When uncommented, this runs get_config() (whitelist/ban/version/config TTL) as soon
+# as any module imports tools.py. plugin.video.madtitansports/service.py imports
+# refresh_stale_stores from here at Kodi startup, so that made authorization run at
+# Kodi boot instead of on first use. Uncomment the three lines below to restore it.
+
+# from .config import get_config as _get_authorized_config
+# _get_authorized_config()
+# del _get_authorized_config
+
 ADDON = xbmcaddon.Addon(id="script.module.jetextractors")
 _ADDON_DATA_DIR = xbmcvfs.translatePath(ADDON.getAddonInfo('profile'))
 _CONFIG_FILE = os.path.join(_ADDON_DATA_DIR, 'settings.json')
@@ -33,6 +46,7 @@ def _load_config(force_reload=False):
         "myiptv_enabled": False,
         "disabled_extractors": [],
         "dailymotion_playback_engine": "ffmpeg",
+        "store_refresh_interval_hours": 6,
     }
     try:
         if not os.path.exists(_ADDON_DATA_DIR):
@@ -122,6 +136,40 @@ def is_myiptv_enabled():
 def set_myiptv_enabled(enabled):
     _load_config()
     _config["myiptv_enabled"] = bool(enabled)
+    _save_config()
+
+
+STORE_REFRESH_INTERVAL_DEFAULT_HOURS = 6
+STORE_REFRESH_INTERVAL_MIN_HOURS = 1
+STORE_REFRESH_INTERVAL_MAX_HOURS = 24
+
+
+def _clamp_refresh_hours(hours):
+    try:
+        hours = int(hours)
+    except (TypeError, ValueError):
+        hours = STORE_REFRESH_INTERVAL_DEFAULT_HOURS
+    return max(STORE_REFRESH_INTERVAL_MIN_HOURS, min(STORE_REFRESH_INTERVAL_MAX_HOURS, hours))
+
+
+def get_store_refresh_interval_hours():
+    """Refresh interval (hours) shared by the Telegram/HomeIPTV/MyIPTV stores.
+
+    Default 6 hours; clamped to 1-24 hours.
+    """
+    try:
+        hours = _load_config(force_reload=True).get(
+            "store_refresh_interval_hours", STORE_REFRESH_INTERVAL_DEFAULT_HOURS
+        )
+    except Exception:
+        hours = STORE_REFRESH_INTERVAL_DEFAULT_HOURS
+    return _clamp_refresh_hours(hours)
+
+
+def set_store_refresh_interval_hours(hours):
+    """Persist the refresh interval (hours, clamped to 1-24)."""
+    _load_config()
+    _config["store_refresh_interval_hours"] = _clamp_refresh_hours(hours)
     _save_config()
 
 

@@ -17,13 +17,13 @@ from ..tools import debug_log
 from .._core import get_session
 from .xyz_helpers import (
     _hex_to_base64url,
-    _strip_png_wrapper,
     _strip_riff_wrapper,
     _rewrite_m3u8_body,
     _best_quality_master,
     _apply_sling_clearkey,
 )
 from .manifest_rewriter import _is_variant_playlist
+from .segment_processor import _strip_png
 
 
 _XYZ_PROXY = {
@@ -353,10 +353,10 @@ class _XYZProxyHandler(BaseHTTPRequestHandler):
         upstream_map = _XYZ_PROXY["upstream"]
         debug_log(f"[XYZ] Proxy {'HEAD' if head_only else 'GET'} {self.path}", xbmc.LOGINFO)
 
-        if raw_path_for_token.startswith("xyz/") and raw_path_for_token.endswith(".m3u8"):
-            self._serve_manifest(head_only=head_only)
-        elif raw_path_for_token.startswith("xyz/seg/"):
+        if raw_path_for_token.startswith("xyz/seg/"):
             self._serve_segment(head_only=head_only)
+        elif raw_path_for_token.startswith("xyz/") and raw_path_for_token.endswith(".m3u8"):
+            self._serve_manifest(head_only=head_only)
         else:
             self._fail(404, b"Not found")
 
@@ -745,20 +745,24 @@ class _XYZProxyHandler(BaseHTTPRequestHandler):
             return url
 
         if seg_path.startswith("http://") or seg_path.startswith("https://"):
-            target = _rewrite_ts_to_png(seg_path)
+            raw_target = seg_path
         else:
-            target = _rewrite_ts_to_png(urljoin(upstream_url, seg_path))
+            raw_target = urljoin(upstream_url, seg_path)
 
         if auth_query and not (seg_path.startswith("http://") or seg_path.startswith("https://")):
-            target_parsed = urlparse(target)
-            target_qs = parse_qs(target_parsed.query)
+            raw_parsed = urlparse(raw_target)
+            target_qs = parse_qs(raw_parsed.query)
             auth_qs = parse_qs(auth_query)
             merged_qs = dict(target_qs)
             for key, values in auth_qs.items():
                 if key not in merged_qs:
                     merged_qs[key] = values
             merged_query = urlencode(merged_qs, doseq=True)
-            target = target_parsed._replace(query=merged_query).geturl()
+            raw_target = raw_parsed._replace(query=merged_query).geturl()
+        if entry.get("raw_ts"):
+            target = raw_target
+        else:
+            target = _rewrite_ts_to_png(raw_target)
         debug_log(f"[XYZ] Proxy segment: {target}", xbmc.LOGINFO)
         try:
             session = _get_session_for_url(target, entry.get("session"))
@@ -771,17 +775,31 @@ class _XYZProxyHandler(BaseHTTPRequestHandler):
             upstream_content_type = upstream_resp.headers.get("Content-Type", "")
             debug_log(f"[XYZ] Segment upstream status: {upstream_resp.status_code}, Content-Type: {upstream_content_type}, Target: {target}", xbmc.LOGINFO)
             if upstream_resp.status_code not in (200, 206):
-                if ".png" in target:
-                    image_target = target.replace(".png", ".image")
+                retry_targets = []
+                if ".png" in target or ".PNG" in target:
+                    image_target = target.replace(".png", ".image").replace(".PNG", ".image")
                     if image_target != target:
-                        debug_log(f"[XYZ] Segment fetch failed ({upstream_resp.status_code}), retrying with .image extension: {image_target[:120]}", xbmc.LOGDEBUG)
-                        upstream_resp.close()
-                        upstream_resp = _upstream_get(
-                            session, image_target, True, headers=seg_headers, timeout=(5, 30), stream=True, allow_redirects=True
-                        )
-                        upstream_content_type = upstream_resp.headers.get("Content-Type", "")
-                        debug_log(f"[XYZ] Segment retry (.image) status: {upstream_resp.status_code}, Content-Type: {upstream_content_type}", xbmc.LOGINFO)
-                        target = image_target
+                        retry_targets.append((".image", image_target))
+                # Some CDNs (e.g. DigitalOcean Spaces) serve the playlist's
+                # .ts files literally; the PNG-wrapped variant 404/403s there.
+                if target != raw_target:
+                    retry_targets.append(("original", raw_target))
+                for label, retry_target in retry_targets:
+                    debug_log(f"[XYZ] Segment fetch failed ({upstream_resp.status_code}), retrying with {label} target: {retry_target[:160]}", xbmc.LOGDEBUG)
+                    upstream_resp.close()
+                    upstream_resp = _upstream_get(
+                        session, retry_target, True, headers=seg_headers, timeout=(5, 30), stream=True, allow_redirects=True
+                    )
+                    upstream_content_type = upstream_resp.headers.get("Content-Type", "")
+                    debug_log(f"[XYZ] Segment retry ({label}) status: {upstream_resp.status_code}, Content-Type: {upstream_content_type}", xbmc.LOGINFO)
+                    target = retry_target
+                    if upstream_resp.status_code in (200, 206):
+                        if label == "original":
+                            # Learned per-token: this upstream serves the
+                            # playlist's .ts URLs literally, so skip the PNG
+                            # rewrite for the remaining segments.
+                            entry["raw_ts"] = True
+                        break
                 if upstream_resp.status_code not in (200, 206):
                     self.send_response(upstream_resp.status_code)
                     self.end_headers()
@@ -817,7 +835,7 @@ class _XYZProxyHandler(BaseHTTPRequestHandler):
                 upstream_resp.close()
 
             original_len = len(segment_data)
-            segment_data = _strip_png_wrapper(segment_data)
+            segment_data = _strip_png(segment_data)
             segment_data = _strip_riff_wrapper(segment_data)
             if len(segment_data) != original_len:
                 debug_log(f"[XYZ] Stripped wrapper: {original_len} -> {len(segment_data)} bytes", xbmc.LOGINFO)

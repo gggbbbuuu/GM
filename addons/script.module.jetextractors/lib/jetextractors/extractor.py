@@ -57,13 +57,15 @@ def get_extractors() -> List[JetExtractor]:
 
 
 def get_extractor(name: str) -> Optional[JetExtractor]:
+    # Authorize before consulting the shared object cache. A cache hit must never
+    # inherit a previous consumer's authorization decision.
+    from .config import get_config
+    conf = get_config()
+
     if name in _extractor_cache:
         return _extractor_cache[name]
-    
+
     from . import extractors
-    from .config import get_config
-    
-    conf = get_config()
     for cls in JetExtractor.subclasses:
         ext_instance = cls()
         if ext_instance.name == name:

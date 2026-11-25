@@ -1,5 +1,6 @@
 import re
-from urllib.parse import quote, urljoin
+import xbmc
+from urllib.parse import quote, urljoin, urlparse
 
 from bs4 import BeautifulSoup as bs
 
@@ -88,40 +89,98 @@ class FawaNews(JetExtractor):
 
         return items
 
+    @staticmethod
+    def _js_string(html: str, name: str) -> Optional[str]:
+        m = re.search(r'(?:(?:var|let|const)\s+)?%s\s*=\s*["\']([^"\']*)["\']' % re.escape(name), html)
+        return m.group(1) if m else None
+
+    def _extract_streams(self, html: str) -> List[str]:
+        streams = []
+
+        # Legacy player vars: var d1="..."; var d2="..."; var d3="..."
+        parts = re.findall(r'var\s+d\d+\s*=\s*["\']([^"\']*)["\']', html)
+        if len(parts) >= 3:
+            streams.append("".join(parts))
+
+        # Current player vars: var S1=[...]; var S2="token"; var S3=".m3u8"
+        bases_m = re.search(r'\bS1\s*=\s*\[(.*?)\]', html, re.S)
+        if bases_m:
+            bases = re.findall(r'["\']([^"\']+)["\']', bases_m.group(1))
+        else:
+            s1 = self._js_string(html, "S1")
+            bases = [s1] if s1 else []
+        s2 = self._js_string(html, "S2")
+        s3 = self._js_string(html, "S3")
+        if bases and s2 is not None and s3 is not None:
+            for base in bases:
+                streams.append(base + s2 + s3)
+
+        # Explicit Clappr source / absolute m3u8 in the page.
+        m = re.search(r'source\s*:\s*["\']([^"\']+\.m3u8[^"\']*)["\']', html)
+        if m:
+            streams.append(m.group(1))
+        fallback = find_m3u8(html, self.base_url)
+        if fallback:
+            streams.append(fallback)
+
+        out, seen = [], set()
+        for stream in streams:
+            stream = (stream or "").strip()
+            if not stream:
+                continue
+            if not stream.startswith(("http://", "https://")):
+                stream = urljoin(self.base_url + "/", stream)
+            parsed = urlparse(stream)
+            name = (parsed.path or "").rsplit("/", 1)[-1]
+            # Reject bare placeholders such as ".m3u8" (S3) or page-root URLs.
+            if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                continue
+            if not name or name in (".m3u8", ".mpd"):
+                continue
+            if stream not in seen:
+                seen.add(stream)
+                out.append(stream)
+        return out
+
     def get_links(self, url: JetLink) -> List[JetLink]:
         links = []
         html = fetch_page(url.address, referer=self.base_url)
         if not html:
             return links
 
-        # Event pages embed a Clappr player fed by JS vars: d1 + d2 + d3 -> m3u8
-        streams = []
-        parts = re.findall(r'var\s+d\d+\s*=\s*["\']([^"\']*)["\']', html)
-        if len(parts) >= 3:
-            streams.append("".join(parts))
-
-        m3u8 = find_m3u8(html, self.base_url)
-        if m3u8:
-            streams.append(m3u8)
-
-        for stream in streams:
-            if not stream.startswith("http"):
-                stream = urljoin(self.base_url, stream)
-            if stream in [l.address for l in links]:
-                continue
+        for stream in self._extract_streams(html):
+            name = f"Stream {len(links) + 1}"
             try:
                 proxy_url = self._get_proxy().get_proxy_url(stream, self.headers)
                 links.append(JetLink(
                     proxy_url,
-                    name="Stream",
+                    name=name,
                     headers=self.headers,
                     inputstream=JetInputstreamFFmpegDirect.default(),
                 ))
-            except Exception:
-                links.append(JetLink(stream, name="Stream", headers=self.headers, inputstream=JetInputstreamAdaptive.hls()))
+            except Exception as e:
+                debug_log(f"[FawaNews] Proxy failed for {stream}: {e}", xbmc.LOGWARNING)
+                links.append(JetLink(
+                    stream,
+                    name=name,
+                    headers=self.headers,
+                    inputstream=JetInputstreamAdaptive.hls(),
+                ))
 
         if not links:
             for iframe_url in find_iframes(html, url.address):
                 links.append(JetLink(iframe_url, resolveurl=True, name="Embed"))
 
         return links
+
+    def get_link(self, url: JetLink) -> Optional[JetLink]:
+        if not url or not url.address:
+            return None
+        for link in self.get_links(url):
+            if link is None:
+                continue
+            if link.direct or link.inputstream is not None:
+                return link
+            if ".m3u8" in link.address or ".mp4" in link.address:
+                return link
+        return None

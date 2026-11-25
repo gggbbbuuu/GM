@@ -167,19 +167,62 @@ class MlbLive(JetExtractor):
         if self.progress_init(progress, items):
             return items
 
+        from ..util.live_site_nav import categories_from_html, default_categories
         base_url = 'https://mlblive.net'
+        params = params or {}
+
+        if not params:
+            # Discover categories from a LIVE archive page. The homepage
+            # currently redirects to plain HTTP and can fail in Go HTTP/2.
+            nav_html = self._html(base_url + '/2026-mlb-full-game-replays',
+                                  referer=base_url + '/')
+            categories = categories_from_html(nav_html, 'mlblive.net')
+            if not categories:
+                categories = default_categories('mlblive.net')
+                xbmc.log('[MlbLiveArchive] live menu unavailable; using category PATHS only',
+                         xbmc.LOGWARNING)
+            items.append(JetItem('Latest Replays (LIVE RSS)', links=[],
+                                 params={'source': 'rss'}))
+            items.append(JetItem('All MLB Replays (LIVE Homepage)', links=[],
+                                 params={'href': '/'}))
+            for name, href in categories:
+                items.append(JetItem(name, links=[], params={'href': href}))
+            xbmc.log('[MlbLiveArchive] categories={} (live-nav={})'.format(
+                len(categories), bool(nav_html)), xbmc.LOGINFO)
+            return items
+
+        if params.get('source') == 'rss':
+            from ..util.live_rss import fetch_live_rss
+            posts = fetch_live_rss('mlblive.net')
+            if posts is None:
+                return [JetItem('Live RSS unavailable', links=[])]
+            for entry in posts:
+                if self.progress_update(progress, entry['title']):
+                    return items
+                items.append(JetItem(entry['title'],
+                                     links=[JetLink(entry['url'], links=True)],
+                                     icon=entry['icon']))
+            xbmc.log('[MlbLiveRSS] live listings={}'.format(len(items)), xbmc.LOGINFO)
+            return items or [JetItem('Live RSS returned no posts', links=[])]
+
+        # Full category archives (2026, 2025, teams etc.) come from LIVE HTML,
+        # not the 10-entry RSS. Preserve original uCoz page2/page3 semantics.
+        from urllib.parse import urlparse, urljoin
+        raw_path = str(params.get('href', '/') or '/')
+        parsed_path = urlparse(urljoin(base_url + '/', raw_path))
+        if parsed_path.hostname not in ('mlblive.net', 'www.mlblive.net'):
+            raise ValueError('MLBLive invalid category path')
+        category_path = parsed_path.path or '/'
         try:
-            page = int((params or {}).get('page', 1))
+            page = max(1, min(10000, int(params.get('page', 1))))
         except (TypeError, ValueError):
             page = 1
-        page = max(1, min(page, 10000))
-        url = base_url + ('/?page{}='.format(page) if page > 1 else '/')
-        xbmc.log('[MlbLiveHTTP] get_items page={} url={}'.format(page, url), xbmc.LOGWARNING)
+        url = base_url + category_path + ('?page{}'.format(page) if page > 1 else '')
+        xbmc.log('[MlbLiveArchive] live GET {}'.format(url), xbmc.LOGINFO)
         html = self._html(url, referer=base_url + '/')
         if not html:
-            xbmc.log('[MlbLiveHTTP] EMPTY listing page={} (no phantom next page)'.format(page),
-                     xbmc.LOGWARNING)
-            return items
+            xbmc.log('[MlbLiveArchive] live HTML unavailable {}'.format(url), xbmc.LOGWARNING)
+            return [JetItem('Live site page unavailable (no saved HTML used)', links=[])]
 
         soup = bs(html, 'html.parser')
         cards = soup.select('.short_item.block_elem') or soup.select('.short_item')
@@ -192,13 +235,17 @@ class MlbLive(JetExtractor):
                 return
             address = urljoin(base_url + '/', anchor['href'])
             parsed = urlparse(address)
-            if parsed.scheme != 'https' or parsed.hostname not in ('mlblive.net', 'www.mlblive.net'):
+            if parsed.scheme not in ('http', 'https') or parsed.hostname not in ('mlblive.net', 'www.mlblive.net'):
                 return
+            # The live uCoz cards use http:// even when the page itself is HTTPS.
+            # Canonicalize approved same-site links to HTTPS for consistent
+            # deduplication and to avoid handing HTTP to the Go HTTP/2 client.
+            address = parsed._replace(scheme='https', netloc='mlblive.net', fragment='').geturl()
             # A replay post must have a non-homepage path, not a category/pagination link.
             if not parsed.path or parsed.path == '/' or address in seen:
                 return
             title = anchor.get_text(' ', strip=True)
-            if not title or 'full game replay' not in title.lower():
+            if not title:
                 return
             title = re.sub(r'\s+', ' ', title).strip()
             seen.add(address)
@@ -235,14 +282,17 @@ class MlbLive(JetExtractor):
             has_next = False
             for a in soup.select('a[href]'):
                 href = a.get('href', '')
-                if ('?page{}='.format(next_page) in href or
-                        '?page{}'.format(next_page) == href or
+                # uCoz uses full absolute URLs such as /?page2 (no '=').
+                # Parse the query instead of comparing it to a bare '?page2'.
+                query = urlparse(href).query
+                if (query == 'page{}'.format(next_page) or
+                        query.startswith('page{}='.format(next_page)) or
                         '/page/{}/'.format(next_page) in href):
                     has_next = True
                     break
             if has_next:
                 items.append(JetItem('[COLORyellow]Page {}[/COLOR]'.format(next_page),
-                                     links=[], params={'page': next_page}))
+                                     links=[], params={'page': next_page, 'href': category_path}))
                 xbmc.log('[MlbLiveHTTP] next page={} detected'.format(next_page),
                          xbmc.LOGWARNING)
         return items

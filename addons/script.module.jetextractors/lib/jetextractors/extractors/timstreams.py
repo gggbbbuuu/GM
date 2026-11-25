@@ -5,6 +5,7 @@ import uuid
 import base64
 import time
 import xbmc
+from urllib.parse import urlparse
 from .._core import get_session
 from ..tools import debug_log
 from ..util.xyz_proxy import _ensure_xyz_proxy, _XYZ_PROXY
@@ -33,6 +34,48 @@ class TimStreams(JetExtractor):
             "Referer": f"{self.base_url}/",
         }
         self.timeout = 10
+
+    _SITE_HOSTS = ("tim-streams.com", "timst.top", "timst.cfd", "timstreams.xyz")
+    _SITE_ROUTES = ("watch", "channel", "replay")
+
+    def _site_slug(self, address: str) -> Optional[str]:
+        """Return the watch/channel/replay slug for a TimStreams page URL."""
+        try:
+            parsed = urlparse(address or "")
+        except Exception:
+            return None
+        host = (parsed.hostname or "").lower()
+        if not any(host == h or host.endswith("." + h) for h in self._SITE_HOSTS):
+            return None
+        parts = [p for p in (parsed.path or "").split("/") if p]
+        if len(parts) >= 2 and parts[0].lower() in self._SITE_ROUTES:
+            return parts[1]
+        return None
+
+    def _watch_item(self, address: str):
+        """Resolve a site page slug through /api/watch/<slug>.
+
+        Returns (item, streams) for a site page, or None for anything else
+        (embed URLs, direct playlists) or when the API lookup fails.
+        """
+        slug = self._site_slug(address)
+        if not slug:
+            return None
+        try:
+            resp = get_session().get(
+                f"{self.base_url}/api/watch/{slug}",
+                headers={**self.stream_headers, "Accept": "application/json"},
+                timeout=self.timeout,
+            )
+            if resp.status_code != 200:
+                debug_log(f"[TimStreams] watch API returned {resp.status_code} for {slug}", xbmc.LOGWARNING)
+                return None
+            data = resp.json()
+        except Exception as e:
+            debug_log(f"[TimStreams] watch API failed for {slug}: {e}", xbmc.LOGWARNING)
+            return None
+        item = data.get("item") or {}
+        return item, (item.get("streams") or [])
 
     def _genre_map(self, genres_raw) -> Dict[int, str]:
         result = {}
@@ -207,6 +250,44 @@ class TimStreams(JetExtractor):
             debug_log(f"[TimStreams] Failed to fetch replays: {e}", xbmc.LOGWARNING)
 
         return items
+
+    def get_links(self, url: JetLink) -> List[JetLink]:
+        if url is None or not url.address:
+            return []
+
+        resolved = self._watch_item(url.address)
+        if resolved is not None:
+            _item, streams = resolved
+            links = []
+            for s in streams:
+                stream_url = s.get("url")
+                if not stream_url:
+                    continue
+                links.append(JetLink(
+                    address=stream_url,
+                    name=s.get("name") or "Stream",
+                    headers=dict(self.stream_headers),
+                    resolveurl=True,
+                    extractor=self.short_name,
+                ))
+            return links
+
+        address = url.address
+        if "127.0.0.1" in address or ".m3u8" in address or ".mpd" in address:
+            return [JetLink(
+                address=address,
+                name=url.name,
+                headers=url.headers,
+                inputstream=url.inputstream,
+                direct=url.direct,
+            )]
+        return [JetLink(
+            address=address,
+            name=url.name,
+            headers=url.headers or dict(self.stream_headers),
+            resolveurl=True,
+            extractor=self.short_name,
+        )]
 
     def _parse_event_time(self, ev: dict):
         time_str = ev.get("time") or ev.get("start_time")
@@ -384,6 +465,19 @@ class TimStreams(JetExtractor):
         address = url.address
         if address.startswith("/"):
             address = f"{self.base_url}{address}"
+
+        # Direct site page (/watch/<slug>, /channel/<slug>, /replay/<slug>):
+        # the SPA itself calls /api/watch/<slug> to get the stream list.
+        if self._site_slug(address):
+            resolved = self._watch_item(address)
+            if resolved is None:
+                return None
+            _item, streams = resolved
+            stream_url = next((s.get("url") for s in streams if s.get("url")), None)
+            if not stream_url:
+                debug_log(f"[TimStreams] No streams on watch page: {address}", xbmc.LOGWARNING)
+                return None
+            address = stream_url
 
         try:
             session = get_session()

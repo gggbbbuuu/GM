@@ -305,6 +305,11 @@ class JetInputstreamFFmpegDirect(JetInputstream):
         return d
 
     def set_properties(self, list_item: xbmcgui.ListItem) -> None:
+        if xbmc.getCondVisibility('System.Platform.IOS'):
+            list_item.setMimeType("application/x-mpegURL")
+            list_item.setContentLookup(False)
+            return
+
         list_item.setProperty("inputstream", self.inputstream_id)
 
         if self.is_realtime_stream is not None: list_item.setProperty(f"{self.inputstream_id}.is_realtime_stream", str(self.is_realtime_stream).lower())
@@ -525,6 +530,10 @@ class JetExtractor:
     
 
     def get_links(self, url: JetLink) -> List[JetLink]:
+        if type(self).get_link is not JetExtractor.get_link:
+            link = self.get_link(url)
+            if link is not None:
+                return [link]
         return []
     
 

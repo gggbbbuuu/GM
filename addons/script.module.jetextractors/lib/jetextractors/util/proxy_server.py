@@ -187,6 +187,16 @@ class StreamProxy:
         self.add_icy_metadata = opts.get("add_icy_metadata", True)
         self.browser_tls = opts.get("browser_tls", False)
         self.request_timeout = opts.get("request_timeout", (3, 8))
+        # idle_timeout: manifest-fetch timeout once media has gone quiet (the
+        # player stopped, or a CDN hiccup). Short by default so a blackholed
+        # portal can never pin a handler for Kodi's 20s curl timeout; flaky
+        # CDNs that legitimately need more (cdn.hdm1.net connect timeouts)
+        # can raise it per extractor.
+        self.idle_timeout = opts.get("idle_timeout", (2, 3))
+        # segment_timeout: connect/read budget for a segment GET. Bigger than
+        # request_timeout because a live segment is a large body on a CDN that
+        # may be slow to accept a new connection.
+        self.segment_timeout = opts.get("segment_timeout", (5, 20))
         self.max_manifest_size = opts.get("max_manifest_size", 256 * 1024)
         self.max_segment_size = opts.get("max_segment_size", 32 * 1024 * 1024)
         self.chunk_size = opts.get("chunk_size", 64 * 1024)
@@ -331,6 +341,13 @@ class StreamProxy:
                 def log_message(self, format, *args):
                     pass
 
+                def send_response(self, code, message=None):
+                    # Track per-request state so error paths can tell whether
+                    # headers/body already went out (a second response would
+                    # corrupt the stream).
+                    self._response_started = True
+                    return super().send_response(code, message)
+
                 def _fail(self, code: int, body: bytes) -> None:
                     try:
                         self.send_response(code)
@@ -341,6 +358,11 @@ class StreamProxy:
                         self.wfile.write(body)
                     except Exception as e:
                         debug_log(f"[{proxy.name}] proxy _fail write error: {e}", xbmc.LOGDEBUG)
+                    finally:
+                        # Error responses must terminate the connection: a
+                        # keep-alive socket with no body is what made Kodi wait
+                        # out its 20s timeout on a failed segment.
+                        self.close_connection = True
 
                 def do_GET(self):
                     try:
@@ -366,6 +388,7 @@ class StreamProxy:
                     # Track this client socket so shutdown() can force-close it
                     # immediately instead of letting FFmpeg block ~20s on its
                     # internal TCP timeout after player close.
+                    self._response_started = False
                     with proxy._client_sockets_lock:
                         proxy._client_sockets.add(self.connection)
                     try:
@@ -501,6 +524,10 @@ class StreamProxy:
                         # No cache: fetch from upstream (blocking)
                         data, content_type = self._fetch_manifest_upstream(entry, token, raw_path, headers, port, head_only)
                         if data is None:
+                            # Must answer: an empty return on keep-alive makes
+                            # Kodi wait out its curl timeout (see _fail).
+                            if not getattr(self, "_response_started", False):
+                                self._fail(502, b"Manifest fetch failed")
                             return
                         entry["cache"] = data
                         entry["cache_time"] = now
@@ -520,8 +547,14 @@ class StreamProxy:
                         except (ConnectionAbortedError, BrokenPipeError):
                             pass
 
-                def _fetch_manifest_upstream(self, entry, token, raw_path, headers, port, head_only, override_url=None, _allow_refresh=True):
-                    """Fetch manifest from upstream. Returns (data, content_type) or (None, None) on failure."""
+                def _fetch_manifest_upstream(self, entry, token, raw_path, headers, port, head_only, override_url=None, _allow_refresh=True, respond=True):
+                    """Fetch manifest from upstream. Returns (data, content_type) or (None, None) on failure.
+
+                    respond=False is used by the background refresh thread: it
+                    does not own a client request, so writing an HTTP response
+                    from there would corrupt the (already answered) client
+                    connection.
+                    """
                     upstream_url = override_url or entry["url"]
                     urls_to_try = [upstream_url] + (entry.get("fallback_urls") or [])
                     working_url = None
@@ -534,7 +567,7 @@ class StreamProxy:
                     # gives up at 20s and that was the observed stall.
                     idle = proxy._media_idle()
                     if idle:
-                        up_timeout = (2, 3)
+                        up_timeout = proxy.idle_timeout
                         deadline = time.time() + 4.0
                     else:
                         up_timeout = proxy.request_timeout
@@ -716,10 +749,12 @@ class StreamProxy:
                                     return self._fetch_manifest_upstream(
                                         entry, token, raw_path, fresh_headers or headers, port,
                                         head_only, override_url=fresh_url, _allow_refresh=False,
+                                        respond=respond,
                                     )
                             except Exception as e:
                                 debug_log(f"[{proxy.name}] Manifest refresh_callback failed: {e}", xbmc.LOGWARNING)
-                        self._fail(502, b"All upstream URLs failed")
+                        if respond:
+                            self._fail(502, b"All upstream URLs failed")
                         return None, None
 
                     is_hls = "#EXTM3U" in body
@@ -869,7 +904,9 @@ class StreamProxy:
                     # "all upstream URLs failed" branch.
                     # This also keeps entry["url"] stable so segment threads
                     # never read a half-resolved worker URL.
-                    data, content_type = self._fetch_manifest_upstream(entry, token, raw_path, headers, port, False)
+                    data, content_type = self._fetch_manifest_upstream(
+                        entry, token, raw_path, headers, port, False, respond=False,
+                    )
                     if data is not None and not proxy._abort.is_set():
                         entry["cache"] = data
                         entry["cache_time"] = time.time()
@@ -1015,13 +1052,32 @@ class StreamProxy:
                                     segment_client.verify = False
                                     segment_client.mount("https://", _ProxyTLSAdapter())
 
-                        upstream_resp = segment_client.get(
-                            target,
-                            headers=seg_headers,
-                            timeout=(5, 20),
-                            stream=True,
-                            allow_redirects=True,
-                        )
+                        # One connect retry: a CDN that intermittently blackholes
+                        # new TCP connections (cdn.hdm1.net drops ~1 in N with a
+                        # 5s connect timeout) must not turn into a player stall.
+                        # Reusing the session keeps the TLS connection for the
+                        # second attempt when the first connect actually landed.
+                        upstream_resp = None
+                        for attempt in range(2):
+                            try:
+                                upstream_resp = segment_client.get(
+                                    target,
+                                    headers=seg_headers,
+                                    timeout=proxy.segment_timeout,
+                                    stream=True,
+                                    allow_redirects=True,
+                                )
+                                break
+                            except Exception as e:
+                                if attempt == 0 and not proxy._abort.is_set():
+                                    debug_log(
+                                        f"[{proxy.name}] Segment connect retry after "
+                                        f"{type(e).__name__}: {str(e)[:80]}",
+                                        xbmc.LOGWARNING,
+                                    )
+                                    time.sleep(0.4)
+                                    continue
+                                raise
                         if proxy._abort.is_set():
                             upstream_resp.close()
                             self._fail(503, b"Proxy shutting down")
@@ -1065,7 +1121,13 @@ class StreamProxy:
                                         refresh_headers = fresh_headers or headers
                                         port = proxy._port
                                         raw_path = self.path.split("?")[0].lstrip("/")
-                                        self._fetch_manifest_upstream(entry, token, raw_path, refresh_headers, port, False, override_url=override_url)
+                                        fresh_manifest, _ct = self._fetch_manifest_upstream(
+                                            entry, token, raw_path, refresh_headers, port, False,
+                                            override_url=override_url, respond=False,
+                                        )
+                                        if fresh_manifest is None:
+                                            self._fail(failed_status, b"Segment unavailable")
+                                            return
                                         new_list = entry.get("seg_list") or []
                                         if seg_idx is not None and seg_idx < len(new_list):
                                             target = new_list[seg_idx]
@@ -1088,7 +1150,7 @@ class StreamProxy:
                                         upstream_resp = segment_client.get(
                                             target,
                                             headers=seg_headers,
-                                            timeout=(5, 20),
+                                            timeout=proxy.segment_timeout,
                                             stream=True,
                                             allow_redirects=True,
                                         )
@@ -1096,19 +1158,16 @@ class StreamProxy:
                                             debug_log(f"[{proxy.name}] Segment retry succeeded: {upstream_resp.status_code}", xbmc.LOGDEBUG)
                                         else:
                                             debug_log(f"[{proxy.name}] Segment retry also failed: {upstream_resp.status_code}", xbmc.LOGWARNING)
-                                            self.send_response(upstream_resp.status_code)
-                                            self.end_headers()
                                             upstream_resp.close()
+                                            self._fail(upstream_resp.status_code, b"Segment unavailable")
                                             return
                                 except Exception as e:
                                     debug_log(f"[{proxy.name}] Segment {failed_status} refresh failed: {e}", xbmc.LOGWARNING)
-                                    self.send_response(failed_status)
-                                    self.end_headers()
+                                    self._fail(failed_status, b"Segment unavailable")
                                     return
                             else:
-                                self.send_response(upstream_resp.status_code)
-                                self.end_headers()
                                 upstream_resp.close()
+                                self._fail(upstream_resp.status_code, b"Segment unavailable")
                                 return
 
                         content_type = upstream_content_type if upstream_content_type else "video/mp2t"
@@ -1262,11 +1321,14 @@ class StreamProxy:
                         self._send_segment_data(segment_data, content_type, target, token)
                     except Exception as e:
                         debug_log(f"[{proxy.name}] proxy segment fetch failed: {e}", xbmc.LOGWARNING)
-                        try:
-                            self.send_response(502)
-                            self.end_headers()
-                        except Exception:
-                            pass
+                        # Answer the client or close the socket. Writing
+                        # nothing leaves the connection open and Kodi's curl
+                        # (and FFmpeg behind it) waits for its full timeout,
+                        # which is the observed "stream stalled" freeze.
+                        if not getattr(self, "_response_started", False):
+                            self._fail(502, b"Segment fetch failed")
+                        else:
+                            self.close_connection = True
                     finally:
                         if proxy.prefetch_segments and owns_fetch:
                             _seg_inflight_done(entry, target)

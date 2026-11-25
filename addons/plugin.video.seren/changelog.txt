@@ -1,3 +1,1118 @@
+[B]3.9.183[/B]
+[CHANGE] Cross-service bridge - it now also takes a watched title off WeTrakr when you unwatch it everywhere else. Only titles the bridge itself copied to WeTrakr are touched (never what WeTrakr already had or you marked there), and only when it has stayed unwatched on Trakt, MDBList and Simkl for two bridge runs and three minutes. Needs the settings WeTrakr = On and Removals = also watched history. Titles the bridge copied before this version are not remembered and stay on WeTrakr.
+[NEW] WeTrakr now shows the same sync notification as MDBList and Simkl when its sync stored watched marks or resume points ("WeTrakr Sync: N watched, N in-progress synced"; not shown during video playback).
+[B]3.9.182[/B]
+[CHANGE] Movies Calendar - the tiles now show what you watched, like TMDb Helper's Movie Calendar. A watched movie is dimmed and has a red badge with an eye in the top-left corner of its poster. A movie you started but did not finish keeps the dark layer that grows from the bottom of the poster and now also shows the percent watched in a red badge in the same corner (just the number).
+[B]3.9.181[/B]
+[CHANGE] WeTrakr settings - the WeTrakr rows of Settings > Watch Accounts now follow the Simkl and MDBList rows: a read-only WeTrakr Username row replaces the 'WeTrakr account' text row (Seren finds the name from your WeTrakr sign-in, once, also for a login Account Manager pushed), a new Account Info button shows the username, user ID, plan, join date and whether WeTrakr accepts the sign-in, 'Log out of WeTrakr' is now called Revoke WeTrakr, and the scrobble section has the Start scrobble after seconds option (30-360, default 180) that Trakt, MDBList and Simkl have: nothing is sent to WeTrakr before that many seconds of a play, and a play that ends before then is not reported. Known change: a play shorter than that, or the first three minutes of one, no longer reaches WeTrakr by default.
+---
+[B]3.9.180[/B]
+[CHANGE] WeTrakr - an episode you watched only on WeTrakr now shows its tick in the Show Calendar and the TV Shows Daily Calendar, and it is no longer listed as unwatched in a show's Unwatched view there. The tick comes from the WeTrakr watched marks kept on this device; Trakt's own watched state, and what the context menus offer, do not change. A WeTrakr sync that brings in new watched marks now also reloads an open calendar. The Movie Calendar shows no ticks, as before.
+
+[B]3.9.179[/B]
+[CHANGE] WeTrakr - added to the Merge menus (In Progress Movies / Episodes / TV Shows, Recently Watched Movies / Shows: the entries now show when two of Trakt, MDBList, Simkl and WeTrakr are set up), to the Show Calendar, the TV Shows Daily Calendar and the Movie Calendar, and three new entries under WeTrakr in My Shows: Recent Episodes, Upcoming Episodes and Watched Episodes. The calendars list the episodes of the shows you follow on WeTrakr (WeTrakr's own calendar) next to those of Trakt, Simkl and MDBList, and the Movie Calendar adds your WeTrakr plan to watch movies; an episode another source already lists is shown once. Merge folds the WeTrakr resume points and watch history in with the others, the newest time stamp winning. Known limit: the watched tick in the calendars is read from Trakt's data only. Simkl and MDBList marks reach it through the cross-service sync, WeTrakr's never do (WeTrakr is not a bridge service), so an episode you watched only on WeTrakr shows no tick in a calendar.
+
+[B]3.9.178[/B]
+[CHANGE] WeTrakr - the Rate entry of the item context menu now shows your rating: "Change rating (WeTrakr: 8.5)" when the title, season or episode is rated on WeTrakr, "Rate (WeTrakr)" when not. Seren keeps a local copy of your WeTrakr ratings, brought up to date by the periodic sync: the first time after this update, and after Force sync / Rebuild Database / Clear last sync time, the whole list is read; after that only the ratings that changed (added, changed or removed on WeTrakr) are read. A rating made from Seren shows at once. The rating window still takes whole numbers 0-10 (0 removes the rating). The local WeTrakr copy is rebuilt once on the first sync after this update.
+
+[B]3.9.177[/B]
+[CHANGE] WeTrakr sync - the watched marks are now brought up to date from what changed instead of being read again in full. A change on WeTrakr (a movie or episode watched or unwatched) reads only the changed titles; the full read is still used the first time after this update, after Force sync / Rebuild Database / Clear last sync time, and whenever the changes cannot be placed safely (WeTrakr's change log is older than 30 days, is very long, or a request failed). The resume points are still read in full (the list is short). The local WeTrakr copy is rebuilt once on the first sync after this update.
+
+[B]3.9.176[/B]
+[CHANGE] Cross-service sync - a watchlist title that was taken off the service that was away, and put on it again while it was away, is no longer taken off again when that service is set up again (3.9.174 removes titles that were removed elsewhere in the meantime). The sync now compares the date the title was put on that service's watchlist with the date it was removed elsewhere: if it was added later, it counts as a new addition there and is copied to the other services instead. This uses the dates Trakt, MDBList and Simkl keep for their watchlists; when a date is not available the 90-day limit of 3.9.175 still applies. The collection has no such date on every service and keeps the 90-day limit.
+
+[B]3.9.175[/B]
+[CHANGE] Cross-service sync - three limits of 3.9.174 (a removal made while a service was not set up is carried out on it when it is set up again) are removed. A removal on a list (watchlist, collection) that has waited 90 days is dropped instead of carried out, so a title added back directly on that service months later is not taken off again (watched history keeps its play-date check instead). If the service the title was removed on has been out of the sync for 14 days or more, another service that held the title when it was removed, and no longer lists it, vouches for the removal; before that the removal waits for the service it was removed on. And the waiting lists (what a service missed, and what must be removed from it) are tidied on every run, also while the service is still not set up: an entry is dropped as soon as the evidence settles it (nothing lists the title any more, or it was added back), so what stays is real pending work.
+
+[B]3.9.174[/B]
+[FIX] Cross-service sync - a title removed (taken off a list, or marked unwatched) on one service while another one was not set up is now also removed from that service when it is set up again. Before, it was removed from the services that were running but stayed on the one that was away, because that service still listed it and the sync no longer knew it had been removed. The sync now remembers such removals and carries them out when the service is back, after checking again that the title is still gone everywhere else and has not been added back; at most 10 titles (40 episodes) a run, and only as far as the cross-service removal setting allows. A watched title played again on the returning service is kept and sent back to the others. Removals from before 3.9.174 are not recovered.
+
+[B]3.9.173[/B]
+[FIX] Cross-service sync - what happened on the other services while Trakt, MDBList or Simkl was not set up now reaches it when it is set up again. Before, a movie or episode watched (or a title added to a list) on one service during that time was copied to the others but never to the one that was away, because the others already counted it as done. Seren now remembers what a service missed while it was away and sends it once it is back, within the usual limits per run (Trakt history 50 titles a run, so a long absence takes a few runs). A service that has never taken part in the sync does not get the whole library this way, a gap from before 3.9.173 cannot be recovered, and a title removed on one service in the meantime is not sent. The copy of watched marks to WeTrakr keeps the titles of a service that is away in the same way, now for MDBList and Simkl as well as Trakt (3.9.172 covered Trakt only).
+
+[B]3.9.172[/B]
+[FIX] WeTrakr watched marks - with Trakt not set up, the cross-service sync no longer forgets the titles that only Trakt held when it copies watched marks to WeTrakr. Before, they left the list of titles already sent and were tried again when Trakt was set up again; a title you had unwatched on WeTrakr that only Trakt held would have come back. Nothing changes while Trakt is set up.
+
+[B]3.9.171[/B]
+[NEW] WeTrakr watched marks in the cross-service sync (WeTrakr, fifth step) - the new setting Watched marks to WeTrakr (Cross-Service Sync section; Off, Log only or On, default Log only) copies the watched movies and episodes that Trakt, MDBList and Simkl hold to your WeTrakr account, one way only, like TMDb Helper's: nothing is read back from WeTrakr into the other services and nothing is removed from WeTrakr, a title you unwatch on WeTrakr is not sent again, specials are left out, and at most 100 movies and 300 episodes go out per run (a big library takes several runs). Log only writes what would be sent to the Kodi log. It needs Cross-Service Sync on (as before, two of Trakt, MDBList and Simkl) and a WeTrakr sign-in. Nothing is copied from WeTrakr to the other services.
+
+[B]3.9.170[/B]
+[NEW] WeTrakr menus and lists (WeTrakr, fourth step) - when you are signed in to WeTrakr and it is enabled, My Movies and My Shows get WeTrakr entries after the Simkl ones. My Movies: In Progress Movies, Plan to Watch Movies, Dropped Movies, Recently Watched Movies. My Shows: In Progress Episodes, Next Up (the next episode WeTrakr has for each show you are watching, most recently watched first), Watching Shows, Plan to Watch Shows, On Hold Shows, Dropped Shows, Recently Watched Shows. In Progress and Recently Watched read Seren's local copy of your WeTrakr account; the status lists and Next Up are read from WeTrakr when you open them (one request each, nothing is shown if the list could not be read completely). My Movies, My Shows and Tools now also appear when WeTrakr is the only service you are signed in to. Not in this step: WeTrakr in the Merge menus and the calendars, watched ticks from WeTrakr in other lists, the ratings read-back, the Anime / Asian progress menus and the cross-service bridge.
+
+[B]3.9.169[/B]
+[NEW] WeTrakr manager in the item context menu (WeTrakr, third step) - a fourth manager next to Trakt, MDBList and Simkl, shown only when you are signed in to WeTrakr and it is enabled. Set as Watched / Set as Unwatched (a movie or an episode shows the one that applies; a show or season offers Set as Watched until every episode is watched and Set as Unwatched once one is), Rate (0-10, 0 removes the rating) and Reset Resume Position (only while WeTrakr holds one for the item). It also opens from the context key on the calendar windows. It changes your WeTrakr account only: nothing is copied to Trakt, MDBList or Simkl. The item entry comes from the Seren context menu add-on (context.seren 3.0.7), install both. WeTrakr's own lists and menus and the ratings read-back are not in this step yet.
+
+[B]3.9.168[/B]
+[NEW] WeTrakr, second step: resume points and watched marks - Seren keeps a local copy of what your WeTrakr account has watched (movies and episodes) and of its resume points, refreshed together with the other services' syncs (a single small request while nothing changed on WeTrakr; the lists are read in full only when WeTrakr says they changed, and a read that fails or comes back incomplete keeps the old copy). At the start of a play the newest resume point of Trakt, MDBList, Simkl and WeTrakr is used, so something you paused on another device or app is resumed from there; what Seren reports to WeTrakr is stored locally at once. Tools > Clear / Force / Rebuild sync include WeTrakr, and signing in with another account or logging out empties the copy. Lists keep showing the watched marks of Trakt, as they do for MDBList and Simkl; WeTrakr's own menus, context menu and ratings are not in this step yet.
+
+[B]3.9.167[/B]
+[NEW] WeTrakr, first step: sign-in and scrobbling - WeTrakr is a new service next to Trakt, MDBList and Simkl. In the settings, after the Simkl rows: Enable WeTrakr, WeTrakr account, Authorize WeTrakr, Scrobble to WeTrakr with its minimum percentage (default 75) and Log out of WeTrakr. Authorize WeTrakr opens a window with a QR code, the address (wetrakr.com/activate) and a code: scan the QR code with a phone, or open the address and type the code, then approve Seren; Seren signs in by itself with its own built-in app key (no key to enter, Account Manager is not involved). What you play in Seren is reported to WeTrakr (start, pause, stop): at or after the minimum percentage WeTrakr logs the play as watched, and when you stop earlier it keeps the position as a resume point. A play is not reported twice while the official WeTrakr add-on (script.wetrakr) already reports every play. Not in this step yet: WeTrakr's watched marks, resume points and lists inside Seren.
+
+[B]3.9.166[/B]
+[IMPROVE] Menus and lists - every start of the add-on read the whole time zone table first (about 600 files opened to check them) just to find the local time zone, which added about 0.2 s before any menu showed. Only the one zone file that is needed is read now.
+
 [B]3.9.165[/B]
 [IMPROVE] TV Shows Daily Calendar - the Trakt calendar answer of the week next to the one you are on is now fetched in the background together with the rest of that week, so paging into it no longer waits for Trakt (a week-boundary press about 0.2 s shorter).
 
+[B]3.9.164[/B]
+[FIX] Movie Calendar - Select on a movie now opens the movie's information dialog (with Play), as in TMDb Helper's calendars and Seren's TV calendars, instead of starting playback at once; the calendar stays open behind it.
+
+[B]3.9.163[/B]
+[FIX] Calendars - Select on an episode in the My Watch List and TV Shows calendars now opens the episode's information dialog (with Play), as in TMDb Helper's calendars, instead of starting playback at once; the calendar stays open behind it.
+
+[B]3.9.162[/B]
+[FIX] Calendars - Aligned with the TMDb Helper calendars: the Movie Calendar tiles show the release date as day and month name (06 Nov) instead of the numeric regional date; the scrollbar of the TV and Movie calendars is at the right edge of the page (Right on a long list moves to it); the My Watch List calendar starts 14 days back (was 13).
+
+[B]3.9.161[/B]
+[FIX] TV Shows Daily Calendar - Paging into a new week is faster: the Simkl and MDBList watchlist shows and their ratings do not depend on the week, so they are now looked up once and kept while the calendar stays open (for at most 10 minutes, and only while nothing was synced); they are read again after a sync, after a context-menu option and each time the calendar is opened.
+
+[B]3.9.160[/B]
+[FIX] Movie Calendar - Paging to another month is faster: the Simkl and MDBList watchlist movies and their ratings do not depend on the month, so they are now looked up once and kept while the calendar stays open (for at most 10 minutes, and only while nothing was synced); they are read again after a sync, after a context-menu option and each time the calendar is opened.
+
+[B]3.9.159[/B]
+[FIX] Calendars - Paging a month or day right after opening the TV Shows or Movie calendar now shows the busy dialog when the load takes a moment; before, the dialog shown while the calendar was opening stayed on screen for about a second after the calendar was ready and hid it. The calendar also shows about a second sooner.
+
+[B]3.9.158[/B]
+[FIX] Calendars - The busy dialog in the TV Shows, My Watch List and Movie calendars now appears when a page takes longer than half a second to load (was 0.3 seconds), so a short load, such as opening a show's unwatched episodes, no longer flashes it.
+
+[B]3.9.157[/B]
+[FIX] Calendars - The busy dialog in the TV Shows, My Watch List and Movie calendars now appears whenever a page takes longer than a moment to load (it is no longer decided beforehand), including when you open a show's unwatched episodes; a page that loads at once shows no dialog.
+
+[B]3.9.156[/B]
+[FIX] Calendars - The frame around the highlighted poster in the Movie Calendar goes around the poster only (the release date and rating bar are outside it again) and is the same width on all four sides.
+
+[B]3.9.155[/B]
+[FIX] Calendars - The frame around the highlighted poster in the Movie Calendar is now the same width on all four sides, also wraps the release date and rating bars, and is no longer cut off at the top of the first row.
+
+[B]3.9.154[/B]
+[FIX] Calendars - The Movie Calendar closes its busy dialog (paging to another month, coming back from a manager) at once when the month is loaded. Before it stayed on screen for about another second.
+
+[B]3.9.153[/B]
+[FIX] Calendars - A busy dialog that the TV Shows Calendar and My Watch List Calendar show while loading (paging into a week that is not loaded yet, coming back from a manager) is now closed at once when the load is done. Before it stayed on screen for about another second.
+
+[B]3.9.152[/B]
+[FIX] Calendars - Paging to another day in the TV Shows Calendar and My Watch List Calendar no longer shows the busy dialog when the day is already loaded (nothing has to be fetched or built), so the press is not held for another second by a dialog that only flashes. The busy dialog is still shown when the day needs a week that is not loaded yet or after a sync changed your watched data.
+
+[B]3.9.151[/B]
+[FIX] Calendars - Paging the TV Shows Calendar into a week that the background prefetch already built is quicker: the prefetch now keeps that week's episodes in memory (until a sync changes your watched data, an action in the calendar's context menu, or 10 minutes), so the press no longer builds them again. Before, only the database bookkeeping of the next and previous week was prepared and the episodes were built again when you paged there. The part that asks Trakt / Simkl / MDBList for your own watch list of that week is still done when you page there.
+
+[B]3.9.150[/B]
+[FIX] Calendars - The buttons of the My Watch List Calendar, the TV Shows Calendar and the Movies Calendar are laid out like the buttons of TMDb Helper's calendars: the Today, Back and Close buttons are the same size with centered text (the Today button read 'T...' and Close was pushed to the right edge in skins whose buttons have a wide text margin), the previous / next buttons are the same height and width in the TV and Movies calendars, all of them end at the same right edge as the list, and a button that is not focused is now a visible grey button instead of nearly invisible.
+
+[B]3.9.149[/B]
+[FIX] Calendars - The My Watch List Calendar and the TV Shows Calendar keep the weeks they loaded while the window is open, so an episode marked watched elsewhere (the website, another device, a sync of another service) and brought in by a background sync could still show as unwatched until you closed the window. The calendar now notices that a Trakt, MDBList or Simkl sync brought in new watched data and loads the page again the next time you change the day or go back from a show's unwatched list (with the busy dialog, as when you change the day). The Movies Calendar was not affected: it reads its data again on every month.
+
+[B]3.9.148[/B]
+[NEW] Calendars - The My Watch List Calendar, the TV Shows Calendar and the Movies Calendar now have the Context Menu: press the Context Menu key (or long-press Select) on a show, an episode in a show's unwatched list, or a movie tile to open its Trakt, MDBList or Simkl manager (the ones that are set up), including Unwatched Seasons and Unwatched Episodes. After an option runs the page is rebuilt with the change, keeping your place. The widget refresh the manager asks for is held until you close the calendar, so the window does not wait on it.
+
+[B]3.9.147[/B]
+[NEW] Trakt and MDBList menus - Unwatched Seasons and Unwatched Episodes, next to Mark as Unwatched on a show, season or episode: tick the watched seasons or episodes of the show you want to mark as unwatched. The list comes from the service's synced data, the removal is sent as one request, and with cross-sync on it is mirrored to the other connected services (Simkl included) in one request each.
+
+[B]3.9.146[/B]
+[FIX] Calendars - On the Show Calendar and the TV Shows Calendar you can now reach the scrollbar with the remote: press Left on the list (when there is more than a page) and Right to come back. On the TV Shows Calendar the day page still uses Left and Right to change the day, so there the scrollbar stays out of reach.
+
+[B]3.9.145[/B]
+[CHANGE] Scrapers - DMM (Debrid Media Manager) is switched off. debridmediamanager.com now refuses every request from tools (HTTP 403) and only answers paying sponsors who have an API key, so its scraper returned nothing and only cost a request. It joins AIOStreams on the list of scrapers Seren skips; the DMM scraper itself stays inside the a4kScrapers pack.
+
+[B]3.9.144[/B]
+[FIX] Calendars - The Show Calendar (My Watch List) and the TV Shows Calendar now go by each episode's own air date for the shows on your Trakt calendar. Trakt's calendar can file an episode a week away from the day it airs, so an episode could be missing from its day (for example a Saturday episode filed under the Saturday before) and the watch list calendar could list an episode outside its 13 days back to 30 days ahead span while leaving one inside it out. Each week or span is now asked for with a few days to spare and the episodes are kept by their own air date.
+
+[B]3.9.143[/B]
+[FIX] MDBList - Next Up and In Progress Shows no longer offer the second half of a finale that TMDb lists as one episode (Star Trek: Deep Space Nine season 7 episode 26, already watched as episode 25). It is left out only when it comes right after TMDb's last episode of the season, Trakt gives it the same air date as the episode before it, and TMDb lists no later season for the show; anything else past TMDb's last episode is still offered.
+
+[B]3.9.142[/B]
+[FIX] MDBList - In Progress Shows no longer lists a show whose only resume point is on an episode MDBList already has as watched (for example a show you finished, then left an episode of paused at 70%): that pause is ignored, and the show is listed only while an aired episode of it is still unwatched. The fully watched shows in the list that were there only because of such a pause are gone.
+[FIX] MDBList - Next Up (and Unfinished Shows in Collection) no longer offers an episode number that TMDb does not use inside a season: Star Trek: Enterprise season 1 has no episode 2 on TMDb (it lists 1 and 3 to 26), so Trakt's already watched 'Broken Bow (2)' came back as the next episode. Such an episode is now skipped. A number past TMDb's last episode of a season (the split second half of a finale, as for Star Trek: Deep Space Nine) is still offered.
+[FIX] Trakt - Recent Episodes and Upcoming Episodes now go by each episode's own air date. Trakt's calendar can file an episode a week away from the day it airs, so Recent Episodes showed next week's episode as a red, future-dated row and Upcoming Episodes left that episode out. Both lists now ask Trakt for a wider span (Upcoming Episodes makes one extra request) and keep the episodes airing inside the span; Upcoming Episodes is now in date order.
+
+[B]3.9.141[/B]
+[FIX] Trakt - Next Up after a Trakt reset (rewatch): a show you reset on Trakt now continues after the furthest episode you have watched SINCE the reset. Before, the plays from before the reset still counted, so Next Up offered the episode after the old furthest one, or hid the show. Seren keeps each reset date in a small file next to its databases (traktResetWatching.json, rewritten at every Trakt watched sync); the episode checkmarks and watched counts are unchanged, and a show that was never reset behaves exactly as before. The new dates are used from the next Trakt watched sync.
+
+[B]3.9.140[/B]
+[FIX] Trakt - A jump to the end of a video (for example a credits skip) is now judged at its new position before Seren tells Trakt playback started: before, the check used the position from before the jump, so Trakt could be sent a start at about 100% and show the finished item as playing again. A jump out of the first seconds, or back from the end, now starts it as it should, and no start is sent after Seren has already sent the stop.
+
+[B]3.9.139[/B]
+[NEW] Cross-service sync - Resume points are now also passed between MDBList and Simkl. A movie or episode you paused on one of them and that Trakt does not hold continues from the same place on the other (Trakt's resume points already went to both). Only a point that is missing on the other service, or older and clearly different (more than 2 %), is sent, so the two never keep overwriting each other. Points under 4 % or over 96 %, items you watched after the pause, and anime (Simkl numbers every cour from 1) are left alone; Simkl keeps one resume point per show, so only the newest MDBList episode of a show is sent, and an episode is passed in either direction only for a show whose season has the same episode numbers on both. A point you clear on the service it started on is not copied back from the other one. It also runs when Trakt is not in use. The log line "bridgeSync (resume mirror)" lists what was sent and what was left out.
+[FIX] Cross-service sync - A Trakt resume point that MDBList ignores (it keeps nothing for an item it has just marked watched) is no longer sent again at every run.
+[FIX] MDBList / Simkl - A movie or episode marked watched on one service and mirrored to MDBList no longer keeps its resume point there (MDBList's watched call leaves it in place, so the item stayed in In Progress with its old percentage). Marking an item watched on Simkl also drops Seren's own copy of its resume point at once instead of at the next sync.
+[FIX] Trakt - The Trakt item menu no longer offers Add to / Remove from Collection on an episode (it changed the whole show's collection state); movies and shows keep it.
+
+[B]3.9.138[/B]
+- [FIX] Changelog - changelog.txt stopped at 3.9.111; it now lists every version up to this one.
+
+[B]3.9.137[/B]
+- [FIX] Playback - If you stepped or seeked backward in the first seconds of a video, Seren could stop a stream that was playing fine and switch to another source, because it took the lower position for a frozen stream. A backward seek now just restarts the stall check.
+
+[B]3.9.136[/B]
+- [NEW] MDBList / Simkl - New My Shows entries like Trakt's: Recent Episodes, Upcoming Episodes and Watched Episodes for MDBList and Simkl (from the shows you recently watched or have on your watchlist, watching or plan to watch), and MDBList Unfinished Shows in Collection. Recent Movies for MDBList and Simkl now pages through your whole watched history.
+
+[B]3.9.135[/B]
+- [FIX] MDBList - If your MDBList watchlist or collection is longer than one page, Seren no longer stores a cut-off copy; the Add/Remove options for that list stay hidden instead of offering Add for something already in it.
+
+[B]3.9.134[/B]
+- [NEW] MDBList - The MDBList item menu now has Add to / Remove from Collection and Add to / Remove from Watchlist for movies and shows, like the Trakt menu (only the option that applies is shown). They need one sync first to know what is already in your MDBList watchlist and collection; Seren keeps that list in a small new file (mdblistMembership.db) so your existing MDBList data is untouched.
+
+[B]3.9.133[/B]
+- [FIX] MDBList - Seren now tells MDBList when a video starts playing and when it resumes after a pause, the way it already did for Trakt and Simkl, so MDBList knows what you are watching (before it only heard about pauses and stops). Seeking sends nothing, as MDBList's and Simkl's documentation ask.
+
+[B]3.9.132[/B]
+- [FIX] MDBList / Simkl - Pausing or stopping a video now saves the resume point in Seren's own copy for MDBList and Simkl at once, the way it already did for Trakt, instead of waiting for the next sync (up to 15 minutes). Lists show the progress straight away, the Simkl In Progress menu is current, and the next play starts at that point. The check that drops a resume point cleared on another device leaves a point saved in the last 2 minutes alone, and Simkl's Clear Progress now also works for a point Seren saved itself.
+
+[B]3.9.131[/B]
+- [FIX] Resume - With the resume setting on "ask", the next episode of a playlist or auto-next no longer shows the Resume prompt (dismissing it cancelled playback and ended the run of episodes). It resumes at the newest saved point on its own. A play you start yourself still asks.
+
+[B]3.9.130[/B]
+- [FIX] Resume - The check for the newest resume point (added in 3.9.129 for the TMDb Helper route) now covers every movie and episode play unless resuming is switched off. Plays started from Seren's own lists no longer depend on the list's copy of the resume point (it was older, or missing when the pause was made on another device), and playlist and auto-next plays (the next episode after one finishes) now resume at the newest saved point instead of always starting at 0:00. A resume point that was finished or cleared on another device is dropped from Seren's copy for Trakt as well (before it was kept until the next sync, and Trakt's later pages are read to be sure it is gone). If a service is slow or cannot be reached, Seren uses its own copy as before.
+
+[B]3.9.129[/B]
+- [FIX] Resume - Playing an item right after you paused it on another device now resumes at that point. Seren used to read your resume points only from its own copy, which is refreshed about 45 seconds after Kodi starts and then every 15 minutes, so a play started sooner than that began at 0:00 or at an older point. When a play asks for a resume check (the TMDb Helper route), Seren now asks Trakt, MDBList and Simkl for the newest resume point of that item first (up to 8 seconds, all three at once) and resumes at the newest one. If a service is slow or cannot be reached, Seren uses its own copy as before. Plays started from Seren's own lists still use the list's copy.
+
+[B]3.9.128[/B]
+- [FIX] Playback - Pressing Back or Stop in the first minute of a stream no longer makes Seren treat it as a failed source and start the next one. When Kodi was slow to report the stop (for example while it saved the position of an Easynews stream, about 2.5 seconds) Seren gave up waiting after 2 seconds, blacklisted the source you were watching and began playing the next one until you pressed Back again. Seren now waits up to 10 seconds for Kodi to report the stop.
+
+[B]3.9.127[/B]
+- [FIX] Trakt Sync - Finishing an episode no longer freezes Seren for over a minute on slower devices (Shield). Right after an episode is marked watched Seren re-syncs your watched list, and one step of that sync (matching the watched episodes to your 160,000 stored episodes) ran as a full scan for every episode: about 12 seconds on a PC and over a minute on a Shield, with the sync database locked the whole time, so the next episode, the next-episode play and the watched mark of the episode just finished all waited. The step now uses the index and takes a fraction of a second. The same fix applies to the collected-episode and episode-rating syncs.
+
+[B]3.9.126[/B]
+- [NEW] Real-Debrid - New setting "Torrent Probe Cache Check" (Settings > Real-Debrid, off by default). When it is on, Seren adds up to 10 unchecked torrents to Real-Debrid during a scrape, best quality first, to see which are already downloaded, and deletes each one again straight away. It stays out of background scrapes and of scrapes that start while a video is playing, skips itself when Real-Debrid has few free download slots, stops for ten minutes when Real-Debrid answers too many requests, and remembers torrents Real-Debrid blocks for 7 days. Torrents it proves are not cached are no longer listed as unverified sources.
+
+[B]3.9.125[/B]
+- [FIX] Real-Debrid - When Real-Debrid refuses a torrent as a blocked (infringing) file, Seren no longer refreshes your Real-Debrid login and re-sends the same request, and no longer reports the torrent as "no longer cached". It now logs that Real-Debrid blocked it, remembers it as blocked for 7 days (later scrapes leave it out) and goes straight to the next source.
+
+[B]3.9.124[/B]
+- [NEW] Scraping - Prefetch the next episode while you watch (Settings > Scraping, on by default; needs the torrent cache): about a minute into an episode Seren quietly scrapes the torrent providers for the episode after it (the first of the next season at a season end). Torrent search only, nothing is resolved or played.
+- [NEW] Scraping - The idle prefetch of your next episode now also follows your MDBList and Simkl next-up when Trakt has nothing to prefetch.
+- [CHG] Scraping - The background refresh of old stored results after a play now covers every episode, not only episodes of airing shows (half of the 2 week storage time for other shows).
+
+[B]3.9.123[/B]
+- [NEW] Scraping - Prefetch sources for your next episode (Settings > Scraping, on by default; needs the torrent cache): while Kodi is idle Seren quietly scrapes the torrent providers for the next episode of the shows you watched most recently, so the stored results are ready when you press play. One show every 13-17 minutes, only when nothing is stored for it yet, never while a video is playing, and no pop-ups.
+
+[B]3.9.122[/B]
+- [FIX] Dialogs - The countdown line at the bottom of the Playing Next and Still Watching windows now stretches over the full width of the window (it only covered about half of it). When your accent colour is light (white, yellow ...) the line is drawn in red instead, because a white line disappeared on bright pictures; other accent colours are used as before.
+
+[B]3.9.121[/B]
+- [FIX] Dialogs - In the Playing Next and Still Watching windows the rating next to the title (for example 8.07) now sits on the same line as the title instead of dropping lower and being cut off by the picture. In the Stay seated card the description is no longer stretched into wide gaps.
+
+[B]3.9.120[/B]
+- [FIX] Dialogs - The focused button of the Playing Next, Still Watching, Skip and Stay seated windows is no longer white text on a white button when your accent colour is light (white, yellow, light green ...). The label of the focused button now turns dark on a light accent colour; dark accent colours keep the white label.
+
+[B]3.9.119[/B]
+- [CHANGE] Skipping - Auto-skip now counts down. When a segment type is set to skip by itself (Skip Intro, Recap, Credits or Preview), the Skip button counts down (for example "Skip Intro (5)") and the Close button becomes Cancel, so a wrongly timed skip can be stopped. The new setting Auto-skip countdown (seconds) sets the length, 5 by default (this changes how auto-skip behaves for everyone who had it on); set it to 0 for the old instant skip. The countdown waits while playback is paused, and a segment too short for it still skips at once.
+- [NEW] Playback - Stay seated card for films. When TMDB says a film has a scene during or after the credits, a card appears as the credits begin, with Keep watching and Stop (it closes by itself after 15 seconds). For those films the Skip Credits button is not shown. The credits start comes from TheIntroDB, so a film TheIntroDB has no credits time for gets no card. New setting Stay seated card (films), on by default.
+
+[B]3.9.118[/B]
+- [CHANGE] Real-Debrid external cache check - the DMM (Debrid Media Manager) part is switched off. debridmediamanager.com now refuses every request from tools to its availability endpoint with HTTP 403 (it points tools to a sponsor API that needs a paid API key), so each Real-Debrid scrape logged a 'DMM check failed: 403' warning and gained nothing. The check now asks Torrentio (and MediaFusion when a token is set) only, and the log line reads 'from Torrentio' instead of 'from Torrentio+DMM'. The DMM scraper in the a4kScrapers pack and the Zilean scraper are separate and unchanged. The old DMM function is left in the code, not called, in case a sponsor key is added later.
+
+[B]3.9.117[/B]
+- [FIX] Playback - When Seren rescrapes during playback (too many sources that do not match the title, or too many that are no longer cached on the debrid service), the new round no longer starts from scratch. It keeps counting the attempts already used (so one play request no longer tries up to twice the retry limit) and skips releases that already failed, instead of trying the same dead source again as 'Attempt 1/3'.
+
+[B]3.9.116[/B]
+- [FIX] Playback - A source that opened but then stopped delivering data was still committed when the video was held paused at the start (a4kSubtitles' subtitle dialog holds the video for up to about 35 seconds when it finds no subtitle): the stall timer is held while paused, so the dead stream was accepted and froze once the part Kodi had already buffered ran out. While the video is paused and you have not touched the remote, keyboard or mouse, Seren now watches Kodi's read-ahead cache: if it stops filling for the stall timeout (10 seconds) while it is neither full nor holding the whole video, the source counts as stalled and the next source is tried. A pause you made yourself is never judged, and if Kodi does not report the cache the old behaviour is unchanged. Limit: a link slower than about 1/1000 of the Kodi cache size per second (about 256 KB/s with a 256 MB cache) looks stalled.
+
+[B]3.9.115[/B]
+- [FIX] Scrobbling - Stopping or pausing a movie or episode between 80% and 90% watched made Seren ask Trakt to save a resume point that Trakt always refuses (HTTP 422 progress_too_high; Trakt only accepts a pause below 80%), and logged a warning each time. Seren now skips that request. Nothing else changes: the watched mark at 90% and above, the pause below 80% and the MDBList and Simkl resume points are as before.
+
+[B]3.9.114[/B]
+- [FIX] Playback - Choosing the file inside a pack for an anime episode that the cour mapping numbers inside the same season (Attack on Titan S4E20 is Part 2 episode 4): the pack's 'S04E04' was taken as the requested episode even when the pack is the earlier cour (S04E01-S04E16 only), so episode 20 played episode 4. A file that carries the requested number now wins, and a pack that already holds the episodes before the cour is not read through the cour numbering unless its path names a later part or cour.
+- [FIX] Playback - A stream that finished by itself inside the first seconds of playback (a very short clip, or a seek to the end) was treated as a failed source: it was blacklisted and the next source started. It is now a natural end: no blacklist and no other source.
+
+[B]3.9.113[/B]
+- [FIX] Scraping - The absolute episode number Seren hands to the scrapers was wrong: it counted the show's specials and ordered episodes by 'season * 10 + number', so Re:Zero episode 26 got 62 and Attack on Titan season 4 episode 20 got 116 (correct: 26 and 79). Anime scrapers therefore listed releases of other episodes (for example 'Re Zero - 62' for episode 26) as the requested one. The number now counts the regular episodes up to the requested one.
+
+[B]3.9.112[/B]
+- [FIX] Playback - Choosing the file inside a multi-season pack: a pack file named only '- 20' was picked from whichever season folder came first, so an episode of Season 4 could play Season 1's episode 20. Files now count only for the season of the folder they sit in (Season 4, Attack on Titan (Season 01), S4 Part 1), a file matched through the cour-corrected numbering must sit in the cour-corrected season's folder, OAD/OVA files are not taken for numbered episodes, and 'Season 4 - 60' no longer reads the 4 as episode 4. For an anime request whose pack has no matching file in the requested season's folder Seren now reports no file for that source (it moves on to the next) instead of playing another season's episode.
+
+[B]3.9.111[/B]
+- [FIX] Playback - When a play request could not be identified (the episode or movie is not in Trakt's data, or the request has no usable Trakt ID) Seren cancelled and, from 3.9.110, said so, but did not tell other add-ons: the 'seren.playback_result' signal that OpenInfo's single fallback player reads stayed empty, so the failure looked like the user backing out and no other player was tried. Seren now writes result 'failed' (with the TMDb id, season and episode of the request) in that case. The pop-up text is also shorter now ("Not found in Trakt's data"), because the longer 3.9.110 text was cut off on screen.
+
+[B]3.9.110[/B]
+- [FIX] Playback - Playing an episode (or opening a season) that is not in Trakt's list for the show - Trakt can number a long-running or split show differently from TMDb, for example One Piece season 21 is episodes 892-1088 there - made the Seren script die with Kodi's generic "Python callback/script returned the following error" and showed nothing. It now stops cleanly, logs which show, season and episode were not found, and shows a short "Could not identify this item" message. The same message now also appears when a play request has no usable Trakt ID, which used to cancel without saying anything.
+
+[B]3.9.109[/B]
+- [FIX] Playback - Pressing Play twice on the same title (a double click, a second press while the first request was still searching for sources, or another add-on asking again) started two playbacks on it: two watchdogs ran side by side, restarted the stream under each other and both scrobbled and smart-deleted. A second request for the movie or episode that is still starting is now ignored and logged ("Duplicate play request for the same item"). Once the stream is playing, pressing Play again restarts it as before, and a request for a different title is never ignored. A request that is still marked as starting after 3 minutes (for example because its process died) no longer blocks anything.
+
+[B]3.9.108[/B]
+- [FIX] Playback - A source that failed within the first second or two of starting (an expired link, a 403/404/410 answer or a reset connection) ended the whole playback with "User stopped playback" instead of trying the next source, because that early the watchdog cannot tell Kodi's own failed open from you pressing Stop. In that one case only, Seren now asks the host about the link with a tiny request (one byte, a few seconds at most): if the host answers with an HTTP error or the connection fails, the source is treated as failed and the next one is tried; if the host answers normally, does not answer in time, or the link is not a web link, it stays a user stop as before. The link and its headers are never written to the log. Limits: a source that answers normally but cannot be decoded still reads as a user stop; a host that rejects the one-byte request (for example by its user agent) while Kodi plays it fine could start the next source after a very early Stop.
+
+[B]3.9.107[/B]
+- [FIX] Playback - A source that Kodi itself could not open (a dead or very slow host) ended the whole playback after about 40 seconds with "User stopped playback" instead of trying the next source, and pressing Stop while a stream was still opening made Seren start the next source after you had stopped. During the first start-up phase only, a stop that Kodi reports while you have not touched the remote, keyboard or mouse since the play began now counts as that source failing, so the next source is tried; any key press keeps it a user stop. The log shows the decision (idle timer values) in both cases. Limits: a Stop sent from a phone remote app may not count as a key press and could start the next source; Kodi's own window still freezes until a stalled open times out (about 40 s, an advancedsettings.xml cURL timeout can shorten that); a dead source can now cost about 40 s before the next one is tried.
+
+[B]3.9.106[/B]
+- [FIX] Playback - Kodi could freeze (the screen stopped responding until you pressed Back) when the next episode came from a slow Usenet source. If the stream took longer than 20 seconds to open, the watchdog stopped it in the middle of opening, and Kodi locked up. It now keeps waiting while the stream is still opening (up to 90 seconds) instead of stopping it, and gives up at once only when the player has already stopped. The log says when a slow stream was waited for and how long it took.
+
+[B]3.9.104[/B]
+- [FIX] Playback - An episode could start from the beginning although a resume point was found. Kodi sometimes drops the first seek to the resume position when it arrives while a slow stream is still being opened, and the watchdog then carried on without checking. It now checks the position after the seek and, if playback is still running from the start, seeks again (up to three times, within the first 15 seconds). A position you moved yourself with the seek bar is never changed, and the log says when a retry was needed or the resume position could not be reached.
+
+[B]3.9.103[/B]
+- [FIX] Smart delete - A cloud item that belonged to a source that failed to play (stalled, errored or was cancelled) could be picked up by the next episode you played from a different source, such as Usenet, and be deleted or kept by mistake. The watchdog now drops the leftover record before it tries each new source and when no source plays.
+
+[B]3.9.102[/B]
+- [FIX] Kodi 22 - Seren's cleanup of its own resume points in Kodi's video database never worked on Kodi 22 ("no such table: files" in the log) because it opened an old, empty database file. It now finds the database Kodi 22 really uses, so Seren's leftover bookmarks and stream details are removed again when you pause or stop.
+- [FIX] Smart delete - When one episode ended just as the next episode of the same season pack started, the pack could be deleted from the cloud under the next episode, or the wrong item could be deleted. Each playback now keeps its own delete record from the moment it starts, and an item is not deleted while another playback or a resolved source is still using it.
+
+[B]3.9.101[/B]
+- [FIX] Playback - The next episode after one that had just finished could take about a minute to start. A stop notice from the finished episode reached the new attempt, so the first source was marked as failed while it was opening fine, and the next source then interrupted it and stalled. A stop or error notice that arrives while the player is playing is now ignored, Kodi is given a moment to deliver waiting notices before each attempt and after each stop, and the log records which notice set a flag.
+
+[B]3.9.100[/B]
+- [FIX] Menus - The button menu on the right of the Sort, Filter, Download Manager, Manual Caching, Provider Packages and Configure Provider Package windows had the same cut-off labels at the edge of the screen as the Playback Locale and source list windows; their buttons now have a fixed width so the labels show in full.
+
+[B]3.9.99[/B]
+- [FIX] Source list - The menu on the right of the source list (View Uncached, Filter Results, Close) was cut off at the right edge of the screen and could not be read; its buttons now have a fixed width so the labels show in full.
+
+[B]3.9.98[/B]
+- [FIX] Playback Locale window - The menu on the right (Movies, TV Shows, Anime, Reset, Close) was cut off at the right edge of the screen and could not be read; its buttons now have a fixed width so the labels show in full.
+
+[B]3.9.97[/B]
+- [FIX] Torrent cache - The quiet background re-scrape now stays open until its torrent providers have answered (it used to close after a fraction of a second and leave slow providers cut off).
+- [FIX] Scraping log - When a fast tier hands its unused time to the next one, the amount is now capped by the overall timeout and no longer logged as a negative "used" time.
+
+[B]3.9.96[/B]
+- [FIX] Provider performance - A scraper that raises an error on 5 scrapes in a row is now really skipped (the check never worked before because of how the database rows were read). It is skipped for 24 hours and then tried again, so a network outage cannot switch scrapers off for good.
+- [NEW] Torrent cache - When an episode of a show that is still airing is played from stored releases that are more than halfway to expiring, Seren quietly re-scrapes it about 90 seconds later (no window, playback untouched) so the next play finds current releases. Hidden setting scraping.staleRefresh (false) turns it off.
+
+[B]3.9.95[/B]
+- [FIX] Playback start - Starting an episode no longer sits silently behind a background Trakt/MDBList sync that is processing the same show: when the episode is already stored, the wait is capped at about 4 seconds (it once held a play for 23 seconds before any window appeared).
+- [NEW] Scraping - A scrape that finishes completely and finds nothing at all (no sources, no uncached torrents) is remembered after it happens twice, for 30 minutes (10 for a show that is still airing), so replaying a dead item no longer repeats a full scrape. A manual rescrape always searches again, and changing the scraping tiers or timeout forgets the remembered result.
+- [FIX] Scraping - In the anime tier (Tier 1), when most providers have answered, the last one (for example a throttled nyaa) gets 5 more seconds and is then left behind instead of holding the scrape until its deadline. Other tiers and manual pre-scrapes are not affected. Hidden setting scraping.stragglerGrace (0 turns it off).
+- [FIX] Scraping log - Provider load times over 1 second are logged, and a provider that answers after the keep-alive ended still has its cached yield recorded.
+- [FIX] Provider performance - The maintenance log line and the debrid cache statistics now show the real number of tracked providers and cached hashes instead of zero.
+
+[B]3.9.94[/B]
+- [FIX] Torrent cache - Playing an item no longer extends how long its cached torrents are kept. Seed-count refreshes keep the existing expiry, so a show you watch every day is scraped again after the cache expires instead of never. Episodes of shows that are still airing are kept for 3 days instead of 2 weeks, so new and better releases show up sooner.
+- [FIX] Provider performance - The scraper statistics now record how many cached sources each provider found, so the Performance Score and the statistics screen show real cached yield instead of always zero.
+- [FIX] Scraping log - When the scrape is ended early by cloud files, adaptive sources or direct sources (for example Easynews) the log now says which one did it and how many it found.
+
+[B]3.9.93[/B]
+- [FIX] Scraping - One slow provider can no longer make Seren skip the cache check for every later tier. Each tier now gets a fresh time slice from when it actually starts, a tier that finishes late still has its torrents cache-checked, and the first tier's scrape no longer waits indefinitely for a straggler (it carries on with partial results). No new tier is started once the scrape window has ended.
+
+[B]3.9.92[/B]
+- [FIX] Scraping - Real Debrid StoreAll sources that were never cache-checked (shown as UNVERIFIED) no longer count towards the tier threshold, so ten of them can no longer stop Seren from scraping the remaining tiers. The 'cached so far' counts in the scrape log now show verified sources only.
+
+[B]3.9.91[/B]
+- [FIX] Playback - When a scrape stopped early because cached results were already found, Seren spent about 12 seconds looking up seeder counts on torrent sites before it started the video. Those lookups now run in the background after playback has started, and only update the torrent cache for the next play of that item.
+- [FIX] Real Debrid StoreAll - Sources it adds without a cache check are now marked UNVERIFIED instead of CACHED, no longer count towards stopping the scrape early, and are no longer saved as cached in the debrid cache. The StoreAll threshold now counts every verified Real Debrid source found so far, not only the ones confirmed in the current batch. The external cache log line now shows how many unchecked hashes were confirmed.
+
+[B]3.9.90[/B]
+- [FIX] Cross-Service Sync - After Seren un-watched an anime episode on Simkl because you un-watched it on Trakt or MDBList, a later run mistook that for you un-watching it on Simkl, so the episode was not sent back to Simkl when you watched it on Trakt again with its old date. Seren now forgets the episode once it has removed it.
+
+[B]3.9.89[/B]
+- [NEW] Cross-Service Sync - Copy anime un-watches (Settings > Cross-Service Sync, Log only by default). Un-watching an anime episode on Simkl now un-watches it on Trakt and MDBList, and un-watching it on Trakt or MDBList un-watches it on Simkl, by season entry and number (needs Copy removals made elsewhere on Also watched history and Anime episodes from Simkl On; the usual guards apply). [FIX] Cross-Service Sync - With Anime episodes to Simkl On, an anime episode you un-watched on Simkl is no longer sent back from Trakt, whatever the removals setting is; it is sent again only if you play it again on Trakt.
+
+[B]3.9.88[/B]
+- [NEW] Cross-Service Sync - Anime episodes to Simkl (Settings > Cross-Service Sync, Log only by default). The anime episodes you watched on Trakt are matched to the Simkl anime entry (season) they belong to, each one only when AniZip and TMDb agree on its air date, and, with the setting On, sent to Simkl with the date Trakt holds (at most 100 per run, spaced 21 seconds apart; what was sent is written to bridge_anime_simkl.jsonl; until un-watching anime on Simkl is carried over, an episode you un-watch on Simkl is sent again from Trakt). Log only just writes how many would be sent to the Kodi log.
+
+[B]3.9.87[/B]
+- [NEW] Cross-Service Sync - Anime episodes from Simkl (Settings > Cross-Service Sync, Log only by default). Simkl keeps every season of an anime as its own entry and counts its episodes from 1, so they never matched Trakt and MDBList. Seren now matches them to TMDb season and episode numbers (Fribb index, each episode only when AniZip and TMDb agree on its air date) and, with the setting On, copies the ones you watched on Simkl to Trakt and MDBList with the date Simkl recorded. Log only just writes what would be copied to the Kodi log. [FIX] Cross-Service Sync - A watched episode that was removed by the bridge and then played again on the service that still listed it is now kept and sent back, also when the removal is being asked for a second time.
+
+[B]3.9.86[/B]
+- [FIX] Cross-Service Sync - A resume point that Simkl refuses twice in a row (a title it does not know answers 404) is no longer posted again on every sync run (each wasted post cost several seconds); it is sent again only when it changes or after a day.
+
+[B]3.9.85[/B]
+- [FIX] Cross-Service Sync - With Run when something changes on, the MDBList check started a full sync every 5 minutes. MDBList's activity answer carries the server's clock, which differs on every request, so it always looked like new activity. The clock is now ignored; only real activity starts a run.
+
+[B]3.9.84[/B]
+- [NEW] Cross-Service Sync - Run when something changes (Settings > Cross-Service Sync, on by default; only matters while Cross-Service Sync is on). The sync no longer waits for its fixed interval: it runs about 20 seconds after you mark something watched or change a list in Seren or finish a video, and when Trakt, MDBList or Simkl report new activity (checked every 5 minutes, so a change made on the website or in an app is found too). The interval stays as a safety net. A removal made elsewhere now also has to have been missing for 3 minutes before it is copied to the other services, and a run that leaves removals waiting is followed by another about 3 minutes later.
+
+[B]3.9.83[/B]
+- [FIX] Playback - A movie whose original (native-language) title is not Latin script, such as Godzilla Minus Zero (original title in Japanese), is no longer rejected by content verification. Seren compared every release name only against the original title, which for these movies cleans down to nothing a release can contain, so every correct source was dropped as 'wrong content'. Seren now accepts a release that matches either the original title or the localised title, and the movie file picker inside multi-file torrents does the same. A native-script original title is only used when 3 or more Latin letters survive cleaning, so it cannot match everything.
+
+[B]3.9.82[/B]
+- [FIX] Scrobbling - A finished anime episode is now sent to Simkl as the anime entry (cour) it belongs to FIRST, with its AniDB / MAL / AniList ids and its number inside that entry, instead of only after Simkl refused the TMDb numbers. Simkl places TMDb season / episode numbers by TVDB season, so a merged season could be refused (The Apothecary Diaries S01E49, Frieren S01E31) or be accepted into the wrong cour with a success answer that no retry could notice. The entry is the one Seren uses for source search (Fribb offset confirmed by the air date). When Simkl does not know the entry, or the episode cannot be matched to one, the TMDb numbers (then the IMDb / TVDB ids at the end of the episode) are sent as before. Because the scrobble no longer carries the show's own Simkl id, a show that is not yet in the local Simkl table gets its row from the next Simkl sync instead of from the scrobble.
+
+[B]3.9.81[/B]
+- [FIX] Scrobbling - A finished anime episode that Simkl cannot place by its TMDb numbers (Simkl answers 404; The Apothecary Diaries S01E49 is episode 1 of its third Simkl entry) is now sent again as the anime entry it belongs to: its AniDB / MAL / AniList ids and its number inside that entry, the form Simkl documents for anime. The entry is the one Seren already uses for source search (Fribb offset confirmed by the air date); once Simkl accepts it, the pause and stop that follow in the same playback use it directly. Episodes that are not mapped anime, and movies, behave as before (the IMDb / TVDB retry from 3.9.77 stays the last resort).
+
+[B]3.9.80[/B]
+- [FIX] Anime - An episode that Trakt/TMDb files under season 1 but that really belongs to a later season (The Apothecary Diaries S01E49 is season 3, episode 1) is now searched with that season's own ids, titles and numbering: scrapers get its AniDB/MAL/AniList ids (animetosho was filtered to season 1's AniDB id and could never find it), its title variants, S03E01 as the alternative numbering and the continuous number (49) for fansub releases, while the Trakt numbering is searched too. A bare '- 01' no longer passes as season 3 episode 1 (it is season 1 episode 1 in continuous numbering); only S03E01 / '3rd Season - 01' style names do. [FIX] Playback - A torrent that fails content verification now counts as ONE mismatch however many debrid services resolve it (Premiumize, Real-Debrid and TorBox used to use up all three slots at once and trigger a rescrape that returned the same list), and the same torrent is not resolved again on the other services.
+
+[B]3.9.79[/B]
+- [FIX] Premiumize - Seren no longer pops up 'Premiumize API error: An unknown error occurred.' over and over. Premiumize answers that when Seren deletes a transfer it no longer has (already removed after a watched play, by an earlier cleanup, or by Clear Transfers); deleting a transfer now only writes a warning to the log. The background cleanup also read your used storage in the wrong unit (bytes multiplied by 1000, compared with the setting in GB), so it ran on every maintenance cycle as soon as any storage was used; it now compares GB with 'Max Storage Space Used Before Deletion (GB)' as the setting says, so it only cleans up past that limit. Other Premiumize errors still show a notification.
+
+[B]3.9.78[/B]
+- [FIX] Playback - A torrent whose title is only the show name and its quality, for example 'Tigers Sniff the Rose [1080p]', is no longer rejected as the wrong episode when the file Seren picked inside it is named for the right episode (S01E06). Before, Seren counted such a pack as a mismatch three times, cleared its cache and rescraped, and the same pack came back. A title that names a different season or episode is still rejected, and so is a file that does not match the episode.
+
+[B]3.9.77[/B]
+- [FIX] Cross-Service Sync - Resume points: Trakt's resume point is no longer sent on to MDBList or Simkl when that service already holds a resume point for the item that is the same or newer (the old behaviour overwrote progress made there), when the item is already watched there (it put a finished item back in progress), or when that service's resume points cannot be read. Simkl gets one resume point per show (the newest episode). A resume post that gets no answer is now logged.
+- [NEW] Cross-Service Sync - Removals made on a service's own website or app are now copied to the other services: taking an item off the watchlist or collection and, if you choose it, unwatching. New setting 'Copy removals made elsewhere' (Off, Log only, Watchlist and collection - the default, Also watched history). An item is only removed after it is missing on two runs in a row, nothing is removed when a lot of items disappear at once, a watched item that was played again on another service in the meantime is kept and sent back, and what the sync removes is written to bridge_removals.jsonl in Seren's userdata folder first. If you turn Cross-Service Sync back on after a long break, leave 'Also watched history' off until one run has finished.
+- [FIX] Scrobbling - A finished movie or episode that Simkl does not know by its TMDb id (Simkl answers 404) is now sent once more with its IMDb and TVDB ids, so it is recorded on Simkl instead of being lost.
+
+[B]3.9.76[/B]
+- [NEW] Asian Drama - The extra titles a4kScrapers searches with for a few-source Asian drama are now taken in turn from MyDramaList, the TMDb alternative titles and TMDb Helper, instead of all the MyDramaList titles first, so a show with many MyDramaList titles no longer uses every one of the 5 slots on them.
+
+[B]3.9.75[/B]
+- [NEW] Asian Drama - The search for few-source Asian dramas by a4kScrapers (2.99.148 or newer) now also tries the alternative titles TMDb lists for the show (English and the Asian regions), after the MyDramaList titles and before the ones from TMDb Helper. Still at most 5 titles, still only when MyDramaList found titles for the show.
+
+[B]3.9.74[/B]
+- [NEW] Asian Drama - When a plain search for an Asian drama episode finds fewer than 10 sources, a4kScrapers (2.99.148 or newer) now also searches with up to 5 of the MyDramaList titles found for it, the same way it does for anime. That can mean more requests to each scraper. It needs 'Asian Drama - MyDramaList Titles' to be on; older a4kScrapers versions ignore it.
+
+[B]3.9.73[/B]
+- [NEW] Asian Drama - Seren can now look up the alternative titles of Korean, Chinese, Japanese, Taiwanese, Hong Kong, Thai and Filipino dramas and films on MyDramaList (through the unofficial Kuryana service) and add them to the titles that releases and cloud files are matched against, next to the TMDb titles. A title is only taken when its year, country and name agree with TMDb; nothing is added when the service is down or has no match. Results are saved for 30 days (7 days for dramas from the last two years). Turn it off with 'Asian Drama - MyDramaList Titles' in the Smart Search settings.
+
+[B]3.9.72[/B]
+- [FIX] Anime - For anime whose seasons the anime list files as OVA (some whole seasons are), the Skip Intro lookup and the episode details now use that season's entry. Season 1 episodes also no longer use the entry of a later season when the list has no season 1 entry for the show; they get no anime skip time or episode details instead of the wrong ones.
+
+[B]3.9.71[/B]
+- [FIX] Anime - An anime episode now keeps its normal title when the anime source only calls it "Episode 5" (or another number); the description and picture from the source are still used. Episodes whose details Seren saved earlier keep the "Episode 5" title until their metadata is refreshed.
+
+[B]3.9.70[/B]
+- [FIX] Anime - Episode titles, descriptions and thumbnails of anime now come from the season or part the episode belongs to. Before, every episode used the show's first season, so episode 5 of season 2 showed the title, description and picture of episode 5 of season 1. An episode whose part cannot be determined with confidence keeps its normal TMDB title instead of a wrong one. Episodes whose details Seren saved earlier keep them until Seren's metadata cache is cleared.
+
+[B]3.9.69[/B]
+- [FIX] Anime - The Skip Intro / Skip Credits lookup now finds the show for anime episodes. It used the episode's own ids, which the anime list does not know, so no anime was found for the episode. It now uses the show's ids, and for a show split into seasons or cours it asks for the part the episode belongs to and the episode number inside that part (for example season 2 episode 1, or episode 30 of a season whose second cour starts at 27). When the list cannot say which part it is, or the episode's air date does not fit that part, no skip time is requested and nothing is guessed.
+
+[B]3.9.68[/B]
+- [CHANGE] Anime - The offline anime ID list now comes from the Fribb anime-lists project instead of Otaku-Mappings. It refreshes weekly and covers more current-season shows, and the old animeMappings.db file is deleted on the first update. The new list has no Trakt ids or TVDB part numbers, so the "Part N" release check is no longer applied, and the related-anime list finds Trakt ids through a Trakt lookup instead.
+
+[B]3.9.67[/B]
+- [FIX] Playback - Pausing the video during the first 30 seconds no longer makes Seren think the stream has stalled. The stall watchdog saw the playback clock stop, waited 10 seconds, then stopped your video and started the next source. A video you paused yourself is now left alone; a stream that freezes or keeps rebuffering is still caught and swapped as before.
+
+[B]3.9.66[/B]
+- [FIX] Playback - Content verification no longer lets a wrong release through just because the show has a non-English alias. An alias written in Thai, Chinese or another non-Latin script was reduced to nothing and so matched every release title, which switched the show-name check off. Such aliases are now matched against the real title, so a release only passes when it contains the show's name or one of its aliases.
+
+[B]3.9.65[/B]
+- [FIX] Playback - Content verification no longer throws out cached packs whose season and episode numbers are written in another language. Beyond the Russian titles fixed in 3.9.64, it now also reads Spanish/Portuguese (Temporada, Capitulo, Episodio), German (Staffel, Folge), French (Saison, Episode), Italian (Stagione, Puntata), Dutch, Swedish, Polish, Turkish, Vietnamese, Arabic, Thai, Chinese (season and episode forms), Japanese and Korean markers from the title and accepts the pack when it covers the episode you asked for. An episode range with no season stated is only trusted for season 1.
+
+[B]3.9.64[/B]
+- [FIX] Playback - Cached torrents with Russian-style titles (season and episode range written in Cyrillic, for example 'Season: 1 / Episodes: 1-10 of 40' in Russian) were thrown out by content verification as the wrong episode, so a show whose only cached sources looked like that never played. Content verification now reads the Cyrillic season and episode range from the title and accepts the pack when it covers the episode you asked for.
+
+[B]3.9.63[/B]
+- [NEW] Settings - AIOStreams (Advanced tab, next to the MediaFusion settings). Turn on the AIOStreams Scraper, paste your own AIOStreams manifest URL and a4kScrapers (2.99.146 or newer) lists the streams your AIOStreams instance finds as a separate AIO|service provider. Options: show uncached streams (off), keep AIOStreams order (on) and a timeout (30 s). Off by default; nothing changes until you turn it on. Seren itself only adds the settings.
+
+[B]3.9.62[/B]
+- [FIX] MDBList - Something you unwatched on MDBList (the website, another device or another add-on) could stay marked watched in Seren until the next time you watched anything. MDBList's change stamps for watched items only move when something is marked watched; removing a watched mark moves a separate history stamp that Seren did not check. Seren now checks it too, so the next sync picks the removal up.
+
+[B]3.9.61[/B]
+- [FIX] Playback - An episode or movie with no runtime in its metadata no longer breaks playback: with the source size limit on, the scrape crashed (KeyError: duration) and nothing played; the same missing runtime also crashed the playing-next timer. A missing runtime now falls back to the usual default (90 min movie, 40 min episode) for the size limit and to 0 for the next-episode timer.
+
+[B]3.9.60[/B]
+- [NEW] Playback - Seren now says when a play attempt ended because it found nothing playable, or every source failed, in a Home property named seren.playback_result (the item's TMDb id, season, episode and a time stamp; never written when you back out of a Seren window yourself). OpenInfo's optional "When playback fails, try the fallback player once" reads it to tell Seren giving up from you cancelling. Nothing else changes.
+
+[B]3.9.59[/B]
+- [FIX] Playback - Stopping a play within the first 30 seconds no longer starts the next source. The playback watchdog saw the player go idle a moment before Kodi told it the stop was yours, counted the stop as a failed stream, blacklisted the release and started the next one. It now waits briefly for Kodi's stop or error notice before deciding.
+
+[B]3.9.58[/B]
+- [NEW] Playback - Seren now marks each play as its own (a Home property named seren.playback, set before the stream starts and cleared when it ends) so TMDb Helper's optional "Scrobble items played by other add-ons" can tell the play came from Seren and leave MDBList and Simkl to Seren's own scrobbling instead of reporting the same viewing twice. The property carries only the item's TMDb id (the show's for an episode), season and episode; nothing else changes.
+
+[B]3.9.57[/B]
+- [FIX] MDBList - Next Up no longer lists shows you dropped on MDBList. A dropped show that still had an aired episode you had not watched kept coming back as its next episode; shows on your MDBList dropped list are now left out, as they already were in MDBList - In Progress Shows. Opening Next Up makes one extra request to MDBList to read the dropped list; if that read fails the list is shown as before.
+
+[B]3.9.56[/B]
+- [FIX] MDBList - In Progress Episodes no longer lists an episode whose resume point is at 0% (a player that was only started, nothing watched). The two Merge - In Progress menus read the same MDBList data, so they drop those rows too.
+- [ADD] MDBList - In Progress Shows (TV Shows menu, between In Progress Episodes and Next Up): every show you have started and not finished on MDBList, most recently watched first. A show is listed when it has an individually watched episode and an aired, non-special episode still unwatched (the same rule as MDBList - Next Up), or when it has an episode paused part-way above 0%. Shows on your MDBList dropped list and shows hidden from progress are left out. Like Next Up it stops after 30 shows, 40 recently watched shows examined or 25 seconds, whichever comes first.
+
+[B]3.9.55[/B]
+- [CHANGE] Fewer background launches. Every background task Seren starts is a fresh Kodi plugin process; on an Nvidia Shield that measured 4.6-8.5 seconds of start-up work each at Kodi start (about 1 second once quiet, a few milliseconds when the process is reused). At Kodi start the three start-up tasks (torrent cache cleanup, undesirables defaults, anime mapping updates) now run one after another in a single process instead of three, and in the 13-17 minute background cycle the orphaned-metadata cleanup and the local-timezone check share one process. The orphaned-metadata cleanup now runs at most once a day (it only has anything to do after something is removed from your library).
+- [CHANGE] The calendars and the TV schedule no longer format every episode of every Simkl/MDBList-only show just to show one row (or one week) of it: the episode is chosen from the show's bare episode list first and only the chosen episodes are formatted. Replayed against the Shield's database the same episodes are chosen (0 differences across 30 fully formatted shows, every hide-watched/hide-specials setting, 69 weeks); the speed-up has not been timed. One difference is possible: an episode that Trakt has no air date for but TMDb or TVDB does is only dated once it has been opened, so it can appear one visit later.
+- [FIX] A queued widget refresh waited for Kodi's home screen with no limit, which held one plugin process for 3-7 minutes at a time on the Shield. It now gives up after 2 minutes (the refresh is dropped; the next widget-affecting action queues a new one). This also applies to the refresh Seren queues when its settings change.
+- [CHANGE] The Python library search order now looks in Python's own library and Seren's own folders before the other add-ons' library folders (the same change TMDb Helper 7.0.6 ships), which avoids listing every add-on's folder on first import on slow Android storage. The gain for Seren has not been measured yet.
+
+[B]3.9.54[/B]
+- [CHANGE] MDBList - Next Up now keeps looking for shows until it has 10 episodes to show (before: it only looked at your 10 most recently watched shows, so shows you had finished took up slots and fewer rows appeared). It checks up to 40 recently watched shows or 25 seconds, whichever comes first, and skips shows with nothing left to watch.
+
+[B]3.9.53[/B]
+- [FIX] MDBList - Next Up was empty for accounts like yours: MDBList sends a whole-show and a whole-season entry for every show with any watch history, and Seren read those as 'the whole show is watched', so no show ever had an unwatched episode left. Next Up now counts only the episodes you actually watched, so a show such as The Office (one episode watched) shows its next episode again. A show you marked fully watched on MDBList itself, with few individually recorded episodes, may now show an early episode as its next one.
+
+[B]3.9.52[/B]
+- [CHANGE] MDBList - Next Up is faster: for each show it now reads only the episode list (ids, season/episode numbers, air dates) to find the next unwatched episode, and loads full details only for the episode it shows. Before, every open formatted and re-saved all episodes of up to 10 shows (about 14 s on a Shield with everything cached). The episode chosen for each show is unchanged.
+
+[B]3.9.51[/B]
+- [NEW] Simkl - Next Up (TV Shows menu, right after Simkl - In Progress Episodes): the next episode for each show you are watching on Simkl, most recently watched first, up to 10 shows. It uses the next_to_watch value Seren already synced from Simkl and was never showing, reads only local data, and formats just the listed episodes. Shows whose next episode Simkl gives without a season (some anime entries, for example 'E2') are left out rather than guessed.
+
+[B]3.9.50[/B]
+- [CHANGE] OMDb lookups pause for 30 minutes after OMDb answers 401 (a rejected API key or an exhausted daily quota). Before, every item in a list build repeated the failing request: a Shield session logged 261 of them while opening Next Up. Changing the OMDb API key lifts the pause at once; the metadata cache hash is untouched.
+
+[B]3.9.49[/B]
+- [CHANGE] The leet (1337x) scraper is removed again (a4kScrapers 2.99.143): 1337xx.to now answers every request with a Cloudflare 403, so it returned nothing. Its Tier 6 entry and its entries in the seed-count lookup table (TRACKER_TO_SCRAPER) are gone, and the Tier 6 description now lists the current providers.
+
+[B]3.9.48[/B]
+- [CHANGE] Restored the 1337x / 1337x.to / leet entries in the seed-count lookup table (TRACKER_TO_SCRAPER): 3.9.47 removed them by mistake, the leet scraper is still installed. The TorrentGalaxy mapping added in 3.9.47 stays.
+
+[B]3.9.47[/B]
+- [CHANGE] The seed-count lookup table (TRACKER_TO_SCRAPER) no longer points 1337x / leet at the removed leet scraper (each lookup failed on a missing module and only logged a warning), and maps the TorrentGalaxy tracker name to the new torrentgalaxy scraper.
+
+[B]3.9.46[/B]
+- [CHANGE] Scraper tiers for four new a4kScrapers providers (a4kScrapers 2.99.142, ported from POV 6.10.20): TorrentFunk, TorrentGalaxy and Torlock run in Tier 6 (public trackers) and TorrentDownload in Tier 7. Without these entries a new provider defaults to Tier 7.
+
+[B]3.9.45[/B]
+- [CHANGE] Maintenance release: a code comment in the skip-segment handler still named the old TheIntroDB v3 API. No functional change.
+
+[B]3.9.44[/B]
+- [CHANGE] Skip intro / recap / credits lookups use TheIntroDB API v4; the v3 endpoint Seren used is frozen and deprecated. No visible change: the same segments are returned.
+
+[B]3.9.43[/B]
+- [NEW] The source select window shows how many sources the search returned ("Sources: 42") under the title, in the style of the season / year line, and "Sources: 12 / 42" while a filter hides some of them.
+
+[B]3.9.42[/B]
+- [NEW] My Watch List Calendar and the TV Shows calendar (renamed from TV Shows Weekly Calendar to TV Shows Daily Calendar, since it now shows one day at a time) are redesigned after TMDb Helper's calendars: one page with a header row per show and its episodes under it, each with its air time (now in your own time zone), date, a status (Aired / Today / Tomorrow / In N days / Watched), a green tick on episodes you have watched and a Premiere / New show badge. Select on a show lists its unwatched episodes (Back returns to the page); Select on an episode plays it.
+- [NEW] The TV Shows calendar shows one day at a time instead of a 7-day grid: Left / Right or the < > buttons change the day, the Today button jumps back, and Left / Right also work on a day with no episodes. A week is fetched once and the days inside it are shown from that copy, so stepping through the days is instant.
+- [FIX] Air times and days in the TV calendars were UTC: an evening episode in the Americas was filed under the next day with a morning time. Days, times and the Aired / Today status now use your local time, with the daylight-saving rules of the air date itself.
+- [CHANGE] The calendars now list episodes you have already watched (with a tick) even when Hide Watched is on, so the tick can show; the Unwatched view of a show lists only its unwatched episodes.
+- [FIX] Movie Calendar: a month with no movies no longer closes the window - it shows the message and Left / Right keep paging months.
+
+[B]3.9.41[/B]
+- [NEW] Lists of anime episodes (Next Up, Recent Episodes, ...) open faster when Tag Filler Episodes is on: the animefillerlist.com pages of all the shows in a list are now fetched together instead of one episode at a time, and are remembered for 24 hours (a show the site does not know is also remembered for 24 hours, a failed request for 10 minutes), so opening the list again does not download them again.
+- [NEW] Trakt pages that are already cached are loaded in a lighter form (only the status, headers and data that Seren reads), so a list built from a cached Trakt page no longer has to load the full web-request library just to read it. Pages cached by the previous version keep working until they expire.
+
+[B]3.9.40[/B]
+- [NEW] The browse rows that had no description now have one: Debrid Services (Cache Assist History, the current transfers of each debrid service, Clear All Debrid Transfers, Clear All Debrid Cloud Files, Clear Non Active), the MDBList Discover rows (Top Lists, Search Lists, Lists by Username) and the genre Multi Select rows.
+
+[B]3.9.39[/B]
+- [FIX] The "Simkl Sync: ... synced" and "MDBList Sync: ... synced" pop-ups that appear after a background sync are no longer shown while a video is playing, so they can't show up in the middle of watching. The sync itself still runs; only the pop-up is skipped.
+
+[B]3.9.38[/B]
+- [NEW] Every category in the settings window (General, Themes, Metadata & Artwork, Watch Accounts, Debrid Accounts, Providers, Scraping, Sort & Filter, Playback, Search & Titles, Shortcuts, Advanced) now shows a short description at the bottom of the window when you highlight it in the left-hand list.
+
+[B]3.9.37[/B]
+- [FIX] Simkl marks a movie as unwatched as soon as it is set to Plan to Watch or Dropped, so Set Status now asks first when the movie is one you have watched; answering No changes nothing. The Cross-Service Sync also no longer copies a Trakt watchlist add of a movie you have already watched to Simkl as Plan to Watch, which had the same effect (the movie stayed watched on Trakt but lost its watched mark on Simkl). Shows keep their watch history when they change status and are not affected.
+
+[B]3.9.36[/B]
+- [FIX] On Simkl items, the Rate option is now only offered for a movie you have watched and a show that is already in your Simkl library. Rating anything else quietly added it to Simkl (an unwatched movie became Completed, which the Cross-Service Sync could then pass on to Trakt and MDBList as a watched movie); Clear Rating is unchanged. Set Status > Dropped now retries with the older Simkl name "notinteresting" if Simkl refuses "dropped", so it also works for a Simkl login that uses the older naming.
+
+[B]3.9.35[/B]
+- [FIX] The background Cross-Service Sync was meant to leave alone movies and shows you have set to Dropped on Simkl (a watched mark moves an item out of its status), but it only recognised the older status name "notinteresting" - Seren's own Simkl login reports "dropped" - so the protection never applied and a Dropped movie or show could be moved to Completed by a watched mark from Trakt or MDBList. It now recognises both names, so Dropped movies and shows are left alone.
+
+[B]3.9.33[/B]
+- [FIX] Seren no longer erases its MDBList login when Account Manager has renewed it in the background. Account Manager now renews the MDBList login a few days before it expires, and a Seren process that still held the previous login could try to refresh it, be refused, and wipe the whole login (including the API key). Seren now checks the saved login first and uses it when it is newer, and never clears a login that someone else rotated while its own refresh was in flight.
+
+[B]3.9.32[/B]
+- [FIX] The background Cross-Service Sync no longer re-sends, on every pass, the episodes MDBList reports it cannot match. MDBList names those episodes in its reply, so Seren now notes them once and moves on; the episodes that MDBList can match are unaffected, and the unmatched ones still sync to the other services.
+
+[B]3.9.31[/B]
+- [NEW] The background Cross-Service Sync (Settings > Watch Accounts > Enable Cross-Service Sync) now behaves exactly like the Trakt/MDBList/Simkl bridge in TMDb Helper. Watched episodes and watchlists now sync between all three services, not only watched movies (Simkl takes watchlist items as Plan to Watch and never has an item that is already in another status overwritten; anime episodes, specials and shows marked Not Interested on Simkl are left alone, and only episodes you actually recorded on Simkl are sent on to Trakt). Every service is now read live, and a service that cannot be read is skipped for that pass instead of being treated as empty, so a failed read can no longer cause your library to be re-sent to another service. Trakt and Simkl history pushes carry the original watch date, are limited per pass, and Simkl writes are spaced out to respect its rate limit. Overlapping passes are prevented.
+
+[B]3.9.30[/B]
+- [FIX] Offcloud was missing from Settings > Sorting > Sorting Configuration: the Debrid Provider row could only be set to Premiumize, Real-Debrid, AllDebrid, TorBox or Debrid-Link, and only five of the six priority slots were shown, even though the sorter and the settings spinners already supported Offcloud. Offcloud can now be picked for any debrid priority slot, and the sixth slot is shown. Also fixes the window failing to open when a priority slot had been set to Offcloud through the settings spinner.
+
+[B]3.9.29[/B]
+- [FIX] The TV calendar (My Shows > My Watch List Calendar) opened empty with an error when 'hide watched' or 'hide specials' removed one of the episodes it was about to show; it now just leaves those episodes out. [FIX] The Trakt watched-episode sync no longer stops with 'UNIQUE constraint failed: episodes.trakt_id' when Trakt renumbers a show's episodes (for example specials moving up by one) - the affected episodes are now updated to their new ids. [FIX] Trakt movie-calendar items no longer log a flood of 'Error detecting trakt item type' errors; they were handled correctly already.
+
+[B]3.9.28[/B]
+- [FIX] Housekeeping: Seren no longer calls Python's deprecated datetime.utcnow() (ten places - Trakt and MDBList sync, the calendars, release-date checks and metadata handling). Python, which Kodi 22 ships, has marked it for removal in a future version. The times Seren computes are exactly the same as before, so nothing changes in use.
+
+[B]3.9.27[/B]
+- [FIX] The 1337x (leet) scraper is back in Tier 6 (reliable public trackers) and 1337x results from other sources are mapped to it again for seed-count backfill. Note that 1337x sits behind a Cloudflare challenge, so it may return no results unless the a4kScrapers package can get past it.
+
+[B]3.9.26[/B]
+- [FIX] Skip Intro / Skip Credits lookups for TV episodes (TheIntroDB) were sent the episode's own TMDB/IMDb/TVDB id, but TheIntroDB wants the show's id together with the season and episode number, so the lookup found nothing (or could match a different show). Seren now sends the show's ids for episodes; movies are unchanged. Also, when TheIntroDB reports its request limit has been reached, Seren now ignores a zero 'reset in' value and backs off for the next reported time (or 5 minutes) instead of retrying immediately.
+
+[B]3.9.25[/B]
+- [NEW] Account Info screens for Trakt and Simkl, next to the existing one for MDBList (Settings > Watch Accounts, shown once you are signed in). Trakt shows your username, time zone, join date, private/VIP status and - when your profile is public - ratings given and movie/show/episode watch statistics (a private profile has none, so those rows are left out). Simkl shows your username, account ID and type, time zone and join date. All three Account Info buttons now sit directly above their Revoke button, and the settings window re-opens on the button after you close the popup.
+
+[B]3.9.24[/B]
+- [NEW] Seren now has an Account Info screen for MDBList (Settings > Watch Accounts > MDBList > Account Info, shown once you are signed in). It shows your plan, daily API request limit, how many requests you have used today, how many remain, and when the quota resets (midnight UTC, shown in your local time). MDBList limits every account to a daily number of requests; once it is used up, sync and list loading quietly stop until the reset, and this screen now tells you why. It also works when the daily limit is already reached.
+
+[B]3.9.23[/B]
+- [NEW] Seren now writes a warning to the Kodi log when AllDebrid marks an API endpoint as deprecated (AllDebrid adds a deprecated flag to the responses of endpoint versions it is retiring), once per endpoint. Nothing is deprecated for Seren today - magnet/status already uses the newer v4.1 - so this is only an early warning for a future change.
+
+[B]3.9.22[/B]
+- [FIX] The playback watchdog (the stall monitor used with auto-play) had the same problem 3.9.21 fixed for normal playback: the item it hands to Kodi carried no tmdb/imdb/tvdb ids because they were read from metadata already stripped of every *_id field. It now carries the same ids the list row has (the show's ids for episodes and seasons).
+
+[B]3.9.21[/B]
+- [FIX] The item Seren hands to Kodi when playback starts carried no tmdb/imdb/tvdb ids: the ids were read from metadata that had already been stripped of every *_id field, so the playing item ended up with an empty id list. It now carries the same ids the list row has (the show's ids for episodes and seasons), so addons and skins that read the playing item's ids (subtitle and scrobbler addons, VideoPlayer.UniqueID) can see them.
+
+[B]3.9.20[/B]
+- [CHANGE] Cast, ids, per-source ratings and the video-stream flag on list items and playback items are now set through Kodi's InfoTagVideo (Actor, setUniqueIDs, setRating, addVideoStream) instead of the ListItem.setCast, setUniqueIDs, setRating and addStreamInfo calls Kodi has deprecated and warns about on every item. What shows in lists, Info dialogs and the player is unchanged; Kodi 19 keeps the old calls, and a value Kodi rejects is logged and falls back to the old call instead of losing the item's metadata.
+
+[B]3.9.19[/B]
+- [CHANGE] Video metadata (title, plot, rating, genres, dates, runtime and so on) is now applied to list items and playback items through Kodi's InfoTagVideo setters instead of ListItem.setInfo(), which Kodi has deprecated and logs a warning for on every item. What shows in lists and the player is unchanged; Kodi 19, which has no setters, keeps using setInfo, and a value Kodi rejects is now logged and skipped instead of dropping that item's metadata.
+
+[B]3.9.18[/B]
+- [CHANGE] torrentdownload removed from Tier 7 - its site accepts the connection but never sends any data (it does not load in a normal browser either), so every scrape waited out its full time slice for nothing. Tier 7 is now kickass, magnetdl, showrss and torrentproject2.
+
+[B]3.9.17[/B]
+- [CHANGE] leet (1337x) removed from Tier 6 - every real 1337x domain now answers with a Cloudflare JavaScript challenge that the scrapers cannot pass, and the only reachable clone (1337xx.to) ignores most search words and returns unrelated torrents. 1337x listings still arrive through Knaben, Torrentio and the other aggregators. Tier 6 is now eztv, kickass2, piratebay and yts.
+
+[B]3.9.16[/B]
+- [CHANGE] torrentz2 removed from Tier 5 - its domain torrentz2.nz no longer resolves and the only live torrentz2.io is a Google-search front page with no torrent index, so nothing could be scraped. Tier 5 is now bitsearch, knaben and Torrents-CSV.
+
+[B]3.9.15[/B]
+- [NEW] Torrents-CSV joins Tier 5 (keyword scrapers) alongside torrentz2, whose torrentz2.nz domain no longer resolves - an open-source torrent index with a public JSON API, no Cloudflare, returns info hash, size and seeders directly. The provider file ships with a4kScrapers 2.99.130 (which also fixes DMM, kickass, kickass2, magnetdl and YTS).
+
+[B]3.9.14[/B]
+- [FIX] Anime scrapers refreshed for AnimeTosho's wind-down. animetosho.org stopped updating on 2026-05-09 and its feed/storage server shuts down this month, so AnimeTosho now searches animetosho.net ("Anime Tosho NEW", a live mirror with the same search and AniDB filtering) first and only falls back to animetosho.org if .net does not answer.
+- [NEW] TsukiHime joins the anime tier (Tier 1) - a free anime release index with a public API and no key needed; it only runs for anime and reports no seeder counts, so seeds are filled in from other scrapers when the same release is found elsewhere.
+- [CHANGE] AniRena removed from the anime tier, together with its optional API Key setting (Advanced > Optional API Keys) and the old tracker-name redirects that pointed AniDex/TokyoTosho/AniRena seed lookups at it. Pair with a4kScrapers 2.99.128.
+
+[B]3.9.13[/B]
+- [CHANGE] Trimmed the service's post-startup "wait for widgets to load" sleep from 30 seconds to 15, to offset the 30 seconds of task staggering 3.9.12 added just before it. The startup flag-protection step (which undoes any service Account Manager re-enabled against your settings) now runs about 15 seconds later than before all the staggering work rather than 30, while widget loads and Account Manager's own startup sync still have well over half a minute to finish first. Service-internal timing only; nothing user-facing changes.
+
+[B]3.9.12[/B]
+- [FIX] Completing the 3.9.10/3.9.11 staggering work: the background service also fired three of its startup tasks (torrent-cache cleanup, undesirables list, anime-mapping update) in the same instant when it first loads. Same pattern - with "reuse language invoker" on that is three plugin interpreters created at once, a deadlock risk against Kodi's interpreter lock. They now run on separate 15-second ticks like the rest of the service loop. Lower-risk than the earlier two sites (nothing is tearing down at first boot to collide with) but closed for consistency. No change when "reuse language invoker" is off.
+
+[B]3.9.11[/B]
+- [FIX] The System.OnWake handler (runs when the machine resumes from sleep) fired the maintenance task and the torrent-cache cleanup in the same instant - the same pattern 3.9.10 fixed in the main service loop. Maintenance is the SQLite-heavy one, so with "reuse language invoker" on, the two plugin interpreters being created at once could deadlock Kodi's interpreter lock and freeze every Seren screen until a force-close. Cleanup now runs on its own 15-second tick after maintenance, matching every other staggered task in that loop. No change when "reuse language invoker" is off.
+
+[B]3.9.10[/B]
+- [FIX] With Kodi's "reuse language invoker" setting on, Seren's background service fired all three provider activity syncs (Trakt, MDBList, Simkl) in the same instant every maintenance cycle. Under that setting each one spins up a fresh plugin interpreter, and creating three at once - on top of the maintenance interpreter still shutting down - could deadlock Kodi's interpreter lock, freezing every Seren screen until a force-close. The list menus that hold an interpreter longest (Watchlist especially) were the visible casualty. The three syncs are now spread across separate 15-second ticks, like every other task in that loop already was. No change when "reuse language invoker" is off.
+
+[B]3.9.9[/B]
+- [FIX] Revisiting a show or movie list screen (Watchlist, Collection, My Shows, etc.) with the same filters could render it completely empty on the second and later visits, with every item logged as missing its info. The short-term list cache added for "reuse language invoker" sessions was storing the exact same data Seren was about to display, but displaying a list also consumes part of that data to build the on-screen listing - so the cached copy got consumed right along with the first visit's display, leaving nothing usable for the next one. The cache now keeps its own separate copy, so a cached list stays intact no matter how many times it's shown.
+
+[B]3.9.8[/B]
+- [FIX] "Drop Shows" on the Trakt Watchlist screen (bulk-hide multiple shows at once) carried the same deadlock 3.9.6 and 3.9.7 fixed elsewhere: the screen refresh it triggered on the way back waits for Kodi's home screen, which can't happen while Seren is still on-screen waiting for that same call to finish. Once hit, only force-closing Kodi would recover - the shows were still dropped correctly, just the screen never returned. Fixed the same way as before: that extra refresh is removed; dropping now returns normally.
+
+[B]3.9.7[/B]
+- [FIX] "Restore Dropped Shows (Trakt)" carried the same deadlock 3.9.6 fixed on the MDBList side: the screen refresh it triggered on the way back waits for Kodi's home screen, which can't happen while Seren is still on-screen waiting for that same call to finish. It hadn't been reported because it's timing-dependent, but the code path is identical, so it's fixed the same way - that extra refresh is removed; restoring now returns normally.
+
+[B]3.9.6[/B]
+- [FIX] "Restore Dropped Shows (MDBList)" (new in 3.9.5) restored the show correctly but then hung on a loading spinner instead of returning to the list. The screen refresh it triggered on the way back waits for Kodi's home screen, which can't happen while Seren is still on-screen waiting for that same call to finish - a deadlock. That extra refresh wasn't needed to show the updated list anyway, so it's removed; restoring now returns normally.
+
+[B]3.9.5[/B]
+- [NEW] MDBList's Dropped Shows gained a per-item "Drop Show (MDBList)" context-menu action (a show must already be in your MDBList watch history to be dropped, matching Trakt's own Dropped behavior) and a "Restore Dropped Shows (MDBList)" bulk-restore action on the Dropped Shows screen - MDBList previously only supported browsing dropped shows, with no way to drop or restore one from within Seren.
+
+[B]3.9.4[/B]
+- [FIX] Turning on Kodi's "reuse language invoker" setting through Seren's own Settings toggle no longer resets to off the next time Seren updates. Every update still ships with it off by default, and turning it on always goes through the same Settings toggle as before - this only makes that choice survive an update instead of silently reverting until you noticed and turned it back on again.
+[B]3.9.3[/B]
+- [FIX] Switching to a different Simkl account left that account's cached list rows visible until Kodi restarted - Seren already cleared this short-term cache on a Trakt account switch, but the equivalent Simkl step never did. It now clears the same way.
+- [FIX] A show or movie item that was missing its metadata (a rare local-database gap) crashed the entire list it appeared in instead of being skipped. That item is now dropped from the list and the rest of the list renders normally.
+- [CHANGE] Hardening for the Trakt list short-term cache added in 3.9.2: its read/write/evict steps are now protected by a lock (only reachable with "reuse language invoker" on and more than 50 cached lists in one session), and its cache keys now also include which Trakt/Simkl/MDBList accounts are signed in, so a future account-switch path that forgets to clear this cache can't serve another account's rows.
+
+[B]3.9.2[/B]
+- [FIX] When Kodi's "reuse language invoker" setting is on (it is off by default; some users enable it for speed), Kodi keeps one Seren plugin process alive and reuses it between actions. Seren's settings-changed handler only runs in the background service process, so several values the plugin process computes once and caches - which debrid providers are enabled, the metadata language/artwork option bundle, and the Trakt list short-term cache - stayed on their old values after you changed those settings from Kodi's GUI, until Kodi was restarted. The plugin process now compares a counter the service increments on each settings save and clears the same caches itself when it moves, so GUI setting changes apply on the next action. No change when "reuse language invoker" is off, where each action already starts a fresh process.
+
+[B]3.9.1[/B]
+- [FIX] When Kodi's video library runs on MySQL (set via advancedsettings.xml) instead of the default local SQLite, Seren's clear-our-bookmarks step - run once while handling a playback resume point - left its MySQL connection open on exit and relied on Python's garbage collector to close it later. It now closes deterministically, the same way the SQLite path already did. No change for the default SQLite setup.
+
+[B]3.9.0[/B]
+- [FIX] The Local File Manager's "Local Downloads" browser read the Download location setting once when the addon first loaded, so changing that setting mid-session had no effect there until Kodi was restarted. It now reads the setting fresh each time the browser is opened.
+- [FIX] The source-select window's modal loop now runs on a daemon thread. Scraping always closes that window when it finishes, so normal use is unchanged - this only stops an error path that skips the close from leaving the loop running and blocking Kodi from shutting down, in the same family as the 3.8.6/3.8.7 worker-pool fixes.
+- [CHANGE] The parallel step that resolves each row's Trakt match in the Simkl, MDBList and Merge menus (In Progress Episodes / Shows and the status-bucket lists) now uses Seren's hardened worker pool - matching the 3.8.6/3.8.7 pools - and cancels any lookups still waiting in the queue once the 20-second batch deadline is hit, instead of letting them run on in the background. The 20-second limit and the exact row-to-result ordering are unchanged; this only affects lists with more than ten rows, where some lookups queue behind others.
+- [CHANGE] Two internal micro-optimisations with no behaviour change: the per-provider hoster-domain build skips an unnecessary deep copy of the item metadata on the one code path that never reads it (the three paths that do modify it still copy), and the stream-reorder hash-token pattern is compiled once at import instead of on every playback.
+
+[B]3.8.23[/B]
+- [FIX] Reverted 3.8.22's TV Shows Weekly Calendar 2-line title wrap - on a real screen the taller card (112px to 148px) looked messy rather than cleaner: the poster art is only 74px tall, so the lower half of every card had no artwork beside it, and the rating line ended up sitting in that empty gap looking detached from its own card instead of grouped with its title. Back to 3.8.21's single-line title layout (card 148px to 112px, all label positions and heights restored) - the same width/font fixes from 3.8.16 and 3.8.20 are untouched, so titles still fit better than before that work, they just truncate again on the longest ones instead of wrapping.
+
+[B]3.8.21[/B]
+- [FIX] TV Shows Weekly Calendar showed 12:00 as the air time for every single episode, regardless of when it actually airs. Trakt's calendar data already carries the real broadcast time and Seren's data layer preserves it correctly all the way through - the time-formatting function alone dropped it right before display, by calling the shared date parser without the flag that keeps the time-of-day, so every episode fell back to a formatted midnight. Fixed to keep the real time; episodes now show their actual air time instead of a fixed placeholder.
+
+[B]3.8.20[/B]
+- [FIX] TV Shows Weekly Calendar's per-episode text (show title, episode code, description, rating) was truncating throughout the grid and, separately, the episode code/description/rating lines were set in a font larger than their own row height allowed, clipping them. A genuinely custom font isn't possible for a video addon in Kodi (fonts are only ever resolved from the user's active system skin, not from anything an addon ships), so this uses smaller font sizes already defined in the active skin instead: show title 25px to 20px, episode code/description/rating 30px to 23px - same typeface, meaningfully more room before text is cut off, and the description/rating rows now much closer to fitting their existing box height.
+
+[B]3.8.19[/B]
+- [FIX] TV Shows Weekly Calendar's selection highlight was showing on all 7 day columns at once, each displaying its own remembered last-selected item, instead of only the column currently being navigated - each day is a separate list control that independently renders its own focused-item highlight regardless of which column actually has keyboard focus (Movie Calendar doesn't have this problem since its whole month grid is a single control, not seven). Added a keyboard-focus check to each column's highlight so it only shows on the column that currently has real focus, tracking navigation instead of each column's static remembered position.
+
+[B]3.8.18[/B]
+- [FIX] TV Shows Weekly Calendar's per-item selection highlight was rendering as a solid opaque white block covering the poster and title of whatever episode is selected in each day column, instead of a highlight tint - caused by the highlight reusing the user's Seren text-color setting (general.displayColor) as a fill color on a full-size rectangle texture, which renders fully opaque when that setting is "white". Changed the highlight to a fixed, low-opacity white tint independent of the text-color setting, so it stays visible without covering the text underneath. Note: 3.8.17's poster-fallback removal was a real, correct fix for a different thing, and did not cause or fix this - this was a separate, pre-existing bug.
+
+[B]3.8.17[/B]
+- [FIX] TV Shows Weekly Calendar showed a plain white box in the poster slot for any show missing poster artwork (a fallback to Seren's own logo image, stretched into the poster-sized box) - visually distracting and not useful for picking an episode. Removed the fallback entirely; the poster slot is now simply blank when a show has no poster art, leaving the title and other text untouched.
+
+[B]3.8.16[/B]
+- [FIX] TV Shows Weekly Calendar's per-episode show titles were still clipping (e.g. "90 Day Fian...", "On Patrol: L...") even after 3.8.15's header fix, since that only widened the static header label above the grid - each episode's own title field was a separate, narrower box, sized for a 68px-wide poster thumbnail next to a 170px-wide text column. Freed up text width by shrinking the poster to 50px wide, reducing its height from 100px to 74px in the same step to preserve its aspect ratio (its stretch-scaling would otherwise squash the artwork horizontally if only the width shrank), and giving the reclaimed space to the title, episode code, description, and rating labels (170px to 188px). This buys roughly 1-2 more characters before a title truncates; card height and the number of episodes visible per column are unchanged. A two-line wrapped title was evaluated and would have fully solved the truncation, but was not chosen for now - it needs a taller card, cutting visible episodes per column by roughly half, and can be revisited later if this smaller change isn't enough.
+
+[B]3.8.15[/B]
+- [FIX] TV Shows Weekly Calendar's header title ("Seren - TV Shows Weekly Calendar") was truncated to "Seren - TV Shows Weekly Cale..." - its label was only 600px wide, not enough for the full uppercase string at the skin's inherited font37, and a label's width only controls where Kodi clips the text (it doesn't reserve layout space or push other controls), so the box was simply too narrow for the string it had to hold. Widened to 1200px, matching the same header construct's existing width in the Download Manager dialog.
+
+[B]3.8.14[/B]
+- [FIX] Simkl - In Progress Episodes could crash the entire menu if building one row's episode data failed (a database lookup error), instead of just skipping that one row - the underlying network-resolve step was already guarded against per-row errors, but this second step was not, and a retry path introduced by the same 3.8.13 fix could hit it unprotected a second time. Now guarded the same way as the network step: a failing row is logged and skipped, the rest of the menu still renders.
+
+[B]3.8.13[/B]
+- [FIX] The provider-package updater could crash with an uncaught zipfile.BadZipFile error when a provider's update server returned non-zip content (for example an error page) instead of the expected package - this could happen silently in the background via the automatic updater. Now caught the same way as a connection failure, showing the existing "unable to connect" message instead of crashing.
+- [NEW] Anime episode metadata lookups (Simkl to AniZip to Tenrai to AniDB to Kitsu fallback chain) are now memoized in-process per season, so formatting an episode list no longer re-runs the same season-wide lookup once for every episode in that season - previously each episode triggered its own redundant fetch/cache-check cycle even though every episode in a season needed the exact same season data.
+- [NEW] Simkl - In Progress Episodes and Merge - In Progress Episodes now resolve each row's Trakt show match in parallel instead of one at a time, matching the pattern already used by Recently Watched/Recent Shows/In Progress Movies - noticeably faster to open when several shows are bookmarked, since each show no longer waits for the previous one's Trakt lookup to finish before starting its own. Row-to-episode association is preserved exactly even though lookups complete out of order.
+- [NEW] The in-memory metadata cache's index (tracked separately from the on-disk seren_cache.db) had no upper bound on how many entries it could accumulate over a long Kodi session - cached lookups stay valid for their full default lifetime (12 hours) regardless of how often the periodic cleanup sweep runs, so a single heavy browsing session could build up hundreds of entries none of which are due for automatic removal yet. The index is now capped at 2000 entries, trimming the soonest-to-expire ones first once exceeded. Every cached value is also durably stored in seren_cache.db, so a trimmed entry is never lost - the next lookup for it just falls through to the on-disk cache instead of the faster in-memory one.
+
+[B]3.8.12[/B]
+- [FIX] The "Toggle Re-Use Language Invoker" Settings action, hardened in 3.8.2 to only ever force the setting off as a safety guard against the hang described in 3.8.1/3.8.2, was left permanently unable to turn the setting back on: router.py's dispatch resolves routes through a dict lookup first, which matched this action to the always-off handler and returned before ever reaching an older flip-either-way code path further down, leaving that path unreachable. The Settings button now correctly flips the setting both ways again, matching its pre-3.8.2 behavior. This only restores the manual Settings toggle - the toggle works by rewriting the reuselanguageinvoker element in the live addon.xml, and every update reinstalls addon.xml from the shipped package (which hardcodes that element to false), so a value turned on via this toggle reverts to off on the next update regardless; do_version_change()'s own force-off call (also added in 3.8.2) reinforces the same reset but isn't the actual cause.
+[B]3.8.11[/B]
+- [FIX] Movie Calendar could crash with "'NoneType' object is not subscriptable" when opening or paging to certain months, instead of showing that month's movies. Caused by two compounding issues: (1) metadata merging assumed Trakt's raw movie data was always present and crashed instead of falling back to TMDB/TVDB when it wasn't, and (2) Movie Calendar's own month-bookkeeping database could reference movies whose underlying Trakt data had been separately cleared (e.g. by Rebuild Database), with nothing to notice or repair the gap. Both are fixed: metadata merging now falls back gracefully instead of crashing, and Movie Calendar automatically re-fetches and repairs any bookkept movie found missing its Trakt data (capped per month-open, so a large gap repairs itself over a few opens instead of stalling on one).
+
+[B]3.8.10[/B]
+- [FIX] 3.8.9 added a loading indicator to the calendar windows' initial open, but if the window's data failed to load the indicator could stay stuck on screen indefinitely instead of closing automatically. Fixed by closing the indicator from inside each window's own load handler, so it always closes once loading finishes - whether that succeeds or not - instead of depending on a later step that could be skipped.
+
+[B]3.8.9[/B]
+- [FIX] None of the calendar windows (Movie Calendar, TV Shows Weekly Calendar, My Watch List Calendar) showed a loading indicator when first opened - only paging to the next week or month showed one. The indicator is now shown from the moment each of these windows opens, matching the existing paging behavior.
+
+[B]3.8.7[/B]
+- [FIX] 3.8.6 closed the two Trakt-sync metadata worker pools behind the addon-hang bug but explicitly left several other separately-instantiated worker pools uncovered. This closes the remaining live ones: the four source-scraping pools and the torrent cache-check pool in source scraping, the cloud-inspection pool used when checking debrid-cached files, the Cache Assist background-download pool, the stream resolver's hoster-list pool, and a fifth Trakt-sync pool (show/season/episode metadata refresh) that 3.8.6's original scan of the codebase missed. The source-scraping pools needed different handling than 3.8.6's - they're deliberately allowed to keep running past a bounded grace-period timeout so a couple of slow scrapers don't hold up results for everyone, so closing them here signals a shutdown without blocking on that wait rather than doing a full blocking close. The Cache Assist pool's background-download worker runs on its own pool's thread, so it also uses a non-blocking signal rather than a blocking close, which would otherwise have that worker wait on itself. Download Manager's pool was checked and confirmed to never actually be used - nothing to fix there.
+
+[B]3.8.6[/B]
+- [FIX] A rare, intermittent hang could leave Kodi's addon process stuck indefinitely (kodi.log showing a "waiting on thread" entry with no further activity) after certain Trakt/MDBList/Simkl list-sync operations, sometimes outliving a Cancel and requiring a full Kodi restart. Root-caused via memory-dump forensics (py-spy and WinDbg/cdb both failed to attach to the wedged process) to Seren's own background worker-thread pools - used to parallelize TMDB/Fanart/OMDB metadata fetches during Trakt sync - never being deterministically shut down after use; they relied entirely on Python's garbage collector, whose timing is unpredictable, and Kodi's own addon-invoker layer can block waiting on a worker thread that outlives the sync call that spawned it. The two pools used by Trakt sync (one for general metadata fetches, one for season/episode "mill" fetches) are now explicitly closed as soon as each sync operation finishes using them, and transparently rebuild themselves if a later operation reuses the same pool - closing this defect on every currently-known code path that uses them. Other, separately-instantiated worker pools elsewhere in the addon (source scraping, Download Manager, Cache Assist, the stream resolver) were not part of this investigation and are not covered by this fix.
+
+[B]3.8.5[/B]
+- [FIX] 3.8.4 fixed this for the season-by-season episode browse (Browse Show - a season) but missed the flattened all-episodes view (used automatically when "Flatten episode lists" is enabled in General settings) - searching for or opening a fully-watched show could still return "We received no titles to build a list" and an empty list through that view, live-confirmed against a real fully-watched show, for the same reason: the flattened view's episode list didn't override the "Hide watched" setting either. It now matches the season-by-season view and always shows the full episode list regardless of the "Hide watched" setting.
+
+[B]3.8.4[/B]
+- [FIX] Browsing a season's episodes could return "We received no titles to build a list" and show an empty list for shows/seasons that were fully watched, even though the episode data existed locally in the database - the season list already forces hide_watched=False so shows always list every season regardless of watched state, but the episode list didn't carry the same override, so it inherited the "Hide watched" setting's SQL filter and excluded every episode once none remained unwatched. Episode listing now matches the season list's existing behavior and always shows the full episode list regardless of the "Hide watched" setting.
+
+[B]3.8.3[/B]
+- [FIX] After 3.8.2 forced "Reuse language invoker" off, the Settings display for it could still read "Enabled" if it was already off in the shipped addon.xml at the time - the setting was only being corrected as a side effect of actually rewriting addon.xml, so when there was nothing to rewrite, the stale saved value was left in place. The setting is now synced to match every time this runs, whether or not addon.xml itself needed a change.
+
+[B]3.8.2[/B]
+- [FIX] Enabling "Reuse language invoker" (Kodi Settings or Seren's own "Toggle Language Invoker" action) hung every subsequent launch of the addon indefinitely, because it collides with Seren's background service's permanent keep-alive loop holding onto its own invoker slot. No shipped version of this addon has ever had this setting enabled by default, and it cannot currently be supported. The automated setting reconciliation that runs on every version update now always forces it off (self-healing any install where it was previously turned on) instead of restoring the user's last choice, and the manual "Toggle Language Invoker" Settings action can now only ever turn it off as well, never back on.
+
+[B]3.8.1[/B]
+- [FIX] Updating from a version where "Reuse language invoker" was already enabled could hang the addon indefinitely on first load after the update, with no error and no crash - do_version_change()'s reconciliation between the saved setting and the shipped addon.xml value showed a confirmation dialog to warn about the profile reload it triggers, but that dialog has no timeout and can be hidden behind the addon's own busy overlay with no way to click it, blocking forever. This unattended reconciliation path no longer shows that dialog; the manual "Toggle Language Invoker" action in Settings is unchanged and still warns before reloading, since a user explicitly triggered it and is present to see it.
+
+[B]3.8.0[/B]
+- [FIX] Cached torrent lookups for TV seasons and full shows could serve already-expired results - the expiry check (WHERE expires > time) was only being applied to the single-episode branch of the query, not the season or show branches, because the OR-joined branches weren't parenthesized together with it. Season/show branches now correctly expire the same as single-episode ones.
+- [FIX] Added missing request timeouts (10s) to Trakt's POST/PUT/DELETE calls, Simkl's POST calls, TVDB's token-refresh calls, and the skin-updater's remote metadata check - all five could previously hang indefinitely on an unresponsive server instead of failing and letting the addon continue. The provider-pack update checker also now reuses one HTTP session across all packages instead of opening a fresh connection per package.
+- [NEW] Per-provider source scraping now builds each item's title-matching metadata (cleaned titles, aliases, anime/asian-drama enrichment) once per scrape instead of independently recomputing it inside every concurrent provider thread - each thread still gets its own private copy to mutate freely, so per-provider alias enrichment is unaffected, but the underlying settings reads, title cleaning, and (where applicable) the TitleSubsCache/anime API lookups only happen once regardless of how many providers run in a tier.
+- [NEW] The Undesirables keyword filter's add/remove-multiple operations (Settings - Undesirables, and the default-keyword reseed on update) and the debrid cache's bulk hash-status writes now write in a single batched database statement instead of one round-trip per row.
+- [NEW] The HTTP monkey-patch that blocks provider calls during a cancelled scrape now checks the cheap on/off flag before walking the call stack, instead of after - the stack walk (needed only while a scrape is actively being torn down) no longer runs on every single HTTP request the addon makes.
+- [NEW] The skin accent-color lookup table (used when rendering source-quality colors) is now built once at import time instead of being rebuilt on every source item rendered.
+- [NEW] Title cleaning (used throughout scraping and local-file matching) is now cached per unique title instead of being recomputed every time the same title is seen.
+- [NEW] The anime-filler-tag setting and the anime-episode-metadata setting are now each read once per list render instead of once per item in the list.
+- [NEW] The source-quality color setting is now read once per source list render instead of once per source row.
+- [NEW] Trakt sync's page-matching step now uses a lookup set instead of rescanning the full result list for every row on every page.
+- [NEW] Movie Calendar and TV Schedule's date/time region formatting is now cached for the process lifetime instead of being re-fetched from Kodi on every rendered item, matching the same caching approach already used for the subtitle/audio language list.
+- [NEW] The subtitle/audio language picker and the calendar region/language filter now share one cached language list instead of each independently rebuilding it.
+- [NEW] The repeated Trakt/MDBList/Simkl "is this service active" check used across several browse menus is now one shared check instead of being reimplemented at each call site.
+
+[B]3.7.5[/B]
+- [FIX] Reuselanguageinvoker preference was being silently force-disabled on every version change. do_version_change() read a bare "reuselanguageinvoker" setting key that settings.xml has never declared (only "reuselanguageinvoker.status" and "reuselanguageinvoker.toggle" exist), so the check always evaluated false regardless of what the user had actually saved. Any user with the feature enabled had it force-flipped off, addon.xml rewritten, and their Kodi profile silently reloaded on every single update; users who never enabled it saw no effect, which is why this went unnoticed. Now reads "reuselanguageinvoker.status" correctly. This exact symptom was fixed once before in 3.1.18 ("was force-disabled every update") and further back in the 2.0.x line - it had regressed back at some point since, most likely when settings.xml split the single old setting into today's ".status"/".toggle" pair without updating this call site to match.
+
+[B]3.7.4[/B]
+- [FIX] 3.7.3's revert of episode prefetch was itself wrong - it was based on checking only the season/episode browse screens (which genuinely never paginate) and missed that four other screens (On Deck, My Recent Episodes, My Upcoming Episodes, My Watched Episodes/History) build their episode lists through a different, separate code path that does paginate. Episode prefetch is restored and now correctly covers exactly those four screens. Season prefetch stays out - Seren has exactly one season-list screen and it genuinely never paginates (always shows every season at once), so there's still no next page for it to prefetch.
+
+[B]3.7.3[/B]
+- [FIX] The 3.7.0 "episode and season prefetch" change never actually ran. Background next-page prefetch only fires when a list's own pagination is active, but every real episode/season screen in the addon (season list, episode list, flat episode list) always requests its full list in one shot with pagination off, and SmartPlay's own episode listing takes a separate code path that skips the prefetch check entirely - so there was never a next page for it to prefetch from. Reverted the change; movie/show list prefetch (working as intended, unaffected) is unchanged. This was incomplete and wrongly reverted episode prefetch too - see 3.7.4.
+
+[B]3.7.2[/B]
+- [FIX] 3.7.1's fix for the startup "database is locked" cache-cleanup error only covered a cleanup thread's own pooled connection colliding with itself - live-testing showed the error still occurring afterward, isolated (by temporarily reverting to pre-3.7.0 connection handling and confirming the error disappeared) to a different, concurrently-running thread's own long-lived pooled connection to the same file, which no amount of evicting the current thread's connection can prevent. The fast-bulk cleanup/rebuild PRAGMAs (synchronous=OFF, journal_mode=MEMORY) require no other connection have the file open at all, and connections are now deliberately kept open for a thread's whole lifetime instead of closing after each query - so this exclusivity requirement can no longer be reliably guaranteed. Cleanup and rebuild now treat that PRAGMA flip as a best-effort speed optimization: if it fails because another connection has the file open, they log a warning and continue using the database's default (WAL) settings instead of crashing - correctness is unaffected either way, only the speed of that one maintenance pass.
+
+[B]3.7.1[/B]
+- [FIX] Live-testing 3.7.0's connection pooling surfaced a startup "database is locked" error in cache maintenance cleanup - pooled connections now stay open for a thread's lifetime instead of closing after each query, so a maintenance thread's own pooled connection could still be open when that same thread tried to flip journal mode for a bulk cleanup pass (an operation that requires no other connection to the file). Both cleanup paths now drop their own pooled connection first. This fix was incomplete - see 3.7.2.
+
+[B]3.7.0[/B]
+- [NEW] Database connections are now pooled per-thread instead of opened fresh on every query, cutting repeated connect/PRAGMA overhead across every SQLite-backed cache (Trakt/MDBList/Simkl sync, torrent/debrid cache, provider performance, etc.) - a Rebuild Database automatically invalidates the pool, and any connection that ever gets stuck self-heals on its next use.
+- [NEW] Provider performance telemetry is now written once per scrape in a single batched database write instead of spawning a background write per provider, reducing write overhead during source scraping with no change to what's tracked or how auto-disable works.
+- [NEW] Background next-page prefetching (populates the cache ahead of you paging forward) now also covers episode and season lists, previously movie/show lists only. Never actually took effect - see 3.7.3.
+
+[B]3.6.8[/B]
+- [NEW] Movie Calendar and TV Schedule now prefetch the adjacent month/week in the background as you browse - landing on a month or week fetches the next one 3 seconds later and the previous one 5 seconds after that, so paging to either neighbor is usually an instant cache hit instead of a live Trakt call. Re-triggered on every navigation, so the two periods kept warm always follow wherever you're currently browsing. A per-period lock prevents a background prefetch and a manual navigation to the same month/week from both fetching Trakt at the same time.
+
+[B]3.6.5[/B]
+- [NEW] Movie Calendar now caches its Trakt-sourced layer per month, matching TV Schedule's existing fetch-bookkeeping design - re-opening an already-viewed month re-hydrates from the local database instead of re-querying Trakt's calendar endpoint. The Simkl/MDBList watchlist-union layer is deliberately never cached and still resolves live on every view, same as TV Schedule's own watchlist layer. Cache is invalidated automatically when the region/language filter changes, and stale months are pruned by the existing periodic maintenance routine.
+
+[B]3.6.4[/B]
+- [FIX] My Watch List Calendar's Trakt layer only ran calendars/my/shows (Trakt's OAuth-only personal endpoint) when Trakt was linked, going completely empty on that side with Trakt off - unlike Movie Calendar/TV Schedule, whose own base layers hit Trakt's public calendars/all/* endpoint regardless of account linking. Trakt-off now falls back to the same public endpoint for the same combined recent+upcoming window, matching the other two calendars' floor coverage. Simkl/MDBList's own watchlist union layer was already independent of Trakt's state and is unaffected.
+- [NEW] All three calendars (Movie Calendar, TV Schedule, My Watch List Calendar) now show Simkl's or MDBList's own rating for a show/movie that only appears because that service surfaced it, instead of always falling back to a Trakt/TMDB rating. Previously nothing in Seren blended either service's own score into these calendars - only the dedicated MDBList list-browsing screens touched that data. Scoped to the same capped Simkl plan-to-watch/MDBList watchlist union layer each calendar already resolves, not the full Trakt-sourced item set; MDBList's 0-100 score_average is normalized to the same 0-10 scale as Trakt/Simkl/TMDB before display.
+
+[B]3.6.3[/B]
+- [NEW] Movie Calendar now unions in movies from your Simkl plan-to-watch list and MDBList watchlist that Trakt's own calendar doesn't already cover, the same watchlist-layer union TV Schedule and the original Calendar already do for shows. Previously the MDBList/Simkl gate only controlled whether the menu was visible - the movie data itself was 100% Trakt's calendars/all/movies endpoint, so a watchlisted movie with no Trakt calendar listing never appeared. A resolved candidate's release date isn't known until after your Trakt sync database hydrates it (the lookup used to resolve a bare tmdb_id returns title/year/ids only, no date), so month-relevance for this layer is determined after hydration rather than before.
+- [FIX] Simkl and MDBList return a movie's tmdb_id as different JSON types (string vs int) - the same movie watchlisted on both services was silently resolved twice against the union's live-resolve cap, wasting a slot. tmdb_ids are now normalized before dedup.
+
+[B]3.6.2[/B]
+- [FIX] TV Schedule's Sunday column would go completely empty after paging away to an earlier week and back, even though it was fully populated on first load. Trakt's calendars/all/shows endpoint returns some episodes whose real air date falls just after the requested 7-day window; the fetch-bookkeeping table keys on episode id alone, so fetching the earlier adjacent week silently stole those boundary episodes away from the later week's cache entry. The write path now only bookkeeps episodes whose actual air date falls inside the requested week, matching the check the render path already enforced.
+
+[B]3.6.1[/B]
+- [FIX] TV Schedule crashed on open with "'datetime.date' object has no attribute 'date'" - the day-column bucketing code called .date() on a value that was already a date object (parse_datetime() defaults to returning a date, not a datetime), so the grid always rendered completely empty. Fixed the redundant call.
+
+[B]3.6.0[/B]
+- [NEW] Added TV Schedule - a weekly-paging calendar of every show airing that week (aired and unaired), across Trakt, Simkl, and MDBList, optionally filtered by region/language. Your watchlisted and currently-watching shows always appear regardless of the filter. Settings - Menu Item Visibility - "TV Schedule" toggle to enable.
+- [NEW] Added a shared Region/Language filter (Settings - Menu Item Visibility - Calendar Region & Language) for Movie Calendar and TV Schedule - searchable region/language pickers, server-side filtered.
+- [FIX] Movie Calendar was gated to Trakt-only in two places (data layer and menu visibility) - MDBList/Simkl-only users never saw the menu entry or got results even with Trakt disabled. Both gates now match every other multi-service menu in the addon.
+
+[B]3.5.27[/B]
+- [FIX] The "Select shows to drop" (Trakt - Watchlist) and "Select shows to restore" (Trakt - Dropped Shows) multiselect dialogs showed each show title with a large empty gap around it, fitting only 3-4 titles on screen at once. Both dialogs were passing useDetails=True to Kodi's multiselect, which renders a large icon+text row template, without ever supplying an icon - now a compact single-line list per show, matching every other plain-label multiselect dialog in the addon.
+
+[B]3.5.26[/B]
+- [NEW] Added a "Drop Shows" bulk-hide action on Trakt - My Shows - Watchlist (mirrors the existing "Restore Dropped Shows" bulk action on Trakt - Dropped Shows) - multiselect several shows from your watchlist and drop them all at once, instead of one at a time via the context menu.
+- [NEW] Added a "Hide Fully-Watched Dropped Shows" toggle (Settings - General - All Menus, default off) - hides shows from the Trakt - Dropped Shows screen once fully watched. Independent of the general "Hide Watched Items" setting, which Dropped Shows has always deliberately ignored (dropped is not the same as watched). If the toggle hides every dropped show, the screen now falls back to a notice plus the Restore Dropped Shows action instead of showing nothing.
+
+[B]3.5.25[/B]
+- [NEW] Added a "Clear Cache on Version Upgrade" toggle (Settings - General - Miscellaneous, default off). Previously Seren cleared its metadata cache, local torrent cache, debrid hash cache, and provider performance stats unconditionally on every version change with no way to opt out; that's now gated behind this toggle and off by default. Python bytecode cache is still always cleared on upgrade regardless of this setting, since stale .pyc files can override new .py files.
+
+[B]3.5.24[/B]
+- [CHANGE] Movie Calendar tile redesign for a more streamlined look: the release badge (countdown/star) moved from the bottom-center of the poster to the top-right corner; the release date no longer shows the year (redundant with the month/year header already shown at the top of the calendar); that month/year header is now centered and bold instead of dim and left-aligned. The movie title now overlays the bottom of the poster, but only on movies with no real watch progress yet - once you've started watching, the existing watch-progress wash takes over that same space instead of competing with the title text for the same pixels.
+
+[B]3.5.23[/B]
+- [CHANGE] Movie Calendar's poster badge no longer shows the day-of-month - it was redundant with the release-date label already shown at the bottom-left of every tile. Upcoming movies now show a countdown of days until release; once a movie is released, the badge switches to a star icon instead of a number. The badge's background chip keeps its existing green/orange/grey colour-coding (released+complete metadata / released+thin metadata / upcoming).
+- [NEW] Movie Calendar posters now show a watch-progress wash: a translucent dark overlay that grows upward from the bottom of the poster as more of the movie has been watched, fully covering the poster past 80% watched. Uses the percent_played data Seren's bookmarks table already tracks - no new sync required. Built as five mutually-exclusive height buckets rather than a true radial/clockwise wipe: Kodi's progress control has no vertical-fill mode (confirmed against the official control spec) and a real pie-wipe would need ~12 generated mask images per layout for a result that's still visibly stepped, not smooth - the bucket approach reuses the same white.png+colordiffuse tinting already used elsewhere on this tile and needed zero new image assets.
+
+[B]3.5.22[/B]
+- [FIX] Movie Calendar - three rendering defects found during live testing, all in movie_calendar.xml only, no data/logic changes: (1) the rating label used a 6-digit textcolor (FFD700) instead of 8-digit ARGB - Kodi parsed the missing alpha channel as 00 (fully transparent), so the rating number was computed correctly but invisible on every tile; now FFFFD700. (2) the Prev/Next/Close button row used a group-level <right> position with no <width> on the group, which Kodi can't resolve, so the row silently fell back to left=0 and rendered at the top-left overlapping the title instead of the top-right; now given an explicit <left> instead. (3) the day-badge circle overlapped the release-date label's bottom strip, hiding the year (e.g. "08/13/" instead of "08/13/2026"); the badge now sits flush with the poster's bottom edge and the date/rating strips moved below it, so nothing overlaps. Confirmed live post-fix: full dates, correct ratings (including "0.0" for an unreleased title with TMDb metadata already seeded but no votes yet), and a properly top-right button row.
+
+[B]3.5.21[/B]
+- [NEW] Movie Calendar (My Movies, gated by the "Movie Calendar" toggle in Watch Accounts - Menu Item Visibility, off by default) - a dense poster grid of every movie releasing in a given month, sourced from Trakt's calendars/all/movies endpoint (previously unused anywhere in this addon), one tile per movie ordered by release date, with previous/next month navigation. Each poster shows its release date and rating, plus a colour-coded release-day badge: green (released, metadata populated), orange (released, metadata still incomplete), grey (not yet released). MDBList and Simkl don't feed into it - neither service exposes a comparable movie-calendar endpoint, unlike the existing TV calendar which blends in both as enrichment. The "Movie Calendar" toggle added in 3.5.20 as a placeholder now has real effect; its help text has been updated to match. TMDb Helper / Extended Info integration on calendar tiles is intentionally not part of this release.
+
+[B]3.5.20[/B]
+- [FEATURE] Added "Menu Item Visibility" settings section under Watch Accounts, below Cross-Service Sync - On/Off toggles for "Movie Calendar" (placeholder, reserved for a future feature), "My Watch List Calendar", "Merge Movie", and "Merge TV Show". All off by default.
+- [FEATURE] Added "Merge - In Progress TV Shows" to My Shows, directly after "Merge - In Progress Episodes" - the same in-progress data merged from Trakt/MDBList/Simkl, shown as a show list instead of an episode list.
+- [CHANGE] "My Watch List Calendar", "Merge - In Progress Movies"/"Merge - Recently Watched Movies", and "Merge - In Progress Episodes"/"Merge - In Progress TV Shows"/"Merge - Recently Watched Shows" are now gated by the new toggles above and hidden by default - turn them on in Watch Accounts settings to restore them.
+
+[B]3.5.19[/B]
+- [FEATURE] Added "MDBList - Watchlist Movies/Shows" and "MDBList - My Liked Movie/Show Lists" to My Movies and My Shows - MDBList's Watchlist already existed under the hood (Trakt Watchlist adds and Simkl "Plan to Watch" both silently mirror to it via the existing cross-service bridge), but there was no menu to see it until now. Liked Lists mirrors the existing "Trakt - My Liked Movie/Show Lists".
+- [CHANGE] Reordered My Movies/My Shows' Trakt and MDBList sections to put active/actionable items first (Watchlist, Next Up, resume-watching), then collection/status items, then historical views, then list-management - based on how POV, RedLight, and Umbrella order their own equivalent menus. Calendar and Merge stay pinned at the top, unchanged. Simkl's section was already ordered this way and is unchanged.
+
+[B]3.5.11[/B]
+- [FIX] Trakt's context menu "Add to List" and "Remove From List" entries are now labelled "Add to Custom List (Trakt)" and "Remove From Custom List (Trakt)" - previously "List" sat directly under "Add to Watchlist" and "Add to Favorites" in the same menu with nothing to say it wasn't just another one of those. These two are the only entries that open a picker over your own Trakt-created lists (with "create new list" as an option), so the label now says "Custom" to make that the visibly different thing it is. No behaviour change, label only.
+- [FIX] MDBList's equivalent "Add to List (MDBList)" and "Remove from List (MDBList)" context menu entries are now "Add to Custom List (MDBList)" and "Remove from Custom List (MDBList)" for the same reason and the same fix. No behaviour change, label only.
+
+[B]3.5.10[/B]
+- [NEW] Trakt Watchlist and Favorites context menu options (movie/show only) now show only "Add" or "Remove", matching the existing Collection/Watched/Progress gates - previously both always appeared regardless of state. Backed by two new local boolean columns per item, kept current by a new periodic sync pass (mirroring Collection's) and by an immediate local write on every add/remove action, so the gate never waits on the next sync cycle.
+
+[B]3.5.9[/B]
+- [NEW] MDBList "Clear Progress" and Simkl "Remove Playback History" context menu options now only show when a local playback bookmark actually exists for that item, instead of always appearing and dead-ending in a "nothing to clear" notification when there was nothing to clear - matching Trakt's existing Remove Playback History gate. Both read local bookmark tables already populated by each service's periodic sync (MDBList) or by the existing playback-clear handler (Simkl); no new API calls, no schema changes.
+
+[B]3.5.8[/B]
+- [NEW] MDBList show/season context menu now shows only "Mark Watched" or "Mark Unwatched", closing the gap left open in 3.5.6 - compares MDBList's own local per-episode watched count against the episode count already loaded from Trakt's local data (used identically across all three scopes' menus), so no extra API calls are needed. For a currently-airing show/season this counts episodes aired so far, the same way Trakt's own gate does. Local reflection isn't immediate here the way it is for movie/episode: marking a show/season watched updates MDBList's server right away, but the local count driving this gate only catches up on the next periodic MDBList sync, since that sync unconditionally resets and repopulates the whole table - reopening the menu in that window can still show the pre-toggle option. Simkl season/episode remains ungated - Simkl has no local per-episode data at all, and the two remote alternatives (a heavier bulk-sync payload that can return placeholder episodes not backed by real history, or an on-demand lookup Simkl's own docs warn against combining with the existing sync) were both evaluated and rejected; see Project_Report_Full.md for details.
+
+[B]3.5.7[/B]
+- [FIX] Simkl's scrobbler (auto mark-watched at the end of playback) now writes the local sync database immediately, matching Trakt/MDBList's existing behavior - previously it only posted to Simkl's API, so the 3.5.6 context-menu toggle could keep showing "Mark Watched" for an item Simkl already had marked watched, until the next periodic sync. Movies upsert using the id in the scrobble response when the response includes one, so even a first-ever watch can be captured immediately; otherwise falls back to the existing update-only write (same as before this fix, waits for the next sync). Shows increment the existing local episode count (clamped to the known total), since Simkl's local schema has no per-episode table - a rewatched episode can be double-counted until the next full sync reconciles it; accepted, since nothing currently reads per-episode Simkl state.
+
+[B]3.5.6[/B]
+- [NEW] MDBList and Simkl context menus now show only "Mark Watched" or "Mark Unwatched" for a movie/episode (MDBList) or movie/show (Simkl), never both - matching Trakt's existing behavior and TMDb Helper's equivalent toggle. Show/season (MDBList) and season/episode (Simkl) have no local per-item watched data to gate on, so both options still show there.
+- [FIX] MDBList mark-unwatched and Simkl mark-watched/unwatched now write the local sync database immediately instead of only the remote API - previously only MDBList's mark-watched did this, so the local watched flag could go stale until the next periodic sync.
+
+[B]3.5.5[/B]
+- [FIX] Manage Lists (Trakt) context menu option moved to sit directly after Remove From List (My Movies / My Shows, Trakt section), matching where MDBList already places its own Manage Lists entry relative to Add/Remove From List. Previously it was near the end of the Trakt section, after Hide and Refresh Item Metadata.
+
+[B]3.5.4[/B]
+- [NEW] Manage Lists (Trakt) context menu option (My Movies / My Shows, Trakt section) - Edit List (rename and/or change privacy in one step) and Delete List for any Trakt list you own, matching the existing MDBList Manage Lists flow.
+- [CHANGE] MDBList Manage Lists consolidated from three actions (Rename List / Make Private-Public / Delete List) to two (Edit List / Delete List) - Edit List combines rename and privacy into a single prompt and a single save, for consistency with the new Trakt flow above.
+
+[B]3.5.3[/B]
+- [NEW] Trakt - Search Movie Lists / Trakt - Search Show Lists (My Movies / My Shows, Trakt section) - search Trakt's public lists by name, filtered to lists containing at least one item of that media type.
+- [NEW] Create new list... option added to the Trakt "Add to list" context menu, matching the existing MDBList create-list flow - prompts for a name and private/public, then adds the item to the newly created list.
+
+[B]3.5.2[/B]
+- [FIX] Trakt - Dropped Shows moved to sit directly before Trakt - Recent Episodes (My Shows, Trakt section), matching where MDBList and Simkl already place their own Dropped Shows entry relative to their Recent/Recently Watched item. Previously it was the last item in the Trakt section.
+
+[B]3.5.1[/B]
+- [FIX] MDBList Discover renamed to "MDBList - Discover Movie List" (Movies section) and "MDBList - Discover TV Show List" (TV Shows section), split into separate labels to match the section's naming convention. Previously both sections shared one label, "Discover MDBList Lists".
+
+[B]3.5.0[/B]
+- [NEW] Trakt - Dropped Shows (My Shows, Trakt section) - browse every show you've marked Dropped on Trakt, live from users/hidden/dropped, matching the existing MDBList/Simkl Dropped Shows menus. Includes a Restore Dropped Shows control item that opens a multi-select picker to un-drop one or more shows in a single batched request.
+- [NEW] Hide/Unhide context menu (Trakt) - shows now offer a third "Dropped" option alongside Watched Progress and Calendar, posting to Trakt's real users/hidden/dropped endpoint. Movies and season/episode-level items are unaffected; Dropped is a whole-show action only.
+
+[B]3.4.25[/B]
+- [FIX] MDBList Next Up renamed to "MDBList - Next Up" to match the section's naming convention, and moved to directly below MDBList - In Progress Episodes.
+
+[B]3.4.24[/B]
+- [NEW] MDBList Next Up (My Shows, MDBList section) - a row per show you're actively watching on MDBList, each showing its next unwatched episode, most recently watched show first. A show drops off the list once every episode is watched, and returns once a new season airs. Works entirely off MDBList's own watched history, independent of Trakt.
+
+[B]3.4.23[/B]
+- [FIX] My Watch List Calendar only showed up in My Shows when Trakt was enabled, even though it also works with just Simkl or just MDBList on their own. Now shows whenever any one of the three is configured.
+
+[B]3.4.22[/B]
+- [FIX] The unified Calendar fetched Trakt's calendar data even when Trakt wasn't configured, instead of skipping it the way Simkl and MDBList already were when unconfigured. Now skipped the same way.
+- [FIX] Offcloud was missing from the periodic background check that refreshes the other five debrid services' premium status, so its status stayed stuck at whatever it showed right after connecting. Now included in that check.
+
+[B]3.4.21[/B]
+- [FIX] MDBList menus, Home tiles, Merge entries, and Cross-Service Sync could all stay invisible or inactive after authorizing MDBList via the Authorize/QR flow, even though Settings showed it connected. Every place that checked "is MDBList usable" was still looking only for a legacy typed API key, which the current login flow never sets. They now also recognize the OAuth login the Authorize button actually produces.
+
+[B]3.4.20[/B]
+- [CHANGE] Renamed the "Calendar" entry in My Shows to "My Watch List Calendar" and moved it to the top of the My Shows menu, above Merge - In Progress Episodes. Label and position only, no behavior changed.
+
+[B]3.4.19[/B]
+- [FEATURE] Added a Calendar window (My Shows), styled to match Seren's own theme rather than a plain list: one browsable window showing recently aired and upcoming episodes together, replacing the need to check two separate flat menus. If Simkl and/or MDBList are configured, shows that are only on those services' watchlists (not your Trakt list) are now included too - each resolved to its own next/most recent episode individually, capped at 25 such shows per open to keep the window responsive. Rating shown is TMDB's - it's the only rating available in the same shape across all three services.
+
+[B]3.4.18[/B]
+- [FIX] "Enable Cross-Service Sync" could stay switched on in Settings even after you dropped below the 2 connected services it needs to do anything (disabling a service, revoking one, etc.) - the toggle just kept showing on while sync silently did nothing. It's now automatically switched back off whenever fewer than 2 services are configured, checked on Seren's regular background sync cycle (usually within about a minute of Kodi starting, and roughly every 15 minutes after) and immediately if you use Sync Tools -> Force a sync. This only ever turns the toggle off, never back on - once you've reconnected a second service, re-enabling it is still a manual step.
+
+[B]3.4.17[/B]
+- [CHANGE] Added description text to every remaining settings-box entry that didn't have any, across all 11 other tabs (Themes, Metadata & Artwork, Watch Accounts, Accounts, Providers, Scraping, Sort & Filter, Playback, Anime Titles, Shortcuts, Advanced) - 232 settings in total. Same approach as the 3.4.16 General pilot: every description is grounded in what the setting actually does in the code, not just its label. This surfaced a few real quirks worth knowing about: Clear Logo artwork always shows for movies/shows regardless of that toggle (dead setting, described as such); AllDebrid's and Offcloud's Auto-Delete Torrents toggles currently do nothing (cleanup for those two is controlled entirely by Add Resolved Torrents to Cloud / Smart Delete instead); Premiumize's Authorize button doubles as Revoke once you're linked, since it has no separate Revoke button like the other debrid services. No behavior changed, settings-only.
+
+[B]3.4.16[/B]
+- [CHANGE] Added description text to the 24 General tab settings that didn't have any (they showed no explanation at the bottom of the settings box when highlighted). Descriptions are grounded in what each setting actually does in the code, e.g. Page Item Limit, Hide Watched Items, Next Up Sort Style, the Download Location/organization settings, etc. Pilot for the General tab only - other tabs (Sort & Filter, Playback, Accounts, etc.) still have the same gap and weren't touched in this pass. No behavior changed, settings-only.
+
+[B]3.4.15[/B]
+- [CHANGE] Download Manager is now off by default on new installs (previously on by default). If you're already using it, your setting is untouched - this only changes what a fresh install starts with. Turn it on any time in Settings -> General -> Downloads. NAS/local file scraping was checked as part of this and was already off by default - no change needed there.
+
+[B]3.4.14[/B]
+- [FIX] Movie list loads (Trending, Most Favorited, etc.) re-fetched full metadata from TMDB/Fanart/OMDB on every single visit, even for movies whose data hadn't changed since the last visit. Root cause was in the movie upsert's needs_update flag: once set, a nested SQL CASE expression had no path back to false, so every movie was permanently flagged as needing a re-fetch after its first save. Fixed the flag to clear correctly once a real metadata fetch completes, so repeat visits to an already-seen list only re-fetch items that actually changed. Measured effect on a test list: forced-refetch count on a 20-item repeat visit dropped from 20/20 to 0/20, cutting that list's load time from ~0.5-2.3s to ~0.18s. Movies only; shows/seasons/episodes were not touched (same-shaped code exists there but wasn't verified).
+
+[B]3.4.13[/B]
+- [FIX] Settings navigation: closing "Playback Locale" always returned to the top of the settings dialog (General tab) instead of back to Playback where it was opened from. Root cause was a stale control-ID formula shared by every settings-return call in the addon - the underlying constants were wrong for every one of the addon's 12 settings categories, most of which happened to still land close enough to look right, masking the bug everywhere except Playback Locale. Corrected the shared formula and re-verified all 22 call sites against it (Playback Locale, Choose Sorting/Choose Filters, Download Location prompt, Theme color picker, and every Trakt/MDBList/Simkl/Real-Debrid/AllDebrid/TorBox/Debrid-Link/Offcloud/Premiumize authorize-and-revoke action) so each now returns focus to the correct row it was opened from.
+
+[B]3.4.12[/B]
+- [NEW] Settings -> Playback -> "Playback Locale": set a preferred audio and subtitle language independently for Movies, TV, and Anime. Applies automatically during playback and restores your normal Kodi settings afterward. Anime also gets one-click "Sub" (Japanese audio / English subtitles) and "Dub" (English audio / English subtitles) presets.
+
+[B]3.4.11[/B]
+- [FIX] "Browse Cast" (added in 3.4.10) could navigate to the wrong person when their name is shared by someone else in TMDB (e.g. selecting Tom Holland the actor could land on Tom Holland the horror-film director's filmography instead). Now resolves the selected cast member by TMDB/Trakt ID instead of matching by name.
+
+[B]3.4.10[/B]
+- [NEW] Right-click a movie, show, season, or episode that has cast data and choose "Browse Cast" to jump straight to another title from that actor.
+- [FIX] "My Upcoming Episodes" (calendar) only ever showed the first page of results and never offered a Next Page. Now paginates through the full 30-day window correctly.
+- [FIX] The "Hide un-aired" and "Date delay" settings could disagree with each other - an episode within the delay window could still slip past the show/season/episode/mixed-episode/next-up list filters even though it was still marked as not-yet-aired everywhere else. All five list-building queries now respect the date delay consistently.
+
+[B]3.4.9[/B]
+- [FIX] Download Manager: selecting Download on a source from an unsupported debrid provider (e.g. Offcloud) crashed silently with no error shown. Now shows a clear message instead.
+- [FIX] Download Manager: confirming the multi-file picker with nothing selected (or canceling it) showed a false "Download task started" message instead of doing nothing. Now shows an accurate message, or nothing on cancel.
+- [FIX] Download Manager: clicking "Clear Completed" while a freshly-started download shared the list with a finished one could crash with a TypeError. Fixed a type-comparison bug in the progress check.
+
+[B]3.4.8[/B]
+- [FIX] Download Manager: download.concurrency.limit was tracked in a plain in-memory counter, which only applied within a single Kodi Python session and did not actually limit simultaneous downloads across separate download actions. The slot count is now shared correctly, so the concurrency limit is enforced as intended.
+
+[B]3.4.7[/B]
+- [NEW] Download Manager: pause and resume individual downloads, plus Pause All / Resume All / Cancel All buttons. Right-click (or context-menu key) a download in the list for per-item Pause/Resume/Cancel/Remove.
+- [FIX] Download Manager: the window's busy-dialog cleanup never ran while the window was open due to an initialization ordering bug; fixed.
+
+[B]3.4.6[/B]
+- [FIX] Downloads: on a fresh install or upgrade, the "Enable Downloads" toggle could render on while its dependent settings (Download Location, Concurrent Downloads, etc.) stayed hidden until the toggle was touched once. The default is now written explicitly on first launch so all settings display correctly immediately.
+
+[B]3.4.5[/B]
+- [NEW] Downloads: added an "Enable Downloads" master toggle (Settings > General > Downloads) that hides Download Location and all other download settings when off, and removes the "Download" option from the source selection menu.
+
+[B]3.4.4[/B]
+- [FIX] Downloads: "auto-move completed downloads to Local Scraper folder" was copying files instead of moving them, leaving the original behind in the download folder and doubling disk usage. The download's file handle is now closed before the move is attempted.
+
+[B]3.4.3[/B]
+- [NEW] Downloads: added a concurrent-download limit (Settings > General > Downloads) so multiple queued downloads no longer all stream at once uncapped - choose "One at a Time" or a limit of 1-8.
+- [NEW] Downloads: optional subfolder organization (Movies/TV Shows/Anime, per-show, per-season, optional movie year) and optional auto-move of completed downloads into your Local Scraper folder, so they're picked up by local playback automatically.
+
+[B]3.4.0[/B]
+- [NEW] Local/NAS file scraper: scans a configured local or network-mounted (SMB/NFS) folder for video files matching your library and surfaces them as a "Local" direct source alongside torrent/debrid/hoster results. Enable under Settings > Providers > Local Files.
+
+[B]3.3.269[/B]
+- [CHANGE] Tools menu: consolidated Backup Settings, Restore Settings, and Wipe Addon Data (previously 3 separate entries) into one "Backup and Reset" folder. Reordered the menu so Download Manager and Sync Tools now sit right under Premium Services.
+
+[B]3.3.268[/B]
+- [NEW] Tools menu: added a "Changelog" entry that displays Seren's version history and recent changes, without needing to open the Kodi Add-on browser.
+
+[B]3.3.267[/B]
+- [REMOVE] TorBox: removed the "Enable TorBox Usenet Search" scraper. TorBox is discontinuing its separate usenet search API (search-api.torbox.app), so results would silently disappear or error going forward. This only affects finding new NZB sources through the search toggle - existing TorBox usenet functionality (browsing/adding/deleting downloads in My Files, resolving usenet items found via Cloud Scrapers) is unaffected and still works via TorBox's regular API.
+
+[B]3.3.266[/B]
+- [NEW] Real-Debrid, Premiumize, Debrid-Link, AllDebrid, Trakt, and Simkl device-code authorization now shows the same scannable QR code (plus URL/code, also copied to clipboard) already used by MDBList/TorBox/Offcloud, replacing the old text-only progress dialog. Auth itself is unchanged - this only changes how the code is displayed.
+- [FIX] Trakt: canceling the auth window (or a rare timeout with no successful poll) could previously show a false "Successfully authenticated" message and trigger an unnecessary account sync. Now only fires on an actual successful login, matching Simkl's existing behavior.
+
+[B]3.3.265[/B]
+- [NEW] Offcloud: added QR-code/device-code authorization (Settings - Debrid Accounts - Offcloud - Authorize Offcloud...), alongside the existing typed-API-key entry. Shows a scannable QR code alongside the verification URL and code (also copied to clipboard) - scan with a phone or visit the link on any device, approve, and Seren picks it up automatically. The API key field stays available for manual entry, and Account Info still confirms a typed key works.
+
+[B]3.3.264[/B]
+- [NEW] TorBox: added QR-code/device-code authorization (Settings - Debrid Accounts - TorBox - Authorize TorBox...), replacing the typed-API-token flow with the same OAuth device-code pattern used by MDBList/Trakt/Simkl. Shows a scannable QR code alongside the verification URL and code (also copied to clipboard) - scan with a phone or visit the link on any device, approve, and Seren picks it up automatically.
+
+[B]3.3.263[/B]
+- [NEW] MDBList: added QR-code/device-code authorization (Settings - Watch Accounts - MDBList - Authorize MDBList...), replacing the typed-API-key flow with the same OAuth device-code pattern already used by Trakt/Simkl. Shows a scannable QR code alongside the verification URL and code (also copied to clipboard) - scan with a phone or visit the link on any device, approve, and Seren picks it up automatically. Existing typed API keys keep working until you choose to re-authorize; access tokens auto-refresh in the background.
+
+[B]3.3.262[/B]
+- [FIX] Corrected an invalid character in 3.3.261's changelog text that broke the addon's manifest file (addon.xml), which could have prevented the addon from installing or updating properly for some users. No functional code changed.
+
+[B]3.3.261[/B]
+- [BUG] Fixed a navigation dead-end in Settings - Sort & Filter - Choose Sorting. Setting any sort tier's method to "None" hides all lower tiers, by design, since tiers below a stopped chain aren't meaningful - but pressing Down from the last visible tier had nowhere to go and froze there, which is what "locked out of the menu" was. Down now reaches the Close button instead of dead-ending.
+
+[B]3.3.260[/B]
+- [CHANGE] "MediaFusion Cache Service" (Settings - Advanced - Optional API Keys) now defaults to Real-Debrid instead of Debrid-Link for new installs/profiles. If you've already set a MediaFusion token, this setting is already saved to your chosen service and nothing changes; the new default only reaches profiles that haven't configured MediaFusion yet, where it stays inert until you add a token and pick a service.
+
+[B]3.3.259[/B]
+- [CHANGE] "Auto Caching Assistant" and "Preemptive Termination" (Settings - Scraping) now default to off for new installs/profiles; existing installs keep their saved setting once it's been read once (normally within the first run after upgrading). "Scrape All Tiers Within Time Budget" and Preemptive Termination's "Wait for cloud files" sub-setting now default to on - unlike the two above, these two are new behaviour for existing installs too, not just new ones, since neither is normally saved to your settings until you use the related feature; "Scrape All Tiers Within Time Budget" is unguarded by any other toggle, so it takes effect on your very next scrape. Preemptive Termination's other sub-settings ("Terminate if Cloud/Adaptive/Direct Sources are Found", resolution and time limits) and Auto Caching Assistant's own sub-settings (Cache Assist Mode, Cache Location) all keep their existing defaults, just hidden until you re-enable the relevant master toggle.
+
+[B]3.3.258[/B]
+- [CHANGE] "Orion (Orionoid)" and "Easynews (a4kNewsgroups)" (Settings - Providers) now default to off for new installs/profiles. Existing installs keep your saved setting once it's been read once (normally within the first run after upgrading); only the narrow window before that first read now also defaults to off rather than on. Turn either back on the same way as before - Orion Torrents/Orion Hosters keep their own existing "on" default for once Orion itself is re-enabled.
+
+[B]3.3.257[/B]
+- [CHANGE] "Enable Trakt" and "Enable Cross-Service Sync" (Settings - Watch Accounts) now default to off for new installs/profiles. Existing installs keep your saved setting once it's been read once (normally within the first run after upgrading); only the narrow window before that first read now also defaults to off rather than on. Turn either back on the same way as before; your saved Trakt login and sync data are untouched either way.
+
+[B]3.3.256[/B]
+- [CHANGE] Anime episode titles, plots, and air dates now come from Tenrai instead of Jikan, whose public API is shutting down (brownout 2026-09-01, full shutdown 2026-10-01). Tenrai is a schema-compatible drop-in already used by Prism - no visible change in what's shown, same fallback order (Simkl > AniZip > Tenrai > AniDB > Kitsu).
+
+[B]3.3.255[/B]
+- [FEATURE] MDBList: added Collection Movies, Collection Shows, and Dropped Shows menus (My Movies/My Shows), mirroring Simkl's status-bucket menus - live sync/collection and sync/dropped fetches, resolved via Trakt and rendered through the existing list pipeline, never written to mdblistSync.db. Dropped Shows has no movies-side equivalent - MDBList's API only supports dropped shows, not dropped movies.
+
+[B]3.3.254[/B]
+- [CLEANUP] list_builder.py: removed an unused, never-invoked L1 list cache (_L1_CACHE/_l1_key/_l1_get/_l1_set/clear_l1_cache) - an orphaned duplicate of the real, active L1 list cache in trakt_sync/__init__.py (_LIST_CACHE/list_cache_get/list_cache_set), which remains untouched and is still what actually backs get_show_list/get_movie_list and the prefetch-next-page mechanism. No behavior change.
+
+[B]3.3.249[/B]
+- [DOCS] Cross-Service Sync (Phase 7) bridge sync: no behavior change. 3.3.248's Simkl isolation recursion relies on sync/history being safe to re-post an already-succeeded item (unlike Trakt's additive play-log) - that claim was carried from a prior session without this session independently re-checking it. Now spec-confirmed directly (simkl.apib: "Already-completed items don't bump on subsequent POST /sync/history calls" absent allow_rewatch=yes, which this call never sets) and the code comment updated to cite it, instead of resting on the weaker not_found-awareness argument alone.
+
+[B]3.3.248[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: MDBList and Simkl watched-movie pushes now isolate items individually when a batch's response can't be fully explained by its updated+not_found counts, instead of leaving the whole batch/chunk unresolved. Closes a gap in the existing not_found-based isolation (which already handled the common case of a single bad id cleanly) for this rarer, ambiguous-response case. Trakt's push is unchanged - its watch-history is an additive log, not safely retryable per item.
+
+[B]3.3.246[/B]
+- [FIX] MDBList watched-status sync: pagination was silently capped at page 1 (a prior fix assumed a cursor field that doesn't exist in MDBList's API), so most accounts only ever had their first ~100 watched episodes reflected locally and everything past that got wiped as "unwatched" on every sync. Also fixed a nesting bug that made watched movies always read as empty, and movies are now reset/repopulated from MDBList's real remote state the same way episodes already were, so a movie unmarked or removed directly on MDBList's site now correctly clears locally too instead of staying stuck.
+- [FIX] Simkl sync: movies/shows removed from Simkl's tracked lists (or moved out of Completed/Watching) directly on Simkl's own site were never removed from Seren's local cache, since Simkl's activity timestamps can't surface removals by themselves. Now detected by diffing against a fresh id list on every relevant activity change, live-verified against a real account with zero false-positive removals.
+- [FIX] Cross-Service Sync (Phase 7): a watched-status push to Trakt or MDBList that actually failed (no response, or an error) was still being written to Seren's own local view as if it had succeeded, so a failed push looked successful until a later full sync quietly reverted it. Local writes now only happen after the remote push is confirmed.
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: Simkl watched-movie pushes are now aware of individual not_found items instead of all-or-nothing (matching MDBList's existing handling), and MDBList watched-episode pushes are now sent in smaller batches, so one bad item can no longer block an entire batch.
+- [FIX] Trakt hidden-items lists: "Hide from Recommendations" and "Hide from Calendar" (TV Shows) and "Hide from Progress/Watched" (Movies) were being saved and checked under the wrong media-type key, so items hidden from these specific lists could silently fail to actually stay hidden. All 7 hide-list call sites now use a consistent key.
+- [FIX] MDBList "Remove from List": a remove that MDBList's API silently rejected (item not on that list) still showed a success notification and refreshed the view as if it had worked. Now checks the response the same way "Add to List" already did and shows an accurate notification either way.
+
+[B]3.3.245[/B]
+- [FIX] "My Movies"/"My TV Shows" home-screen entries now correctly appear for a Simkl-only setup - the visibility check only ever tested for Trakt or MDBList (a leftover from before Simkl existed), so a user with only Simkl enabled could never reach either menu at all, even though the Simkl-sourced content inside them (Simkl - In Progress/Recently Watched) already rendered fine once reached another way. Now checks all three services, matching the same OR-gate already used correctly by Sync Tools' visibility check elsewhere in this file.
+
+[B]3.3.244[/B]
+- [FIX] "Merge - In Progress"/"Merge - Recently Watched" (Movies and Shows) now correctly appear for any 2 of the 3 supported services (Trakt, MDBList, Simkl) - previously the menu entries only appeared when Trakt and MDBList were both active (a leftover from before Simkl existed), so a Trakt+Simkl or MDBList+Simkl setup with no Trakt never saw them at all even though there was real data to merge. Each source's fetch inside the merge is now also individually gated the same way Simkl's already was, so disabling one service no longer leaves its stale synced data mixed into the merged list.
+
+[B]3.3.243[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: hardened progress-sync against a possible crash - if Trakt ever returned a non-numeric progress value for one in-progress item, the rounding added in 3.3.242 would have raised an unhandled error and skipped every remaining item in that sync cycle silently. Never observed in practice, but now skips just that one item safely instead, same as how a missing progress value was already handled. No user-facing change.
+
+[B]3.3.242[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: progress-sync pushes to MDBList were being rejected for most in-progress items - MDBList only accepts a progress percentage with up to 5 total digits, but Trakt's raw values commonly have more (e.g. 37.7697), so the majority of pushes were silently failing validation. Now rounds to 2 decimal places before sending, which always fits. Also added a log line for the (much rarer) case a push to MDBList or Simkl is rejected for any other reason, so future issues like this are visible in the log instead of silent. No user-facing change.
+
+[B]3.3.241[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: progress-sync from Trakt (mirroring playback progress set on other Trakt-connected devices/apps into MDBList/Simkl) was silently broken for the same underlying reason as 3.3.240's watchlist fix, but the other way around - this code already expected the original response shape, it was just being fed the addon's transformed shape by mistake, so it silently did nothing every cycle. Fixed to read the original shape directly. Does not affect Seren's own built-in playback tracking, which was never affected by this. No user-facing change.
+
+[B]3.3.240[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: Trakt watchlist syncing was silently broken - the addon's Trakt API layer transforms every response into a different shape before handing it back, and the watchlist-read code was written for the original untransformed shape, so it always read nothing and Trakt's side of the watchlist bridge never contributed anything. Fixed the field read to match the shape the addon's Trakt layer actually returns. No user-facing change.
+
+[B]3.3.239[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: Trakt watchlist reads now paginate properly too - Trakt applies a default page size of 100 to this endpoint even when no paging is requested, and silently caps it at 250 if a larger page size is asked for, so a Trakt watchlist over 100 items would only ever show its first page to the addon, same failure as 3.3.238's MDBList side just with a lower threshold. Also audited the progress-sync read (sync/playback) and confirmed it returns everything unpaginated by default, so it did not need this fix. No practical effect on smaller watchlists. No user-facing change.
+
+[B]3.3.238[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: MDBList watchlist reads now paginate properly, same fix as 3.3.237's collection read - MDBList silently caps its watchlist page size at 1000 regardless of what's requested, so an account with a watchlist over 1000 items would only ever see the first page, making the addon think everything past it was missing from MDBList. No practical effect on smaller watchlists. No user-facing change.
+
+[B]3.3.237[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: MDBList collection reads now paginate properly (offset/limit loop) instead of only reading page 1, fixing a gap where hundreds of cascaded episode records could push real movie/show entries out of view and make the addon think MDBList's collection was missing items it actually has. Watchlist pushes to MDBList now identify and stop retrying individual permanently-invalid items instead of silently retrying the same small batch forever, matching the collection/watched-history fix pattern; the common case (everything succeeds) is unaffected and costs no extra API calls. No user-facing change.
+
+[B]3.3.236[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: 13 shows had synced to Trakt's Collection but silently never reached MDBList, because once an item enters a service's synced snapshot it isn't re-checked against other targets on later runs. One-time data correction re-queues them for push; this was a one-off drift, not addressed structurally (a full recurrence-proof fix needs new tracking machinery, deferred). MDBList pushes for Collection and Watchlist are now also sent in smaller batches, matching the watched-history fix in 3.3.235, so a single bad item can no longer block an entire batch. No user-facing change.
+
+[B]3.3.235[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync to MDBList: a single item MDBList's catalog didn't recognize was enough to make Seren treat an entire watched-movies batch as failed and silently retry the whole thing forever, even though the rest of the batch had actually succeeded. Pushes to MDBList are now sent in smaller batches and read the response's own per-item results, so real successes are kept; a permanently-unrecognized item is now logged and not retried again instead of blocking everything behind it. No user-facing change; fixes a live-testing find in the background bridge added in 3.3.233/3.3.234.
+
+[B]3.3.234[/B]
+- [FIX] Cross-Service Sync (Phase 7) bridge sync: pushes to Trakt/MDBList/Simkl are now batched per run instead of one API call per item, and success is now verified against the actual API response instead of assumed - a failed push is retried next cycle instead of being silently marked done. No user-facing change; hardens the background bridge added in 3.3.233 before first real-world use.
+
+[B]3.3.233[/B]
+- [NEW] Cross-Service Sync (Phase 7): Trakt, MDBList, and Simkl now mirror each other automatically. Marking watched/unwatched, rating, adding to watchlist/collection, etc. from any one service's context menu instantly pushes to the others, and a background bridge reconciles anything changed directly on a service's own website every ~15 minutes - all without requiring Trakt to be connected. New "Cross-Service Sync" toggle under Watch Accounts (on by default). See Simkl_Implementation_Plan.md for full domain coverage and documented exclusions.
+
+[B]3.3.232[/B]
+- [NEW] Merge - In Progress / Merge - Recently Watched menus now fold in Simkl as a third source alongside Trakt and MDBList, deduplicated by most-recent timestamp. Only applies if Simkl is connected and enabled - no change for Trakt/MDBList-only users.
+
+[B]3.3.231[/B]
+- [FIX] Internal cleanup: removed unused MDBList/Simkl sync routes left over from the Sync Tools gateway consolidation. No user-facing change.
+
+[B]3.3.230[/B]
+- [NEW] Sync Tools menu now covers Trakt, MDBList, and Simkl together: Clear last sync time and Force a sync both fan out to all three configured services from one menu; Rebuild Database stays Trakt-only (MDBList/Simkl don't support a safe rebuild).
+- [NEW] Clear last sync time now shows a confirmation notification for all three services.
+- [NEW] Added a "Clear Cache Tool" submenu under Tools, consolidating Clear All Cache, Clear Local Torrent Cache, Clear Debrid Hash Cache, Clear Search History, Provider Performance Stats, Clear Provider Stats, and Re-enable All Providers out of the flat Tools list.
+
+[B]3.3.229[/B]
+- [NEW] Simkl now has dedicated menus - "Simkl - Recently Watched" and "Simkl - In Progress" under Movies and TV Shows, matching Trakt/MDBList's own menus.
+- [NEW] Added a full "Simkl Manager" context menu entry: mark watched/unwatched, rate 1-10, set watchlist status (Watching/Plan to Watch/On Hold/Dropped/Completed), and clear playback progress.
+- [FIX] The "Simkl Manager" context menu item (visible since the initial Simkl release) now actually opens instead of doing nothing.
+
+[B]3.3.228[/B]
+- [FIX] Simkl background sync now correctly retries a domain (movies/shows/playback) after a transient failure on the next cycle, instead of the retry potentially being silently delayed until an unrelated Simkl activity occurred.
+
+[B]3.3.227[/B]
+- [NEW] Simkl now periodically syncs watched movies/shows and in-progress playback in the background, matching Trakt/MDBList's sync cadence, and re-syncs automatically if you switch Simkl accounts. This release covers background sync only - dedicated Simkl menus (Recently Watched, In Progress, etc.) are still in progress.
+
+[B]3.3.226[/B]
+- [NEW] Simkl now scrobbles real-time playback (start/pause/stop) alongside Trakt and MDBList, gated by its own "Enable Simkl Scrobbling" setting. Watched items are marked on your Simkl account immediately; local watched-status display and full account sync are still in progress.
+
+[B]3.3.225[/B]
+- [NEW] Added Simkl account authorization (Watch Accounts settings) - PIN-based login/logout matching Trakt's flow. This release covers login/logout only; scrobbling, sync, and dedicated Simkl menus are still in progress.
+
+[B]3.3.224[/B]
+- [FIX] Hiding a show/movie from Progress (or a show from Recommendations/the Recent Episodes calendar) never actually excluded it anywhere - a bug in the shared "hidden items" lookup silently made every hide a no-op. Affected On Deck Movies/Shows, New Shows, and Recent Episodes; hiding an item now correctly removes it everywhere it applies.
+- [NEW] "MDBList - In Progress Episodes" and "Merge - In-Progress" now respect "Hide from Progress" too, matching Trakt's On Deck.
+- [NEW] MDBList now re-syncs periodically in the background alongside Trakt, instead of only once right after connecting your account.
+- [FIX] MDBList background sync no longer runs while "Enable MDBList" is switched off.
+- [FIX] Renaming, changing privacy, or deleting a static MDBList list now refreshes the screen immediately, matching the existing dynamic-list behaviour.
+
+[B]3.3.215[/B]
+- [NEW] Added "MDBList - My Movie Lists"/"MDBList - My Show Lists" entries (My Movies/My Shows menus, MDBList section), mirroring "Trakt - My Movie/Show Lists" for browsing your own MDBList-hosted lists. Each page is fetched live and resolved to Trakt objects the same way other MDBList menus work, rather than from the local MDBList sync cache, since list contents aren't synced ahead of time.
+
+[B]3.3.212[/B]
+- [FIX] Most TV Shows menus (Discover charts, Collection, Watchlist, Favorites, Recent Episodes, Search Results, By Actor, On Deck) were rendering with no container content type at all instead of "TV Shows"/"Episodes", causing skins to treat them as generic "Videos" and lose TV-Show-specific view options. This was an unintended side effect of a 3.3.199 workaround for what was believed to be a skin issue hiding fully-watched items - that turned out to actually be Kodi's own per-profile "Watched" filter (Settings/Filter on any TV Shows view), not a skin defect. Proper content-type identification is now restored across all 12 affected menus. Note: "Trakt - Recently Watched Shows", "My Watched Episodes", "Merge - Watched Shows", and "MDBList - Recently Watched Shows" are watched-content by design - if Kodi's Watched filter for TV Shows is set to "Unwatched only", these may now show fewer items; set it to "All" to see everything.
+
+[B]3.3.211[/B]
+- [FIX] Background Trakt sync for Episode Ratings could silently un-mark a user's own rating on older episodes once a single star-rating tier (e.g. every episode rated "10") grew past Trakt's new page-size limit - the same root cause as 3.3.210, found while double-checking for any other spot with the identical pattern. Episode Ratings sync now pages through each rating tier completely, so this can no longer happen.
+
+[B]3.3.210[/B]
+- [FIX] Background Trakt sync for My Movies/My Shows - Collection, and Watched Movies, could silently mark real collected/watched items as removed for accounts with a large Collection or Watched history, following the same Trakt-side API change noted in 3.3.209. Each sync clears the old status before reapplying it, so a fetch that was silently cut short meant genuinely collected/watched items kept getting un-marked again on every sync. These now page through the complete list the same way Watched Shows already does, so collected/watched status stays accurate regardless of history size.
+
+[B]3.3.209[/B]
+- [FIX] My Movies/My Shows - Watchlist could silently show an incomplete list for accounts with a large Watchlist, following a Trakt-side API change (Trakt reduced how many items it returns when a request doesn't specify a page size). Watchlist now explicitly pages through the full list the same way Discover Movies/Shows charts already do, so it always loads completely regardless of size.
+
+[B]3.3.208[/B]
+- [NEW] Added Trakt Favorites support for both Movies and TV Shows. Discover Movies/Shows gained a "Most Favorited" chart alongside the existing Trending/Popular/Anticipated charts. My Movies/My Shows gained a "Trakt - Favorites" list, and "Add to Favorites"/"Remove from Favorites" are now available from the right-click Trakt Manager menu. Note: Trakt caps Favorites at 50 items total (movies + shows combined) - adding past the limit shows a clear notification instead of failing silently.
+
+[B]3.3.207[/B]
+- [FIX] Hardened 3 more settings the same way 3.3.206 hardened "Enable Trakt": "Enable MDBList Scrobbling", "Enable Trakt Scrobbling", and the Trakt account-notification toggle now all explicitly default to "on" if read before the settings screen has ever been opened, instead of relying solely on the settings screen's declared default. No behavior change for anyone who has already loaded the settings screen once.
+
+[B]3.3.206[/B]
+- [FIX] Hardened the new "Enable Trakt" toggle's internal default handling so every code path (menus, background sync, scrobbling) explicitly falls back to "on" if the setting can't be read yet, matching the settings screen's declared default. No behavior change for anyone who has loaded the settings screen at least once; this only affects the narrow window right after upgrading, before that happens.
+
+[B]3.3.205[/B]
+- [NEW] Added a dedicated "Enable Trakt" toggle (Settings - Watch Accounts, Trakt section), mirroring "Enable MDBList". Defaults on, so nothing changes unless you switch it off. Turning it off hides all Trakt-sourced menu items (Trakt Recommended, On Deck, My Shows/Movies, in-progress merges), pauses the background Trakt sync, and stops scrobbling and watched-marking - while keeping your Trakt login saved, so turning it back on doesn't require re-authenticating.
+
+[B]3.3.204[/B]
+- [CHANGE] MDBList Username now appears at the top of Settings - Watch Accounts - MDBList, immediately followed by the Authenticate button - matching Trakt's layout (Username, then Authenticate, then scrobbling settings, with Revoke at the end). No functional change, display order only.
+
+[B]3.3.203[/B]
+- [NEW] Added a dedicated "Enable MDBList Scrobbling" toggle (Settings - Watch Accounts, MDBList section), mirroring "Enable Trakt Scrobbling". MDBList can now stay connected for menus/lists while scrobbling is switched off independently; the start-seconds/minimum-percent sliders now only show while both MDBList and its scrobbling toggle are on.
+
+[B]3.3.202[/B]
+- [NEW] MDBList scrobbling now has its own "Start scrobble after seconds" and "Minimum scrobble percentage before marked watched" settings (Settings - Watch Accounts, MDBList section), independent of Trakt's. Previously MDBList silently reused Trakt's values, and those settings were only visible once a Trakt account was also connected.
+
+[B]3.3.201[/B]
+- [FIX] "Recommended For You" showed only 1 result instead of the full list. The shared filter behind several show discovery menus ("Recommended For You", "Popular Recent Shows", "Trending Recent Shows", Genres, Networks, Related Shows) incorrectly treated any show Seren hadn't seen before as "fully watched" and hid it. These now correctly show all valid results.
+
+[B]3.3.200[/B]
+- [FIX] Trakt watched-episode sync updated for an upstream Trakt API change enforced 2026-07-03: the API stopped returning full episode data on the old request shape, which was silently starving every watched-episode menu of data. Sync now requests the correct data explicitly; no other behaviour changes.
+- [FIX] "Trakt - Collection", "Trakt - Recent Episodes", "Trakt - My Watched Episodes", "Trakt - Recently Watched", and "Trakt - Finish Watching" could render empty, or show only a single item, due to two stacking causes: a "hide watched" filter meant for discovery menus, and the active skin hiding fully-watched entries from any watched-status menu. Both are now bypassed for these menus specifically.
+- [FIX] "MDBList - Recently Watched Movies", "MDBList - Recently Watched Shows", and "Merge - Recently Watched Shows" had the same two issues; fixed identically.
+
+[B]3.3.199[/B]
+- [FIX] "Merge - Watched" (Movies/Shows) plus the native "Trakt - My Watched Movies" and "Trakt - Recently Watched Shows" menus could render empty or show only partial results when the "Hide Watched" setting was enabled — these lists exist specifically to show watched content, but were unintentionally filtering it out. All four now explicitly bypass that filter.
+
+[B]3.3.198[/B]
+- [FIX] Trakt - Recently Watched Shows menu threw a SQLite "ambiguous column name" error introduced by 3.3.197's Merge-menu changes (the new tmdb_id join on the shows table collided with an unqualified ORDER BY). Query now sorts by the intended column explicitly. Also removed an unused parameter from the Merge-menu dedup helper; no behavior change.
+
+[B]3.3.197[/B]
+- [NEW] "Merge - In Progress" and "Merge - Watched" entries added to the top of "My Movies"/"My Shows", showing a deduplicated, chronologically-sorted union of the Trakt and MDBList equivalents. Only shown when both Trakt and MDBList are enabled; existing "Trakt - X"/"MDBList - X" entries are unchanged. Known limitation: if Trakt's scrobbler fails to update on a stop event that MDBList's scrobbler correctly records, the affected item can appear in both Merge lists at once.
+
+[B]3.3.196[/B]
+- [FIX] "Mark as Watched (MDBList)" now also clears any stale in-progress entry for that item on MDBList, so it no longer lingers in "MDBList - In Progress" after being marked watched.
+
+[B]3.3.195[/B]
+- [CHANGE] In "My Movies"/"My Shows", "MDBList - In Progress ..." now lists before "MDBList - Recently Watched ...", matching the existing Trakt ordering convention where "Trakt - Finish Watching" (in-progress) already leads each menu.
+
+[B]3.3.194[/B]
+- [CHANGE] All Trakt-sourced items in "My Movies"/"My Shows" now carry a "Trakt - " label prefix (Collection, Watchlist, My Movie/Show Lists, My Liked Lists, Next Up, Upcoming Episodes, Unfinished Shows in Collection, Recent Episodes, My Watched Episodes), matching the 3.3.193 relocation's existing "Trakt - "/"MDBList - " items for full consistency between the two sources in these merged menus.
+
+[B]3.3.193[/B]
+- [CHANGE] MDBList browsing menus relocated: the standalone "MDBList" home entry is removed; its four menus (Recently Watched Movies/Shows, In-Progress Movies/Episodes) now live inside the existing "My Movies"/"My Shows" menus alongside their Trakt equivalents, each labelled with a source prefix ("Trakt - ..." / "MDBList - ...") to tell them apart. "My Movies"/"My Shows" are now shown, and reachable, whenever Trakt is authorized OR MDBList is enabled+authorized (previously Trakt-only); each entry inside is individually gated to its own source so a Trakt-only or MDBList-only user only sees their own items.
+
+[B]3.3.192[/B]
+- [NEW] MDBList Phase E — browsing menus: new "MDBList" home entry (shown when MDBList is enabled+authorized) with Recently Watched Movies/Shows and In-Progress Movies/Episodes. Items are sourced from your local MDBList sync data (or, for in-progress, live from MDBList) and resolved to Trakt IDs via Trakt's own ID-lookup search so they render and play through Seren's existing, unmodified Trakt menu and playback pipeline. [FIX] Marking an item watched via the MDBList context-menu action now also writes it to the local MDBList sync tables (previously only the scrobbler did this), matching Phase D's behaviour and closing a gap where such marks were invisible in Seren's own local view.
+
+[B]3.3.190[/B]
+- [NEW] MDBList Manager split from Trakt Manager in the context menu: the single shared "Trakt Manager" dialog is now dispatched via two distinct actions (traktManager/mdblistManager), each showing only its own service's rows and its own dialog header ("Trakt manager" vs "MDBList manager"). Requires context.seren 3.0.3+ for the corresponding context-menu entries, which are auto-shown/hidden based on whether Trakt is authorized / MDBList is enabled+authorized in Seren (polled every 5s), ANDed with each item's own manual on/off toggle in context.seren's settings.
+
+[B]3.3.189[/B]
+- [NEW] MDBList Phase C — context-menu writes: the existing Trakt Manager context-menu entry now also offers "Mark as Watched (MDBList)", "Mark as Unwatched (MDBList)" and "Clear MDBList Progress" (movies/episodes only) when MDBList is enabled and authorized, pushing status directly to MDBList's sync/watched and scrobble/clear endpoints. Trakt's own options are now shown only when Trakt is authorized (previously unconditional). No changes to context.seren; no local DB mirroring (Phase E will read live/synced state).
+
+[B]3.3.141[/B]
+- [NEW] Add script.module.curl_cffi as optional dependency in addon.xml — enables Kodi native C-extension loader to mount the lib/ path, allowing curl_cffi Chrome120 TLS impersonation to initialise correctly in Kodi 22. Falls back gracefully to cloudscraper on platforms where the module is absent.
+
+[B]3.3.133[/B]
+- [FIX] OpenInfo-aware watchdog stop: when user presses backspace/stop during playback and Seren was launched from an OpenInfo session (detected via openinfo.watchdog.gen window property), the PlaybackWatchdog now exits its retry loop immediately instead of auto-cycling to the next source up to maxRetries times. Non-OpenInfo sessions and genuine stream errors/stalls are unaffected.
+
+[B]3.3.119[/B]
+- ExternalCache: rename setting label "MediaFusion Service" → "MediaFusion Cache Service" (string 30918)
+- ExternalCache: reorder mf.service options to DL=0 (default), AD=1, RD=2; remove PM and TB options
+- ExternalCache: update mf.service gate values accordingly (check_dl_external=="0", check_ad_external=="1", check_rd_external=="2")
+- ExternalCache: fix _COMET_BASES — add comet.feels.legal as first entry (matching a4kScrapers priority from Session 201); DL users now have a reliable primary Comet instance
+
+[B]3.3.118[/B]
+- Advanced → Optional API Keys: add MediaFusion Token (mf.token) and MediaFusion Service (mf.service) settings
+- mf.token: personal D- token from ElfHosted/plugin.video.mediafusion — leave blank to disable MF entirely
+- mf.service: spinner (AD/RD/DL/PM/TB) — MF cache check fires only in the matching service's check function to prevent false positives
+- ExternalCache: remove _MF_SERVICE_MAP and _build_mediafusion_user_data (old base64 path); replace with _get_mf_token() + direct ElfHosted URL; mediafusion_check_cache() now takes (imdb, season, episode) only
+- ExternalCache: check_ad_external gates MF on mf.service==0, check_rd_external on ==1, check_dl_external on ==2
+- Requires a4kScrapers 2.99.92
+
+[B]3.3.108[/B]
+- Settings: AniRena API Key moved from Accounts to Advanced → Optional API Keys (alongside TMDb/TVDB/Trakt)
+
+[B]3.3.107[/B]
+- getSources._build_apikeys: strip whitespace from anirena.apikey (handles user paste with trailing spaces)
+
+[B]3.3.106[/B]
+- Settings: AniRena API Key field added under Accounts (group id=9, label=30911-30913)
+- getSources._build_apikeys: pass anirena.apikey to scrapers via apikeys dict
+
+[B]3.3.103[/B]
+- SCRAPER_TIERS: remove tokyotosho (scraper deleted from a4kScrapers)
+- TRACKER_TO_SCRAPER: redirect tokyotosho/tokyotosho.info/tokyo toshokan keys to anirena (replacement anime tracker)
+  - Prevents ImportError in _fetch_seeds_from_sites() when TT tracker URL encountered in magnet
+- strings.po #30798: remove "Tokyo Toshokan" from Tier 1 provider description
+
+[B]3.3.101[/B]
+- SCRAPER_TIERS: replace anidex with anirena in Tier 1 (AniDex removed, AniRena is its replacement)
+- TRACKER_TO_SCRAPER: anidex/anidex.info/anidex.moe keys now redirect to anirena; added anirena/anirena.com entries
+- TRACKER_TO_SCRAPER: animetosho redirect updated from anidex to anirena
+- strings.po #30798: updated provider list to AniRena
+
+v3.3.98
+- Fix: playlist_present_check() now compares query parameters by parsed dict instead of raw string equality. Kodi normalizes URL encoding (spaces as + vs %20) between when an external addon adds the URL to the playlist and when argv[2] is passed to the plugin. The raw string compare always failed for URLs from OpenMeta (encodes spaces as %20), causing the function to fall through to create_single_item_playlist_from_info() and trigger an unnecessary re-fire of getSources via xbmc.Player().play(g.PLAYLIST). Result: every user-initiated source select from OpenMeta/OpenInfo fired getSources twice (the first invocation logged "Cancelling non playlist playback" and the second ran the actual scrape). Now both sides are parse_qsl-decoded before comparison, so encoding differences are normalized away.
+
+v3.3.97
+- Fix: Cache check grace period now correctly waits for background Tier overlap scrapers before calling _finalise_results(). Previously, when the keep-alive loop exited via timeout while Tier 1 scrapers were still running in the background overlap thread, _cache_check_done was still set (debrid workers hadn't launched yet), so _finalise_results() ran immediately with 0 cached sources on cold-cache first scrapes from Source Select / Openinfo. Grace period is now a two-stage wait: Stage 1 polls remainingProviders until all CACHE_CHECK_TIER_N sentinels drain (covers background scraping phase); Stage 2 waits on _cache_check_done (covers in-flight debrid workers). Both no-op on warm-cache runs.
+
+[B]3.3.93[/B] - TheIntroDB API key field marked hidden="true" in settings.xml — input now renders as asterisks in the settings UI and the virtual keyboard no longer broadcasts keystrokes to autocomplete hooks (fixes API key appearing in kodi.log when typing)

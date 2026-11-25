@@ -162,6 +162,9 @@ try:
         if not g.wait_for_abort(15):  # interpreters are never created all at once (deadlock risk under RLI)
             if simkl:
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncSimklActivities")')
+        if g.wetrakr_active():  # WeTrakr's sync on its own tick too, only when signed in and enabled: no extra wait or interpreter for anyone else
+            if not g.wait_for_abort(15):
+                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncWeTrakrActivities")')
         if not g.wait_for_abort(15):  # Sleep to let the provider syncs above actually complete first
             if trakt + mdblist + simkl >= 2:  # the bridge needs at least two configured services
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=bridgeSync")')

@@ -34,12 +34,14 @@ def _strip_png_wrapper(data: bytes) -> bytes:
                 debug_log(f"[XYZ] PNG strip found IEND after {chunk_count} chunks, video data at offset {video_start}", xbmc.LOGINFO)
                 return data[video_start:]
             debug_log(f"[XYZ] PNG IEND at end of file, no trailing data — scanning for TS sync byte", xbmc.LOGINFO)
-            # TS data may be embedded inside IDAT chunks
+            # TS data may be embedded inside IDAT chunks. Use a high
+            # min_packets so a single 0x47/0x47 pair in compressed/random
+            # data (~1 in 250 KB) can't be mistaken for MPEG-TS.
             if idat_data:
-                result = _scan_for_ts_sync(idat_data, 0)
+                result = _scan_for_ts_sync(idat_data, 0, min_packets=8)
                 if result:
                     return result
-            result = _scan_for_ts_sync(data, len(PNG_SIG))
+            result = _scan_for_ts_sync(data, len(PNG_SIG), min_packets=8)
             if result:
                 return result
             # Try zlib-decompressing collected IDAT data
@@ -47,7 +49,7 @@ def _strip_png_wrapper(data: bytes) -> bytes:
                 try:
                     import zlib
                     decompressed = zlib.decompress(idat_data)
-                    result = _scan_for_ts_sync(decompressed, 0)
+                    result = _scan_for_ts_sync(decompressed, 0, min_packets=8)
                     if result:
                         return result
                 except Exception:
@@ -58,7 +60,7 @@ def _strip_png_wrapper(data: bytes) -> bytes:
             idat_data += data[offset + 8:chunk_end - 4]
         offset = chunk_end
     debug_log(f"[XYZ] PNG IEND not found after {chunk_count} chunks, scanning for TS sync byte", xbmc.LOGWARNING)
-    result = _scan_for_ts_sync(data, len(PNG_SIG))
+    result = _scan_for_ts_sync(data, len(PNG_SIG), min_packets=8)
     if result:
         return result
     return data
@@ -112,7 +114,12 @@ def _best_quality_master(body: str) -> str:
             in_variants = True
             inf_line = stripped
             bw = 0
-            m = re.search(r'BANDWIDTH=(\d+)', stripped)
+            # BANDWIDTH= must not match the AVERAGE-BANDWIDTH= attribute
+            # that precedes it; prefer the real (peak) BANDWIDTH so variant
+            # ranking reflects the stream's true peak bitrate.
+            m = re.search(r'(?<!-)BANDWIDTH=(\d+)', stripped)
+            if not m:
+                m = re.search(r'AVERAGE-BANDWIDTH=(\d+)', stripped)
             if m:
                 bw = int(m.group(1))
             j = i + 1

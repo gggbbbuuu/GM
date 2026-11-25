@@ -30,7 +30,7 @@ _TV_CACHE_TTL = 30 * 60
 
 class Embedsport2(JetExtractor):
     def __init__(self) -> None:
-        self.domains = ["embedsport.live"]
+        self.domains = ["embedsport.live", "taifood-blog.asia"]
         self.name = "Embedsport2"
         self.short_name = "ES2"
         self.timeout = 10
@@ -431,6 +431,12 @@ class Embedsport2(JetExtractor):
             if parsed.netloc not in self.domains:
                 return links
 
+            # Raw taifood iframe (e.g. https://taifood-blog.asia/embed/nfl/2026-11-15/sf-dal):
+            # mint directly from the iframe path. This is the same URL shape
+            # the API exposes in stream["iframe"].
+            if taifood_mint.is_taifood_url(url.address):
+                return self._resolve_taifood(url.address, url.name or "Main")
+
             query = parse_qs(parsed.query)
             iframe_url = query.get("url", [""])[0]
             link_name = query.get("name", ["Stream"])[0]
@@ -524,5 +530,17 @@ class Embedsport2(JetExtractor):
 
         return links
 
-    def get_link(self, url: JetLink) -> JetLink:
+    def get_link(self, url: JetLink) -> Optional[JetLink]:
+        if not url or not url.address:
+            return None
+        if taifood_mint.is_taifood_url(url.address):
+            links = self._resolve_taifood(url.address, url.name or "Main")
+            return links[0] if links else None
+        if "/jetextractor/embedsport2" in url.address:
+            for link in self.get_links(url):
+                if link is None:
+                    continue
+                if link.direct or link.inputstream is not None or ".m3u8" in link.address:
+                    return link
+            return None
         return JetLink(url.address, inputstream=JetInputstreamFFmpegDirect.default())
