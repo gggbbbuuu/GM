@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SubTranslate: Context Cards of the scene, shown when the video is paused (0.37.0~beta7; browsing with left / right: beta8). -->
+<window>
+  <coordinates>
+    <left>0</left>
+    <top>0</top>
+  </coordinates>
+  <controls>
+    <control type="group">
+      <left>1040</left>
+      <top>110</top>
+      <width>840</width>
+      <height>520</height>
+      <animation effect="fade" time="150">WindowOpen</animation>
+      <animation effect="fade" time="150">WindowClose</animation>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>840</width>
+        <height>520</height>
+        <texture colordiffuse="FF101820">white.png</texture>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>8</width>
+        <height>520</height>
+        <texture colordiffuse="FFFFCC33">white.png</texture>
+      </control>
+      <control type="label" id="10">
+        <left>30</left>
+        <top>14</top>
+        <width>790</width>
+        <height>40</height>
+        <font>font13</font>
+        <textcolor>FFFFFFFF</textcolor>
+      </control>
+      <control type="textbox" id="20">
+        <left>30</left>
+        <top>62</top>
+        <width>790</width>
+        <height>400</height>
+        <font>font12</font>
+        <textcolor>FFFFFFFF</textcolor>
+        <autoscroll delay="8000" time="3000" repeat="10000">true</autoscroll>
+      </control>
+      <control type="label" id="30">
+        <left>30</left>
+        <top>474</top>
+        <width>790</width>
+        <height>34</height>
+        <font>font10</font>
+        <textcolor>FFB0B0B0</textcolor>
+      </control>
+    </control>
+  </controls>
+</window>

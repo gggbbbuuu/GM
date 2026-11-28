@@ -1,0 +1,3264 @@
+# Kodi Media Center language file
+# Addon Name: Opensubtitles and more
+# Addon id: service.subtitles.opensubtitles_by_opensubtitles
+# Addon Provider: McFL7
+msgid ""
+msgstr ""
+"Project-Id-Version: Opensubtitles and more\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "Γενικά"
+
+msgctxt "#32001"
+msgid "Translation services"
+msgstr "Υπηρεσίες μετάφρασης"
+
+msgctxt "#32002"
+msgid "Advanced"
+msgstr "Σύνθετα"
+
+msgctxt "#32003"
+msgid "Languages"
+msgstr "Γλώσσες"
+
+msgctxt "#32004"
+msgid "Translated subtitle"
+msgstr "Μεταφρασμένος υπότιτλος"
+
+msgctxt "#32005"
+msgid "Translation"
+msgstr "Μετάφραση"
+
+msgctxt "#32010"
+msgid "Translate into"
+msgstr "Μετάφραση στα"
+
+msgctxt "#32011"
+msgid "The language the subtitles are translated into. \"Automatic\": Kodi's preferred subtitle language."
+msgstr "Η γλώσσα στην οποία μεταφράζονται οι υπότιτλοι. «Αυτόματα»: η προτιμώμενη γλώσσα υποτίτλων του Kodi."
+
+msgctxt "#32014"
+msgid "Translation service"
+msgstr "Υπηρεσία μετάφρασης"
+
+msgctxt "#32015"
+msgid "The service that translates. Google Translate works without setup; the others need a free key."
+msgstr "Η υπηρεσία που μεταφράζει. Το Google Translate δουλεύει χωρίς ρύθμιση· οι υπόλοιπες χρειάζονται δωρεάν κλειδί."
+
+msgctxt "#32016"
+msgid "Backup service"
+msgstr "Εφεδρική υπηρεσία"
+
+msgctxt "#32017"
+msgid "Takes over when the main service does not answer."
+msgstr "Αναλαμβάνει όταν η κύρια υπηρεσία δεν απαντά."
+
+msgctxt "#32018"
+msgid "None"
+msgstr "Καμία"
+
+msgctxt "#32019"
+msgid "Automatic"
+msgstr "Αυτόματα"
+
+msgctxt "#32021"
+msgid "Maximum length of a line (characters)"
+msgstr "Μέγιστο μήκος γραμμής (χαρακτήρες)"
+
+msgctxt "#32022"
+msgid "Spread the translated text over the lines"
+msgstr "Κατανομή του μεταφρασμένου κειμένου στις γραμμές"
+
+msgctxt "#32023"
+msgid "Also save a copy next to the video"
+msgstr "Αποθήκευση αντιγράφου και δίπλα στο βίντεο"
+
+msgctxt "#32024"
+msgid "Notify when the translation is ready"
+msgstr "Ειδοποίηση όταν η μετάφραση είναι έτοιμη"
+
+msgctxt "#32025"
+msgid "Also saves the translated subtitle in the video folder, for your other Kodi devices."
+msgstr "Αποθηκεύει επίσης τον μεταφρασμένο υπότιτλο στον φάκελο του βίντεο, για τις άλλες σας συσκευές Kodi."
+
+msgctxt "#32026"
+msgid "Balanced lines of at most this length, two lines per subtitle when possible."
+msgstr "Ισορροπημένες γραμμές με το πολύ αυτό το μήκος, δύο γραμμές ανά υπότιτλο όταν είναι δυνατό."
+
+msgctxt "#32030"
+msgid "Google Translate (free, no key)"
+msgstr "Google Translate (δωρεάν, χωρίς κλειδί)"
+
+msgctxt "#32031"
+msgid "Free and without setup. Unofficial service: Google may slow it down temporarily."
+msgstr "Δωρεάν και χωρίς ρύθμιση. Ανεπίσημη υπηρεσία: η Google μπορεί να την επιβραδύνει προσωρινά."
+
+msgctxt "#32032"
+msgid "Test connection"
+msgstr "Δοκιμή σύνδεσης"
+
+msgctxt "#32033"
+msgid "Checks that the service answers, with a small translation."
+msgstr "Ελέγχει ότι η υπηρεσία απαντά, με μια μικρή μετάφραση."
+
+msgctxt "#32040"
+msgid "DeepL"
+msgstr "DeepL"
+
+msgctxt "#32041"
+msgid "API key"
+msgstr "Κλειδί API"
+
+msgctxt "#32042"
+msgid "Create a DeepL API Free account (500,000 characters a month). Free keys end with \":fx\"."
+msgstr "Δημιουργήστε λογαριασμό DeepL API Free (500.000 χαρακτήρες τον μήνα). Τα δωρεάν κλειδιά τελειώνουν σε «:fx»."
+
+msgctxt "#32043"
+msgid "Formal or informal \"you\""
+msgstr "Επίσημο ή ανεπίσημο «εσείς»"
+
+msgctxt "#32044"
+msgid "Default"
+msgstr "Προεπιλογή"
+
+msgctxt "#32045"
+msgid "More formal"
+msgstr "Πιο επίσημο"
+
+msgctxt "#32046"
+msgid "Less formal"
+msgstr "Λιγότερο επίσημο"
+
+msgctxt "#32047"
+msgid "Formal or informal \"you\", for languages that have both. DeepL and AI services only."
+msgstr "Επίσημο ή ανεπίσημο «εσείς», για γλώσσες που έχουν και τα δύο. Μόνο για το DeepL και τις υπηρεσίες AI."
+
+msgctxt "#32049"
+msgid "MyMemory (free, no key)"
+msgstr "MyMemory (δωρεάν, χωρίς κλειδί)"
+
+msgctxt "#32050"
+msgid "Translations kept"
+msgstr "Αποθηκευμένες μεταφράσεις"
+
+msgctxt "#32051"
+msgid "Keep the translations"
+msgstr "Διατήρηση των μεταφράσεων"
+
+msgctxt "#32052"
+msgid "Delete the translations kept"
+msgstr "Διαγραφή των αποθηκευμένων μεταφράσεων"
+
+msgctxt "#32053"
+msgid "Detailed log (to report a problem)"
+msgstr "Αναλυτική καταγραφή (για αναφορά προβλήματος)"
+
+msgctxt "#32054"
+msgid "To report a problem: more details in Kodi's log (never your keys)."
+msgstr "Για αναφορά προβλήματος: περισσότερες λεπτομέρειες στο αρχείο καταγραφής του Kodi (ποτέ τα κλειδιά σας)."
+
+msgctxt "#32055"
+msgid "A subtitle already translated with the same settings is reused instantly."
+msgstr "Ένας υπότιτλος που έχει ήδη μεταφραστεί με τις ίδιες ρυθμίσεις επαναχρησιμοποιείται αμέσως."
+
+msgctxt "#32056"
+msgid "E-mail (optional)"
+msgstr "E-mail (προαιρετικό)"
+
+msgctxt "#32057"
+msgid "Raises the free quota from 5,000 to 50,000 characters a day. Slow."
+msgstr "Αυξάνει το δωρεάν όριο από 5.000 σε 50.000 χαρακτήρες την ημέρα. Αργό."
+
+msgctxt "#32058"
+msgid "LibreTranslate (self-hosted server)"
+msgstr "LibreTranslate (δικός σας διακομιστής)"
+
+msgctxt "#32059"
+msgid "Address of the server, for example http://192.168.1.10:5000."
+msgstr "Διεύθυνση του διακομιστή, για παράδειγμα http://192.168.1.10:5000."
+
+msgctxt "#32060"
+msgid "Gemini (Google AI, free tier)"
+msgstr "Gemini (Google AI, δωρεάν επίπεδο)"
+
+msgctxt "#32061"
+msgid "Gemini API key"
+msgstr "Κλειδί API Gemini"
+
+msgctxt "#32062"
+msgid "Your own free key, created at aistudio.google.com/apikey. The free tier is limited per minute and per day."
+msgstr "Το δικό σας δωρεάν κλειδί, από το aistudio.google.com/apikey. Το δωρεάν επίπεδο έχει όρια ανά λεπτό και ανά ημέρα."
+
+msgctxt "#32063"
+msgid "Model"
+msgstr "Μοντέλο"
+
+msgctxt "#32064"
+msgid "Leave empty for gemini-flash-latest (Google's current Flash model)."
+msgstr "Αφήστε κενό για gemini-flash-latest (το τρέχον μοντέλο Flash της Google)."
+
+msgctxt "#32065"
+msgid "API key (if the server asks for one)"
+msgstr "Κλειδί API (αν το ζητά ο διακομιστής)"
+
+msgctxt "#32070"
+msgid "AI, OpenAI-compatible (Groq, OpenRouter, Mistral, Ollama...)"
+msgstr "AI, συμβατό με OpenAI (Groq, OpenRouter, Mistral, Ollama...)"
+
+msgctxt "#32071"
+msgid "OpenAI-compatible service"
+msgstr "Υπηρεσία συμβατή με OpenAI"
+
+msgctxt "#32072"
+msgid "Groq, OpenRouter, Mistral, Cerebras: free plans with your own key. Ollama / LM Studio: a free AI on a computer at home."
+msgstr "Groq, OpenRouter, Mistral, Cerebras: δωρεάν πακέτα με το δικό σας κλειδί. Ollama / LM Studio: δωρεάν AI σε υπολογιστή στο σπίτι σας."
+
+msgctxt "#32073"
+msgid "Server address"
+msgstr "Διεύθυνση διακομιστή"
+
+msgctxt "#32074"
+msgid "Leave empty for the address of the service. Needed for \"Custom\" and for Ollama / LM Studio on another computer."
+msgstr "Αφήστε κενό για τη διεύθυνση της υπηρεσίας. Χρειάζεται για το «Προσαρμοσμένο» και για Ollama / LM Studio σε άλλον υπολογιστή."
+
+msgctxt "#32075"
+msgid "API key"
+msgstr "Κλειδί API"
+
+msgctxt "#32076"
+msgid "Your own key, from the site of the service. Not needed for Ollama / LM Studio."
+msgstr "Το δικό σας κλειδί, από τον ιστότοπο της υπηρεσίας. Δεν χρειάζεται για Ollama / LM Studio."
+
+msgctxt "#32077"
+msgid "Leave empty for the advised model. \"Test connection\" lists the available models."
+msgstr "Αφήστε κενό για το προτεινόμενο μοντέλο. Το «Δοκιμή σύνδεσης» εμφανίζει τα διαθέσιμα μοντέλα."
+
+msgctxt "#32078"
+msgid "Groq"
+msgstr "Groq"
+
+msgctxt "#32079"
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+msgctxt "#32080"
+msgid "Mistral"
+msgstr "Mistral"
+
+msgctxt "#32081"
+msgid "Cerebras"
+msgstr "Cerebras"
+
+msgctxt "#32082"
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+msgctxt "#32083"
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgctxt "#32084"
+msgid "Ollama (local)"
+msgstr "Ollama (τοπικά)"
+
+msgctxt "#32085"
+msgid "LM Studio (local)"
+msgstr "LM Studio (τοπικά)"
+
+msgctxt "#32086"
+msgid "Custom"
+msgstr "Προσαρμοσμένο"
+
+msgctxt "#32090"
+msgid "AI options"
+msgstr "Επιλογές AI"
+
+msgctxt "#32091"
+msgid "Lines sent at once"
+msgstr "Γραμμές που στέλνονται μαζί"
+
+msgctxt "#32092"
+msgid "More lines means fewer requests, but each one takes longer."
+msgstr "Περισσότερες γραμμές σημαίνουν λιγότερα αιτήματα, αλλά το καθένα διαρκεί περισσότερο."
+
+msgctxt "#32093"
+msgid "Send the title and synopsis to the AI"
+msgstr "Αποστολή τίτλου και περίληψης στο AI"
+
+msgctxt "#32094"
+msgid "Sends the title of the video so the AI picks the right words and tone."
+msgstr "Στέλνει τον τίτλο του βίντεο ώστε το AI να διαλέγει τις σωστές λέξεις και τον σωστό τόνο."
+
+msgctxt "#32100"
+msgid "English"
+msgstr "Αγγλικά"
+
+msgctxt "#32101"
+msgid "French"
+msgstr "Γαλλικά"
+
+msgctxt "#32102"
+msgid "Spanish"
+msgstr "Ισπανικά"
+
+msgctxt "#32103"
+msgid "Portuguese (Brazil)"
+msgstr "Πορτογαλικά (Βραζιλία)"
+
+msgctxt "#32104"
+msgid "Portuguese (Portugal)"
+msgstr "Πορτογαλικά (Πορτογαλία)"
+
+msgctxt "#32105"
+msgid "German"
+msgstr "Γερμανικά"
+
+msgctxt "#32106"
+msgid "Italian"
+msgstr "Ιταλικά"
+
+msgctxt "#32107"
+msgid "Dutch"
+msgstr "Ολλανδικά"
+
+msgctxt "#32108"
+msgid "Russian"
+msgstr "Ρωσικά"
+
+msgctxt "#32109"
+msgid "Polish"
+msgstr "Πολωνικά"
+
+msgctxt "#32110"
+msgid "Turkish"
+msgstr "Τουρκικά"
+
+msgctxt "#32111"
+msgid "Arabic"
+msgstr "Αραβικά"
+
+msgctxt "#32112"
+msgid "Chinese (Simplified)"
+msgstr "Κινεζικά (απλοποιημένα)"
+
+msgctxt "#32113"
+msgid "Chinese (Traditional)"
+msgstr "Κινεζικά (παραδοσιακά)"
+
+msgctxt "#32114"
+msgid "Japanese"
+msgstr "Ιαπωνικά"
+
+msgctxt "#32115"
+msgid "Korean"
+msgstr "Κορεατικά"
+
+msgctxt "#32116"
+msgid "Hindi"
+msgstr "Χίντι"
+
+msgctxt "#32117"
+msgid "Indonesian"
+msgstr "Ινδονησιακά"
+
+msgctxt "#32118"
+msgid "Vietnamese"
+msgstr "Βιετναμέζικα"
+
+msgctxt "#32119"
+msgid "Thai"
+msgstr "Ταϊλανδικά"
+
+msgctxt "#32120"
+msgid "Ukrainian"
+msgstr "Ουκρανικά"
+
+msgctxt "#32121"
+msgid "Romanian"
+msgstr "Ρουμανικά"
+
+msgctxt "#32122"
+msgid "Greek"
+msgstr "Ελληνικά"
+
+msgctxt "#32123"
+msgid "Czech"
+msgstr "Τσεχικά"
+
+msgctxt "#32124"
+msgid "Hungarian"
+msgstr "Ουγγρικά"
+
+msgctxt "#32125"
+msgid "Swedish"
+msgstr "Σουηδικά"
+
+msgctxt "#32126"
+msgid "Danish"
+msgstr "Δανικά"
+
+msgctxt "#32127"
+msgid "Norwegian (Bokmal)"
+msgstr "Νορβηγικά (Μποκμάλ)"
+
+msgctxt "#32128"
+msgid "Finnish"
+msgstr "Φινλανδικά"
+
+msgctxt "#32129"
+msgid "Hebrew"
+msgstr "Εβραϊκά"
+
+msgctxt "#32130"
+msgid "Persian"
+msgstr "Περσικά"
+
+msgctxt "#32131"
+msgid "Bulgarian"
+msgstr "Βουλγαρικά"
+
+msgctxt "#32132"
+msgid "Croatian"
+msgstr "Κροατικά"
+
+msgctxt "#32133"
+msgid "Serbian"
+msgstr "Σερβικά"
+
+msgctxt "#32134"
+msgid "Slovak"
+msgstr "Σλοβακικά"
+
+msgctxt "#32135"
+msgid "Slovenian"
+msgstr "Σλοβενικά"
+
+msgctxt "#32136"
+msgid "Lithuanian"
+msgstr "Λιθουανικά"
+
+msgctxt "#32137"
+msgid "Latvian"
+msgstr "Λεττονικά"
+
+msgctxt "#32138"
+msgid "Estonian"
+msgstr "Εσθονικά"
+
+msgctxt "#32139"
+msgid "Malay"
+msgstr "Μαλαισιανά"
+
+msgctxt "#32140"
+msgid "Filipino"
+msgstr "Φιλιππινέζικα"
+
+msgctxt "#32141"
+msgid "Bengali"
+msgstr "Μπενγκάλι"
+
+msgctxt "#32142"
+msgid "Urdu"
+msgstr "Ουρντού"
+
+msgctxt "#32143"
+msgid "Tamil"
+msgstr "Ταμίλ"
+
+msgctxt "#32144"
+msgid "Telugu"
+msgstr "Τελούγκου"
+
+msgctxt "#32145"
+msgid "Catalan"
+msgstr "Καταλανικά"
+
+msgctxt "#32146"
+msgid "Swahili"
+msgstr "Σουαχίλι"
+
+msgctxt "#32147"
+msgid "Bosnian"
+msgstr "Βοσνιακά"
+
+msgctxt "#32148"
+msgid "Albanian"
+msgstr "Αλβανικά"
+
+msgctxt "#32149"
+msgid "Macedonian"
+msgstr "Σλαβομακεδονικά"
+
+msgctxt "#32202"
+msgid "Which subtitle should be translated?"
+msgstr "Ποιος υπότιτλος να μεταφραστεί;"
+
+msgctxt "#32203"
+msgid "Translating to %s..."
+msgstr "Μετάφραση στα %s..."
+
+msgctxt "#32204"
+msgid "%s: %d lines out of %d"
+msgstr "%s: %d γραμμές από %d"
+
+msgctxt "#32207"
+msgid "Translation cancelled."
+msgstr "Η μετάφραση ακυρώθηκε."
+
+msgctxt "#32210"
+msgid "The key of the service is missing or refused. Check it in the settings."
+msgstr "Το κλειδί της υπηρεσίας λείπει ή απορρίφθηκε. Ελέγξτε το στις ρυθμίσεις."
+
+msgctxt "#32211"
+msgid "The free quota of the translation service is used up."
+msgstr "Το δωρεάν όριο της υπηρεσίας μετάφρασης εξαντλήθηκε."
+
+msgctxt "#32212"
+msgid "The service is busy. Try again in a moment."
+msgstr "Η υπηρεσία είναι απασχολημένη. Δοκιμάστε ξανά σε λίγο."
+
+msgctxt "#32213"
+msgid "This service does not translate this language."
+msgstr "Αυτή η υπηρεσία δεν μεταφράζει αυτή τη γλώσσα."
+
+msgctxt "#32214"
+msgid "No connection. Check your Internet access."
+msgstr "Δεν υπάρχει σύνδεση. Ελέγξτε την πρόσβασή σας στο διαδίκτυο."
+
+msgctxt "#32215"
+msgid "This subtitle is already in your language."
+msgstr "Αυτός ο υπότιτλος είναι ήδη στη γλώσσα σας."
+
+msgctxt "#32216"
+msgid "This file is not a subtitle that can be read."
+msgstr "Αυτό το αρχείο δεν είναι υπότιτλος που μπορεί να διαβαστεί."
+
+msgctxt "#32217"
+msgid "The translation did not work: %s"
+msgstr "Η μετάφραση δεν πέτυχε: %s"
+
+msgctxt "#32218"
+msgid "Memory of the translations cleared."
+msgstr "Η μνήμη των μεταφράσεων καθαρίστηκε."
+
+msgctxt "#32219"
+msgid "Test failed:"
+msgstr "Η δοκιμή απέτυχε:"
+
+msgctxt "#32220"
+msgid "Translated to %s (from cache)"
+msgstr "Μεταφράστηκε στα %s (από την προσωρινή μνήμη)"
+
+msgctxt "#32221"
+msgid "The service is not set up correctly (model or address). Check its settings."
+msgstr "Η υπηρεσία δεν έχει ρυθμιστεί σωστά (μοντέλο ή διεύθυνση). Ελέγξτε τις ρυθμίσεις της."
+
+msgctxt "#32300"
+msgid "Playback"
+msgstr "Αναπαραγωγή"
+
+msgctxt "#32301"
+msgid "When the translation takes time"
+msgstr "Όταν η μετάφραση καθυστερεί"
+
+msgctxt "#32302"
+msgid "Resume playback once the start is translated, wait for the end, or ask you."
+msgstr "Συνέχεια της αναπαραγωγής μόλις μεταφραστεί η αρχή, αναμονή για το τέλος, ή ερώτηση σε εσάς."
+
+msgctxt "#32303"
+msgid "Ask each time"
+msgstr "Ερώτηση κάθε φορά"
+
+msgctxt "#32304"
+msgid "Continue playback, translate the rest in the background"
+msgstr "Συνέχεια αναπαραγωγής, μετάφραση των υπολοίπων στο παρασκήνιο"
+
+msgctxt "#32305"
+msgid "Wait until the whole file is translated"
+msgstr "Αναμονή μέχρι να μεταφραστεί ολόκληρο το αρχείο"
+
+msgctxt "#32306"
+msgid "Minutes to translate before resuming"
+msgstr "Λεπτά που μεταφράζονται πριν συνεχιστεί η αναπαραγωγή"
+
+msgctxt "#32307"
+msgid "How much is translated before playback resumes."
+msgstr "Πόσο μεταφράζεται πριν συνεχιστεί η αναπαραγωγή."
+
+msgctxt "#32308"
+msgid "Pause the video while waiting"
+msgstr "Παύση του βίντεο κατά την αναμονή"
+
+msgctxt "#32309"
+msgid "The video is paused while the translation progress is shown, and resumes afterwards."
+msgstr "Το βίντεο τίθεται σε παύση ενώ εμφανίζεται η πρόοδος της μετάφρασης και συνεχίζεται μετά."
+
+msgctxt "#32310"
+msgid "Automatic subtitle"
+msgstr "Αυτόματος υπότιτλος"
+
+msgctxt "#32311"
+msgid "Download the best subtitle automatically"
+msgstr "Αυτόματη λήψη του καλύτερου υποτίτλου"
+
+msgctxt "#32312"
+msgid "When a video starts without a subtitle in your language, the best subtitle is found and shown, or translated, by itself."
+msgstr "Όταν ξεκινά ένα βίντεο χωρίς υπότιτλο στη γλώσσα σας, ο καλύτερος υπότιτλος βρίσκεται και εμφανίζεται ή μεταφράζεται μόνος του."
+
+msgctxt "#32320"
+msgid "The beginning is translated."
+msgstr "Η αρχή μεταφράστηκε."
+
+msgctxt "#32321"
+msgid "Resume playback now? The rest is translated while you watch."
+msgstr "Να συνεχιστεί τώρα η αναπαραγωγή; Τα υπόλοιπα μεταφράζονται όσο βλέπετε."
+
+msgctxt "#32322"
+msgid "Resume"
+msgstr "Συνέχεια"
+
+msgctxt "#32323"
+msgid "Wait for the end"
+msgstr "Αναμονή μέχρι το τέλος"
+
+msgctxt "#32324"
+msgid "Beginning translated into %s. The rest comes while you watch."
+msgstr "Η αρχή μεταφράστηκε στα %s. Τα υπόλοιπα έρχονται όσο βλέπετε."
+
+msgctxt "#32325"
+msgid "Translation done: %s to %s (%s), by %s"
+msgstr "Η μετάφραση ολοκληρώθηκε: %s σε %s (%s), από το %s"
+
+msgctxt "#32326"
+msgid "Automatic translation into %s: %s"
+msgstr "Αυτόματη μετάφραση στα %s: %s"
+
+msgctxt "#32327"
+msgid "The translation stopped: %s"
+msgstr "Η μετάφραση σταμάτησε: %s"
+
+msgctxt "#32400"
+msgid "Sources"
+msgstr "Πηγές"
+
+msgctxt "#32401"
+msgid "Search"
+msgstr "Αναζήτηση"
+
+msgctxt "#32402"
+msgid "Search the Internet"
+msgstr "Αναζήτηση στο διαδίκτυο"
+
+msgctxt "#32403"
+msgid "Looks for subtitles on the Internet for the video being played. Free keys add SubDL and SubSource."
+msgstr "Αναζητά υποτίτλους στο διαδίκτυο για το βίντεο που παίζει. Δωρεάν κλειδιά προσθέτουν SubDL και SubSource."
+
+msgctxt "#32404"
+msgid "Prefer subtitles without notes for the hearing impaired"
+msgstr "Προτίμηση υποτίτλων χωρίς σημειώσεις για άτομα με προβλήματα ακοής"
+
+msgctxt "#32405"
+msgid "Subtitles with [MUSIC], (laughs)... are ranked lower."
+msgstr "Οι υπότιτλοι με [MUSIC], (laughs)... βαθμολογούνται χαμηλότερα."
+
+msgctxt "#32406"
+msgid "OpenSubtitles.com"
+msgstr "OpenSubtitles.com"
+
+msgctxt "#32407"
+msgid "API key"
+msgstr "Κλειδί API"
+
+msgctxt "#32408"
+msgid "Optional: Opensubtitles and more has its own key. Your own free key (opensubtitles.com, Profile > API consumers > New consumer) is only needed if you prefer to use yours. Not the old opensubtitles.org."
+msgstr "Προαιρετικό: το Opensubtitles and more έχει δικό του κλειδί. Το δικό σας δωρεάν κλειδί (opensubtitles.com, Profile > API consumers > New consumer) χρειάζεται μόνο αν προτιμάτε να χρησιμοποιείτε το δικό σας. Όχι το παλιό opensubtitles.org."
+
+msgctxt "#32409"
+msgid "Username (recommended)"
+msgstr "Όνομα χρήστη (συνιστάται)"
+
+msgctxt "#32412"
+msgid "Subtitle loaded in %s: %s"
+msgstr "Ο υπότιτλος φορτώθηκε στα %s: %s"
+
+msgctxt "#32413"
+msgid "No more downloads possible on %s today."
+msgstr "Δεν γίνονται άλλες λήψεις σήμερα από το %s."
+
+msgctxt "#32414"
+msgid "The download did not work: %s"
+msgstr "Η λήψη δεν πέτυχε: %s"
+
+msgctxt "#32415"
+msgid "Password (recommended)"
+msgstr "Κωδικός πρόσβασης (συνιστάται)"
+
+msgctxt "#32416"
+msgid "Without an account: 5 downloads a day. A free account on opensubtitles.com: 20 a day; VIP: 1000."
+msgstr "Χωρίς λογαριασμό: 5 λήψεις την ημέρα. Δωρεάν λογαριασμός στο opensubtitles.com: 20 την ημέρα· VIP: 1000."
+
+msgctxt "#32417"
+msgid "SubDL"
+msgstr "SubDL"
+
+msgctxt "#32418"
+msgid "Free: create an account on subdl.com, then copy the API key from your profile."
+msgstr "Δωρεάν: δημιουργήστε λογαριασμό στο subdl.com και αντιγράψτε το κλειδί API από το προφίλ σας."
+
+msgctxt "#32420"
+msgid "Enable"
+msgstr "Ενεργοποίηση"
+
+msgctxt "#32422"
+msgid "Addic7ed"
+msgstr "Addic7ed"
+
+msgctxt "#32423"
+msgid "No account needed. TV series only, new episodes available quickly."
+msgstr "Δεν χρειάζεται λογαριασμός. Μόνο τηλεοπτικές σειρές, τα νέα επεισόδια είναι διαθέσιμα γρήγορα."
+
+msgctxt "#32425"
+msgid "Searches a known episode and shows the number of results."
+msgstr "Αναζητά ένα γνωστό επεισόδιο και εμφανίζει τον αριθμό των αποτελεσμάτων."
+
+msgctxt "#32500"
+msgid "Search: %s"
+msgstr "Αναζήτηση: %s"
+
+msgctxt "#32502"
+msgid "N/A"
+msgstr "Μη διαθέσιμο"
+
+msgctxt "#32503"
+msgid "not for films"
+msgstr "όχι για ταινίες"
+
+msgctxt "#32504"
+msgid "Subtitles already on this device (%d)..."
+msgstr "Υπότιτλοι που υπάρχουν ήδη σε αυτή τη συσκευή (%d)..."
+
+msgctxt "#32505"
+msgid "Choose a file..."
+msgstr "Επιλογή αρχείου..."
+
+msgctxt "#32506"
+msgid "No subtitle found"
+msgstr "Δεν βρέθηκε υπότιτλος"
+
+msgctxt "#32507"
+msgid "No online source configured: add an OpenSubtitles.com or SubDL key, or enable Addic7ed"
+msgstr "Δεν έχει ρυθμιστεί καμία διαδικτυακή πηγή: προσθέστε κλειδί OpenSubtitles.com ή SubDL, ή ενεργοποιήστε το Addic7ed"
+
+msgctxt "#32508"
+msgid "Video not identified (no title or IMDb id): use the manual search"
+msgstr "Το βίντεο δεν αναγνωρίστηκε (χωρίς τίτλο ή IMDb id): χρησιμοποιήστε τη χειροκίνητη αναζήτηση"
+
+msgctxt "#32509"
+msgid "Online search disabled in the settings"
+msgstr "Η διαδικτυακή αναζήτηση είναι απενεργοποιημένη στις ρυθμίσεις"
+
+msgctxt "#32510"
+msgid "Search details"
+msgstr "Λεπτομέρειες αναζήτησης"
+
+msgctxt "#32511"
+msgid "Video: %s"
+msgstr "Βίντεο: %s"
+
+msgctxt "#32512"
+msgid "%s: %d subtitles"
+msgstr "%s: %d υπότιτλοι"
+
+msgctxt "#32513"
+msgid "%s: not used (%s)"
+msgstr "%s: δεν χρησιμοποιείται (%s)"
+
+msgctxt "#32514"
+msgid "site cannot be reached"
+msgstr "ο ιστότοπος δεν είναι προσβάσιμος"
+
+msgctxt "#32515"
+msgid "%s: error (%s)"
+msgstr "%s: σφάλμα (%s)"
+
+msgctxt "#32516"
+msgid "Video folder"
+msgstr "Φάκελος βίντεο"
+
+msgctxt "#32517"
+msgid "Kodi subtitle folder"
+msgstr "Φάκελος υποτίτλων του Kodi"
+
+msgctxt "#32518"
+msgid "Kodi temporary folder"
+msgstr "Προσωρινός φάκελος του Kodi"
+
+msgctxt "#32519"
+msgid "Downloaded by %s"
+msgstr "Λήψη από %s"
+
+msgctxt "#32520"
+msgid "%d min ago"
+msgstr "πριν από %d λεπτά"
+
+msgctxt "#32521"
+msgid "%d h ago"
+msgstr "πριν από %d ώρες"
+
+msgctxt "#32522"
+msgid "%d days ago"
+msgstr "πριν από %d ημέρες"
+
+msgctxt "#32523"
+msgid "closeness %d/5"
+msgstr "εγγύτητα %d/5"
+
+msgctxt "#32524"
+msgid "other episode (S%02dE%02d)"
+msgstr "άλλο επεισόδιο (S%02dE%02d)"
+
+msgctxt "#32525"
+msgid "for another video"
+msgstr "για άλλο βίντεο"
+
+msgctxt "#32526"
+msgid "already in %s"
+msgstr "ήδη στα %s"
+
+msgctxt "#32527"
+msgid "Translate this subtitle?"
+msgstr "Να μεταφραστεί αυτός ο υπότιτλος;"
+
+msgctxt "#32528"
+msgid "From %s to %s"
+msgstr "Από %s σε %s"
+
+msgctxt "#32529"
+msgid "This subtitle is already in %s. Show it?"
+msgstr "Αυτός ο υπότιτλος είναι ήδη στα %s. Να εμφανιστεί;"
+
+msgctxt "#32530"
+msgid "File: %s"
+msgstr "Αρχείο: %s"
+
+msgctxt "#32531"
+msgid "Subtitles on this device"
+msgstr "Υπότιτλοι σε αυτή τη συσκευή"
+
+msgctxt "#32532"
+msgid "Include subtitles of other add-ons"
+msgstr "Συμπερίληψη υποτίτλων άλλων πρόσθετων"
+
+msgctxt "#32533"
+msgid "Also offers the subtitles already downloaded by other add-ons."
+msgstr "Προσφέρει επίσης τους υποτίτλους που έχουν ήδη κατεβάσει άλλα πρόσθετα."
+
+msgctxt "#32534"
+msgid "Test all sources"
+msgstr "Δοκιμή όλων των πηγών"
+
+msgctxt "#32535"
+msgid "Checks each source and shows what works."
+msgstr "Ελέγχει κάθε πηγή και δείχνει ποιες λειτουργούν."
+
+msgctxt "#32536"
+msgid "Translation history"
+msgstr "Ιστορικό μεταφράσεων"
+
+msgctxt "#32537"
+msgid "The last 20 translations with their origin."
+msgstr "Οι τελευταίες 20 μεταφράσεις με την προέλευσή τους."
+
+msgctxt "#32538"
+msgid "No translation yet"
+msgstr "Καμία μετάφραση ακόμη"
+
+msgctxt "#32539"
+msgid "error"
+msgstr "σφάλμα"
+
+msgctxt "#32542"
+msgid "unknown language"
+msgstr "άγνωστη γλώσσα"
+
+msgctxt "#32544"
+msgid "%d downloads"
+msgstr "%d λήψεις"
+
+msgctxt "#32545"
+msgid "Languages searched: %s"
+msgstr "Γλώσσες αναζήτησης: %s"
+
+msgctxt "#32546"
+msgid "No subtitle in this folder."
+msgstr "Δεν υπάρχει υπότιτλος σε αυτόν τον φάκελο."
+
+msgctxt "#32547"
+msgid "File chosen by you"
+msgstr "Αρχείο της επιλογής σας"
+
+msgctxt "#32548"
+msgid "not configured (API key missing)"
+msgstr "δεν έχει ρυθμιστεί (λείπει το κλειδί API)"
+
+msgctxt "#32600"
+msgid "Display"
+msgstr "Εμφάνιση"
+
+msgctxt "#32601"
+msgid "Bilingual subtitles"
+msgstr "Δίγλωσσοι υπότιτλοι"
+
+msgctxt "#32602"
+msgid "Show the original and the translation together"
+msgstr "Εμφάνιση του πρωτοτύπου και της μετάφρασης μαζί"
+
+msgctxt "#32603"
+msgid "Both languages on screen at the same time. Handy to learn a language. If sizes and colours do not apply, turn off \"Override ASS styles\" in Kodi."
+msgstr "Και οι δύο γλώσσες στην οθόνη ταυτόχρονα. Βολικό για εκμάθηση γλώσσας. Αν τα μεγέθη και τα χρώματα δεν εφαρμόζονται, απενεργοποιήστε την «Παράκαμψη στυλ ASS» στο Kodi."
+
+msgctxt "#32608"
+msgid "Translation size (%)"
+msgstr "Μέγεθος μετάφρασης (%)"
+
+msgctxt "#32609"
+msgid "Original size (%)"
+msgstr "Μέγεθος πρωτοτύπου (%)"
+
+msgctxt "#32610"
+msgid "100 % = usual subtitle size."
+msgstr "100 % = συνηθισμένο μέγεθος υποτίτλων."
+
+msgctxt "#32611"
+msgid "Translation colour"
+msgstr "Χρώμα μετάφρασης"
+
+msgctxt "#32612"
+msgid "Original colour"
+msgstr "Χρώμα πρωτοτύπου"
+
+msgctxt "#32613"
+msgid "Original in italics"
+msgstr "Πρωτότυπο με πλάγια γράμματα"
+
+msgctxt "#32614"
+msgid "Semi-transparent background behind the text"
+msgstr "Ημιδιαφανές φόντο πίσω από το κείμενο"
+
+msgctxt "#32615"
+msgid "Improves readability on bright scenes."
+msgstr "Βελτιώνει την αναγνωσιμότητα σε φωτεινές σκηνές."
+
+msgctxt "#32620"
+msgid "White"
+msgstr "Λευκό"
+
+msgctxt "#32621"
+msgid "Yellow"
+msgstr "Κίτρινο"
+
+msgctxt "#32622"
+msgid "Light yellow"
+msgstr "Ανοιχτό κίτρινο"
+
+msgctxt "#32623"
+msgid "Grey"
+msgstr "Γκρι"
+
+msgctxt "#32624"
+msgid "Cyan"
+msgstr "Κυανό"
+
+msgctxt "#32625"
+msgid "Green"
+msgstr "Πράσινο"
+
+msgctxt "#32626"
+msgid "Orange"
+msgstr "Πορτοκαλί"
+
+msgctxt "#32627"
+msgid "Pink"
+msgstr "Ροζ"
+
+msgctxt "#32630"
+msgid "Text"
+msgstr "Κείμενο"
+
+msgctxt "#32631"
+msgid "Remove notes for the hearing impaired"
+msgstr "Αφαίρεση σημειώσεων για άτομα με προβλήματα ακοής"
+
+msgctxt "#32632"
+msgid "Removes notes like [MUSIC] or (laughs) and the names of the characters."
+msgstr "Αφαιρεί σημειώσεις όπως [MUSIC] ή (laughs) και τα ονόματα των χαρακτήρων."
+
+msgctxt "#32640"
+msgid "Usage"
+msgstr "Χρήση"
+
+msgctxt "#32641"
+msgid "Characters translated per month and per service, and remaining DeepL quota."
+msgstr "Χαρακτήρες που μεταφράστηκαν ανά μήνα και ανά υπηρεσία, και υπόλοιπο ορίου DeepL."
+
+msgctxt "#32642"
+msgid "No translation counted yet"
+msgstr "Δεν έχει καταμετρηθεί ακόμη καμία μετάφραση"
+
+msgctxt "#32643"
+msgid "%s characters"
+msgstr "%s χαρακτήρες"
+
+msgctxt "#32644"
+msgid "DeepL quota: %s / %s characters this month"
+msgstr "Όριο DeepL: %s / %s χαρακτήρες αυτόν τον μήνα"
+
+msgctxt "#32650"
+msgid "%s display - switch to %s"
+msgstr "Εμφάνιση %s - αλλαγή σε %s"
+
+msgctxt "#32651"
+msgid "single language"
+msgstr "μία γλώσσα"
+
+msgctxt "#32652"
+msgid "bilingual"
+msgstr "δίγλωσσο"
+
+msgctxt "#32653"
+msgid "Bilingual mode on"
+msgstr "Η δίγλωσση λειτουργία ενεργοποιήθηκε"
+
+msgctxt "#32654"
+msgid "Bilingual mode off"
+msgstr "Η δίγλωσση λειτουργία απενεργοποιήθηκε"
+
+msgctxt "#32655"
+msgid "(for the next translations)"
+msgstr "(για τις επόμενες μεταφράσεις)"
+
+msgctxt "#32656"
+msgid "Also load the other version (single / bilingual)"
+msgstr "Φόρτωση και της άλλης έκδοσης (μία γλώσσα / δίγλωσσο)"
+
+msgctxt "#32657"
+msgid "You switch between single and bilingual with the Subtitles button of the player."
+msgstr "Εναλλάσσετε μεταξύ μίας γλώσσας και δίγλωσσου με το κουμπί Υπότιτλοι του προγράμματος αναπαραγωγής."
+
+msgctxt "#32700"
+msgid "Connection OK"
+msgstr "Η σύνδεση λειτουργεί"
+
+msgctxt "#32701"
+msgid "Details: %s"
+msgstr "Λεπτομέρειες: %s"
+
+msgctxt "#32702"
+msgid "Example: %s"
+msgstr "Παράδειγμα: %s"
+
+msgctxt "#32710"
+msgid "video file not readable for this source"
+msgstr "το αρχείο βίντεο δεν διαβάζεται από αυτή την πηγή"
+
+msgctxt "#32711"
+msgid "BSPlayer"
+msgstr "BSPlayer"
+
+msgctxt "#32712"
+msgid "No account. Finds the subtitles made for this very file, when it is known."
+msgstr "Χωρίς λογαριασμό. Βρίσκει τους υποτίτλους που έγιναν για αυτό ακριβώς το αρχείο, όταν είναι γνωστό."
+
+msgctxt "#32720"
+msgid "Microsoft Translator (Azure, free tier)"
+msgstr "Microsoft Translator (Azure, δωρεάν επίπεδο)"
+
+msgctxt "#32721"
+msgid "API key"
+msgstr "Κλειδί API"
+
+msgctxt "#32722"
+msgid "On portal.azure.com, create a Translator resource with the free F0 plan, then copy KEY 1."
+msgstr "Στο portal.azure.com, δημιουργήστε έναν πόρο Translator με το δωρεάν πακέτο F0 και αντιγράψτε το KEY 1."
+
+msgctxt "#32723"
+msgid "Region of the resource"
+msgstr "Περιοχή του πόρου"
+
+msgctxt "#32724"
+msgid "Shown next to the keys (for example westeurope). Leave empty for a \"Global\" resource."
+msgstr "Εμφανίζεται δίπλα στα κλειδιά (για παράδειγμα westeurope). Αφήστε κενό για πόρο «Global»."
+
+msgctxt "#32725"
+msgid "SubSource"
+msgstr "SubSource"
+
+msgctxt "#32726"
+msgid "Free: create an account on subsource.net, then copy the key from the API tab. A large catalogue of films and series."
+msgstr "Δωρεάν: δημιουργήστε λογαριασμό στο subsource.net και αντιγράψτε το κλειδί από την καρτέλα API. Μεγάλος κατάλογος ταινιών και σειρών."
+
+msgctxt "#32730"
+msgid "Layout"
+msgstr "Διάταξη"
+
+msgctxt "#32731"
+msgid "Stacked: one block, original above the translation"
+msgstr "Στοιβαγμένα: ένα μπλοκ, το πρωτότυπο πάνω από τη μετάφραση"
+
+msgctxt "#32732"
+msgid "Top / bottom: original at the top, translation at the bottom"
+msgstr "Πάνω / κάτω: το πρωτότυπο στην κορυφή, η μετάφραση στο κάτω μέρος"
+
+msgctxt "#32733"
+msgid "Side by side: original on the left, translation on the right"
+msgstr "Δίπλα-δίπλα: το πρωτότυπο αριστερά, η μετάφραση δεξιά"
+
+msgctxt "#32735"
+msgid "Swap the two languages"
+msgstr "Εναλλαγή των δύο γλωσσών"
+
+msgctxt "#32736"
+msgid "Puts the translation above, at the top, or on the left."
+msgstr "Τοποθετεί τη μετάφραση πάνω, στην κορυφή ή αριστερά."
+
+msgctxt "#32737"
+msgid "Height (% from the bottom)"
+msgstr "Ύψος (% από το κάτω μέρος)"
+
+msgctxt "#32738"
+msgid "Space between the two languages (pixels)"
+msgstr "Απόσταση μεταξύ των δύο γλωσσών (pixel)"
+
+msgctxt "#32739"
+msgid "Space between the two languages. 0 = lines touching."
+msgstr "Απόσταση μεταξύ των δύο γλωσσών. 0 = γραμμές που ακουμπούν."
+
+msgctxt "#32740"
+msgid "Bottom language: height (% from the bottom)"
+msgstr "Κάτω γλώσσα: ύψος (% από το κάτω μέρος)"
+
+msgctxt "#32741"
+msgid "Top language: distance from the top edge (%)"
+msgstr "Πάνω γλώσσα: απόσταση από το πάνω άκρο (%)"
+
+msgctxt "#32742"
+msgid "Left side: height (% from the bottom)"
+msgstr "Αριστερή πλευρά: ύψος (% από το κάτω μέρος)"
+
+msgctxt "#32743"
+msgid "Same height on both sides"
+msgstr "Ίδιο ύψος και στις δύο πλευρές"
+
+msgctxt "#32744"
+msgid "Right side: height (% from the bottom)"
+msgstr "Δεξιά πλευρά: ύψος (% από το κάτω μέρος)"
+
+msgctxt "#32745"
+msgid "Height from the bottom of the picture. 5 % = usual place of subtitles."
+msgstr "Ύψος από το κάτω μέρος της εικόνας. 5 % = συνηθισμένη θέση υποτίτλων."
+
+msgctxt "#32746"
+msgid "The same height for both sides. Untick to set the right side apart."
+msgstr "Το ίδιο ύψος και για τις δύο πλευρές. Αποεπιλέξτε για να ορίσετε χωριστά τη δεξιά πλευρά."
+
+msgctxt "#32752"
+msgid "Subtitle in %s (your language)"
+msgstr "Υπότιτλος στα %s (η γλώσσα σας)"
+
+msgctxt "#32753"
+msgid "Subtitle in %s (original language)"
+msgstr "Υπότιτλος στα %s (αρχική γλώσσα)"
+
+msgctxt "#32754"
+msgid "Looking for two subtitles that match..."
+msgstr "Αναζήτηση δύο υποτίτλων που ταιριάζουν..."
+
+msgctxt "#32755"
+msgid "Trying %s (%s of %s)"
+msgstr "Δοκιμή %s (%s από %s)"
+
+msgctxt "#32756"
+msgid "Bilingual %s + %s ready, without translation (in sync at %s %%)."
+msgstr "Το δίγλωσσο %s + %s είναι έτοιμο, χωρίς μετάφραση (συγχρονισμός %s %%)."
+
+msgctxt "#32757"
+msgid "shifted by %s s"
+msgstr "μετατοπισμένο κατά %s s"
+
+msgctxt "#32758"
+msgid "speed corrected"
+msgstr "διορθώθηκε η ταχύτητα"
+
+msgctxt "#32759"
+msgid "The two subtitles do not match well enough (%s %%): the original is translated instead."
+msgstr "Οι δύο υπότιτλοι δεν ταιριάζουν αρκετά (%s %%): μεταφράζεται το πρωτότυπο."
+
+msgctxt "#32760"
+msgid "These two subtitles do not match (%s %% of the lines)."
+msgstr "Αυτοί οι δύο υπότιτλοι δεν ταιριάζουν (%s %% των γραμμών)."
+
+msgctxt "#32761"
+msgid "Translate"
+msgstr "Μετάφραση"
+
+msgctxt "#32762"
+msgid "Keep anyway"
+msgstr "Διατήρηση παρ' όλα αυτά"
+
+msgctxt "#32763"
+msgid "No pair possible: a subtitle in your language and one in the original language are needed."
+msgstr "Δεν είναι δυνατό ζεύγος: χρειάζονται ένας υπότιτλος στη γλώσσα σας και ένας στην αρχική γλώσσα."
+
+msgctxt "#32766"
+msgid "no translation"
+msgstr "χωρίς μετάφραση"
+
+msgctxt "#32767"
+msgid "same version as your video"
+msgstr "ίδια έκδοση με το βίντεό σας"
+
+msgctxt "#32768"
+msgid "Translate the original instead?"
+msgstr "Να μεταφραστεί το πρωτότυπο;"
+
+msgctxt "#32770"
+msgid "Searching for subtitles: %s"
+msgstr "Αναζήτηση υποτίτλων: %s"
+
+msgctxt "#32771"
+msgid "Waiting for: %s"
+msgstr "Αναμονή για: %s"
+
+msgctxt "#32772"
+msgid "Cancel to see the subtitles found so far"
+msgstr "Ακύρωση για να δείτε τους υποτίτλους που βρέθηκαν μέχρι τώρα"
+
+msgctxt "#32773"
+msgid "too slow"
+msgstr "πολύ αργό"
+
+msgctxt "#32774"
+msgid "%s: too slow (nothing after %s s)"
+msgstr "%s: πολύ αργό (τίποτα μετά από %s s)"
+
+msgctxt "#32775"
+msgid "not waited for"
+msgstr "δεν αναμένεται"
+
+msgctxt "#32776"
+msgid "%s: came too late"
+msgstr "%s: ήρθε πολύ αργά"
+
+msgctxt "#32777"
+msgid "Search done in %s s"
+msgstr "Η αναζήτηση ολοκληρώθηκε σε %s s"
+
+msgctxt "#32778"
+msgid "Results from %s min ago"
+msgstr "Αποτελέσματα πριν από %s λεπτά"
+
+msgctxt "#32779"
+msgid "Results from %s min ago - search again"
+msgstr "Αποτελέσματα πριν από %s λεπτά - νέα αναζήτηση"
+
+msgctxt "#32780"
+msgid "Results cleared. Choose Opensubtitles and more again to search again."
+msgstr "Τα αποτελέσματα διαγράφηκαν. Επιλέξτε ξανά το Opensubtitles and more για νέα αναζήτηση."
+
+msgctxt "#32781"
+msgid "Prepare the search when playback starts"
+msgstr "Προετοιμασία της αναζήτησης όταν ξεκινά η αναπαραγωγή"
+
+msgctxt "#32782"
+msgid "The search starts with the video: the list is ready when you open it."
+msgstr "Η αναζήτηση ξεκινά μαζί με το βίντεο: η λίστα είναι έτοιμη όταν την ανοίξετε."
+
+msgctxt "#32790"
+msgid "» BILINGUAL"
+msgstr "» ΔΙΓΛΩΣΣΟ"
+
+msgctxt "#32791"
+msgid "» IN YOUR LANGUAGES - %s (%d)"
+msgstr "» ΣΤΙΣ ΓΛΩΣΣΕΣ ΣΑΣ - %s (%d)"
+
+msgctxt "#32793"
+msgid "» TO TRANSLATE INTO %s (%s)"
+msgstr "» ΓΙΑ ΜΕΤΑΦΡΑΣΗ ΣΤΑ %s (%s)"
+
+msgctxt "#32794"
+msgid "» ON THIS DEVICE"
+msgstr "» ΣΕ ΑΥΤΗ ΤΗ ΣΥΣΚΕΥΗ"
+
+msgctxt "#32795"
+msgid "» OPTIONS"
+msgstr "» ΕΠΙΛΟΓΕΣ"
+
+msgctxt "#32796"
+msgid "See %s more subtitles..."
+msgstr "Δείτε άλλους %s υποτίτλους..."
+
+msgctxt "#32797"
+msgid "Opensubtitles and more settings"
+msgstr "Ρυθμίσεις Opensubtitles and more"
+
+msgctxt "#32798"
+msgid "Other subtitles: %s"
+msgstr "Άλλοι υπότιτλοι: %s"
+
+msgctxt "#32799"
+msgid "%s + %s without translation (automatic choice)"
+msgstr "%s + %s χωρίς μετάφραση (αυτόματη επιλογή)"
+
+msgctxt "#32800"
+msgid "%s + %s: choose both subtitles"
+msgstr "%s + %s: επιλέξτε και τους δύο υποτίτλους"
+
+msgctxt "#32810"
+msgid "Keep the search results"
+msgstr "Διατήρηση των αποτελεσμάτων αναζήτησης"
+
+msgctxt "#32811"
+msgid "No (search every time)"
+msgstr "Όχι (αναζήτηση κάθε φορά)"
+
+msgctxt "#32812"
+msgid "5 min"
+msgstr "5 λεπτά"
+
+msgctxt "#32813"
+msgid "15 min"
+msgstr "15 λεπτά"
+
+msgctxt "#32814"
+msgid "30 min"
+msgstr "30 λεπτά"
+
+msgctxt "#32815"
+msgid "1 hour"
+msgstr "1 ώρα"
+
+msgctxt "#32816"
+msgid "2 hours"
+msgstr "2 ώρες"
+
+msgctxt "#32817"
+msgid "6 hours"
+msgstr "6 ώρες"
+
+msgctxt "#32818"
+msgid "12 hours"
+msgstr "12 ώρες"
+
+msgctxt "#32819"
+msgid "24 hours"
+msgstr "24 ώρες"
+
+msgctxt "#32820"
+msgid "Reopening the subtitle window is instant during this time."
+msgstr "Το νέο άνοιγμα του παραθύρου υποτίτλων είναι άμεσο όσο διαρκεί αυτό."
+
+msgctxt "#32830"
+msgid "YIFY Subtitles"
+msgstr "YIFY Subtitles"
+
+msgctxt "#32831"
+msgid "No account. Film subtitles only, not series."
+msgstr "Χωρίς λογαριασμό. Μόνο υπότιτλοι ταινιών, όχι σειρών."
+
+msgctxt "#32832"
+msgid "films only"
+msgstr "μόνο ταινίες"
+
+msgctxt "#32833"
+msgid "video not identified"
+msgstr "το βίντεο δεν αναγνωρίστηκε"
+
+msgctxt "#32834"
+msgid "%s: no key in the settings"
+msgstr "%s: δεν υπάρχει κλειδί στις ρυθμίσεις"
+
+msgctxt "#32835"
+msgid "Free keys give more results (settings, Sources tab)."
+msgstr "Τα δωρεάν κλειδιά δίνουν περισσότερα αποτελέσματα (ρυθμίσεις, καρτέλα Πηγές)."
+
+msgctxt "#32839"
+msgid "Open the settings now?"
+msgstr "Άνοιγμα των ρυθμίσεων τώρα;"
+
+msgctxt "#32840"
+msgid "No subtitle found. Free keys give more results (settings, Sources tab)."
+msgstr "Δεν βρέθηκε υπότιτλος. Τα δωρεάν κλειδιά δίνουν περισσότερα αποτελέσματα (ρυθμίσεις, καρτέλα Πηγές)."
+
+msgctxt "#32841"
+msgid "Tip: free keys (%s) give more subtitles. See the settings."
+msgstr "Συμβουλή: δωρεάν κλειδιά (%s) δίνουν περισσότερους υποτίτλους. Δείτε τις ρυθμίσεις."
+
+msgctxt "#32842"
+msgid "key provided"
+msgstr "κλειδί που παρέχεται"
+
+msgctxt "#32843"
+msgid "%s asks for a free account. Add it in the settings, Sources tab."
+msgstr "Το %s ζητά δωρεάν λογαριασμό. Προσθέστε τον στις ρυθμίσεις, καρτέλα Πηγές."
+
+msgctxt "#32850"
+msgid "OpenSubtitles.org"
+msgstr "OpenSubtitles.org"
+
+msgctxt "#32851"
+msgid "No account. May stop working one day; it is then paused by itself."
+msgstr "Χωρίς λογαριασμό. Μπορεί κάποια μέρα να πάψει να λειτουργεί· τότε μπαίνει σε παύση από μόνο του."
+
+msgctxt "#32852"
+msgid "%s: paused after %s failures (new try on %s)"
+msgstr "%s: σε παύση μετά από %s αποτυχίες (νέα δοκιμή στις %s)"
+
+msgctxt "#32853"
+msgid "%s does not answer. New try in %s hours."
+msgstr "Το %s δεν απαντά. Νέα δοκιμή σε %s ώρες."
+
+msgctxt "#32855"
+msgid "SubzTV (greeksubs.net)"
+msgstr "SubzTV (greeksubs.net)"
+
+msgctxt "#32856"
+msgid "No account needed. Greek subtitles for movies and series, found by the IMDb id of the video, or by its title when there is none (greeksubs.net). It is switched off automatically after repeated failures."
+msgstr "Δεν χρειάζεται λογαριασμός. Ελληνικοί υπότιτλοι για ταινίες και σειρές, που βρίσκονται από το IMDb id του βίντεο ή, αν δεν υπάρχει, από τον τίτλο του (greeksubs.net). Απενεργοποιείται αυτόματα μετά από επαναλαμβανόμενες αποτυχίες."
+
+msgctxt "#32857"
+msgid "not applicable (Greek is not the target language)"
+msgstr "δεν ισχύει (τα ελληνικά δεν είναι η γλώσσα προορισμού)"
+
+msgctxt "#32860"
+msgid "Subtitle display updated"
+msgstr "Η εμφάνιση των υποτίτλων ενημερώθηκε"
+
+msgctxt "#32870"
+msgid "Google is blocking translations for now. Try again later or choose another service."
+msgstr "Η Google μπλοκάρει προς το παρόν τις μεταφράσεις. Δοκιμάστε αργότερα ή επιλέξτε άλλη υπηρεσία."
+
+msgctxt "#32871"
+msgid "Automatic (MyMemory if the main service is Google)"
+msgstr "Αυτόματα (MyMemory αν η κύρια υπηρεσία είναι η Google)"
+
+msgctxt "#32872"
+msgid "A short message when a translation is ready. Errors are always shown."
+msgstr "Ένα σύντομο μήνυμα όταν μια μετάφραση είναι έτοιμη. Τα σφάλματα εμφανίζονται πάντα."
+
+msgctxt "#32873"
+msgid "Deletes the translations kept on this device."
+msgstr "Διαγράφει τις μεταφράσεις που φυλάσσονται σε αυτή τη συσκευή."
+
+msgctxt "#32880"
+msgid "Help"
+msgstr "Βοήθεια"
+
+msgctxt "#32881"
+msgid "Opensubtitles and more help"
+msgstr "Βοήθεια Opensubtitles and more"
+
+msgctxt "#32882"
+msgid "Your language (target): %s."
+msgstr "Η γλώσσα σας (προορισμού): %s."
+
+msgctxt "#32883"
+msgid "The results"
+msgstr "Τα αποτελέσματα"
+
+msgctxt "#32884"
+msgid "» IN YOUR LANGUAGES: subtitles in a language you read, shown as they are.[CR]» IN THE ORIGINAL VERSION: subtitles in the original language, read as they are.[CR]» BILINGUAL: two existing subtitles timed together, or one translated and shown with its original.[CR]» TO TRANSLATE: subtitles in another language, translated when you choose one.[CR]» ON THIS DEVICE: subtitles already there, or a file to choose.[CR]Stars: how close a subtitle is to your video. Sync icon: made for the same version.[CR]Options: single or bilingual, Context Cards, Synchronise by ear, More options."
+msgstr "» ΣΤΙΣ ΓΛΩΣΣΕΣ ΣΑΣ: υπότιτλοι σε γλώσσα που διαβάζετε, όπως είναι.[CR]» ΣΤΗΝ ΑΡΧΙΚΗ ΕΚΔΟΣΗ: υπότιτλοι στην αρχική γλώσσα, που διαβάζονται όπως είναι.[CR]» ΔΙΓΛΩΣΣΟ: δύο υπάρχοντες υπότιτλοι με κοινό χρονισμό, ή ένας μεταφρασμένος που εμφανίζεται με το πρωτότυπό του.[CR]» ΓΙΑ ΜΕΤΑΦΡΑΣΗ: υπότιτλοι σε άλλη γλώσσα, που μεταφράζονται όταν επιλέξετε έναν.[CR]» ΣΕ ΑΥΤΗ ΤΗ ΣΥΣΚΕΥΗ: υπότιτλοι που υπάρχουν ήδη, ή ένα αρχείο της επιλογής σας.[CR]Αστέρια: πόσο κοντά είναι ένας υπότιτλος στο βίντεό σας. Εικονίδιο συγχρονισμού: φτιαγμένος για την ίδια έκδοση.[CR]Επιλογές: μία γλώσσα ή δίγλωσσο, Context Cards, Συγχρονισμός με το αυτί, Περισσότερες επιλογές."
+
+msgctxt "#32885"
+msgid "The main settings"
+msgstr "Οι κύριες ρυθμίσεις"
+
+msgctxt "#32886"
+msgid "General: your language and the order of the translation services (first now: %s).[CR]Display: bilingual subtitles and their layout.[CR]Sources: the sites searched and their keys."
+msgstr "Γενικά: η γλώσσα σας και η σειρά των υπηρεσιών μετάφρασης (πρώτη τώρα: %s).[CR]Εμφάνιση: δίγλωσσοι υπότιτλοι και η διάταξή τους.[CR]Πηγές: οι ιστότοποι που αναζητούνται και τα κλειδιά τους."
+
+msgctxt "#32887"
+msgid "API keys for better results"
+msgstr "Κλειδιά API για καλύτερα αποτελέσματα"
+
+msgctxt "#32888"
+msgid "Subtitles: a free key adds these sources (settings > Sources):"
+msgstr "Υπότιτλοι: ένα δωρεάν κλειδί προσθέτει αυτές τις πηγές (ρυθμίσεις > Πηγές):"
+
+msgctxt "#32889"
+msgid "Translations: Google Translate works without a key. For more natural translations, add an AI service (free ones: Gemini, Groq...) or DeepL: when one fails, the next one takes over."
+msgstr "Μεταφράσεις: το Google Translate λειτουργεί χωρίς κλειδί. Για πιο φυσικές μεταφράσεις, προσθέστε μια υπηρεσία AI (δωρεάν: Gemini, Groq...) ή το DeepL: όταν αποτύχει μία, αναλαμβάνει η επόμενη."
+
+msgctxt "#32890"
+msgid "not configured"
+msgstr "δεν έχει ρυθμιστεί"
+
+msgctxt "#32891"
+msgid "configured"
+msgstr "έχει ρυθμιστεί"
+
+msgctxt "#32899"
+msgid "Help"
+msgstr "Βοήθεια"
+
+msgctxt "#32900"
+msgid "Getting started"
+msgstr "Ξεκινώντας"
+
+msgctxt "#32901"
+msgid "Set up Kodi and translate your first subtitle, step by step."
+msgstr "Ρυθμίστε το Kodi και μεταφράστε τον πρώτο σας υπότιτλο, βήμα προς βήμα."
+
+msgctxt "#32902"
+msgid "[B]1. Set up Kodi[/B][CR]Kodi settings > Player > Language: choose Opensubtitles and more as the default service for movies and TV shows, and choose your subtitle language. Translations are made into it.[CR][CR][B]2. Find a subtitle[/B][CR]During playback, open Subtitles > Download. The results are sorted into sections.[CR][CR][B]3. Choose[/B][CR]- In your language: it shows at once.[CR]- In another language: it is translated. Playback resumes after a few seconds; the rest is translated while you watch.[CR][CR][B]4. Go further[/B][CR]- General: the best subtitle downloaded by itself, with no window.[CR]- Display: the original and the translation together.[CR]- AI services: a free key gives more natural translations.[CR]- Context Cards: explanations of what you hear."
+msgstr "[B]1. Ρύθμιση του Kodi[/B][CR]Ρυθμίσεις Kodi > Πρόγραμμα αναπαραγωγής > Γλώσσα: επιλέξτε το Opensubtitles and more ως προεπιλεγμένη υπηρεσία για ταινίες και τηλεοπτικές σειρές και επιλέξτε τη γλώσσα των υποτίτλων σας. Οι μεταφράσεις γίνονται σε αυτήν.[CR][CR][B]2. Εύρεση υποτίτλου[/B][CR]Κατά την αναπαραγωγή, ανοίξτε Υπότιτλοι > Λήψη. Τα αποτελέσματα χωρίζονται σε ενότητες.[CR][CR][B]3. Επιλογή[/B][CR]- Στη γλώσσα σας: εμφανίζεται αμέσως.[CR]- Σε άλλη γλώσσα: μεταφράζεται. Η αναπαραγωγή συνεχίζεται μετά από λίγα δευτερόλεπτα· τα υπόλοιπα μεταφράζονται όσο βλέπετε.[CR][CR][B]4. Πηγαίνετε παραπάνω[/B][CR]- Γενικά: ο καλύτερος υπότιτλος κατεβαίνει μόνος του, χωρίς παράθυρο.[CR]- Εμφάνιση: το πρωτότυπο και η μετάφραση μαζί.[CR]- Υπηρεσίες AI: ένα δωρεάν κλειδί δίνει πιο φυσικές μεταφράσεις.[CR]- Context Cards: εξηγήσεις για όσα ακούτε."
+
+msgctxt "#32903"
+msgid "The results list"
+msgstr "Η λίστα αποτελεσμάτων"
+
+msgctxt "#32904"
+msgid "What each line and section of the subtitle window means."
+msgstr "Τι σημαίνει κάθε γραμμή και ενότητα του παραθύρου υποτίτλων."
+
+msgctxt "#32905"
+msgid "[B]» IN YOUR LANGUAGES[/B][CR]Subtitles already in a language you read. They are shown as they are.[CR][CR][B]» IN THE ORIGINAL VERSION[/B][CR]Subtitles in the original language, read as they are. Handy to learn a language, above all with the Context Cards.[CR][CR][B]» BILINGUAL[/B] (with the bilingual display)[CR]- Without translation: two existing subtitles, yours and the one in the original language, timed on each other.[CR]- Translated: the best subtitle is translated and shown with the original.[CR]- Choose both: you pick each subtitle yourself.[CR][CR][B]» TO TRANSLATE INTO...[/B][CR]Subtitles in another language. The one you choose is translated. Nothing good? \"Search other languages too\".[CR][CR][B]» SUBTITLES OF THE VIDEO[/B][CR]The subtitles inside the video file, to translate.[CR][CR][B]» ON THIS DEVICE[/B][CR]The subtitles already there: next to the video, in Kodi's folders, or downloaded by other add-ons. You can also choose a file.[CR][CR][B]» OPTIONS[/B][CR]Single or bilingual display, Context Cards on or off, synchronise by ear, search again, the help and the settings.[CR][CR][B]The \"Search\" line[/B] (at the very end)[CR]What was searched and what each site found. Select it for more details.[CR][CR][B]On each subtitle[/B][CR]- [Name]: the site it comes from.[CR]- Stars: how close it is to your video.[CR]- Sync icon: made for the same version, it should be well timed.[CR]- HI icon: with notes for the hearing impaired."
+msgstr "[B]» ΣΤΙΣ ΓΛΩΣΣΕΣ ΣΑΣ[/B][CR]Υπότιτλοι που είναι ήδη σε γλώσσα που διαβάζετε. Εμφανίζονται όπως είναι.[CR][CR][B]» ΣΤΗΝ ΑΡΧΙΚΗ ΕΚΔΟΣΗ[/B][CR]Υπότιτλοι στην αρχική γλώσσα, που διαβάζονται όπως είναι. Βολικό για εκμάθηση γλώσσας, κυρίως με τα Context Cards.[CR][CR][B]» ΔΙΓΛΩΣΣΟ[/B] (με τη δίγλωσση εμφάνιση)[CR]- Χωρίς μετάφραση: δύο υπάρχοντες υπότιτλοι, ο δικός σας και αυτός στην αρχική γλώσσα, με κοινό χρονισμό.[CR]- Μεταφρασμένο: ο καλύτερος υπότιτλος μεταφράζεται και εμφανίζεται με το πρωτότυπο.[CR]- Επιλογή και των δύο: διαλέγετε εσείς κάθε υπότιτλο.[CR][CR][B]» ΓΙΑ ΜΕΤΑΦΡΑΣΗ ΣΤΑ...[/B][CR]Υπότιτλοι σε άλλη γλώσσα. Αυτός που επιλέγετε μεταφράζεται. Δεν υπάρχει κάτι καλό; «Αναζήτηση και σε άλλες γλώσσες».[CR][CR][B]» ΥΠΟΤΙΤΛΟΙ ΤΟΥ ΒΙΝΤΕΟ[/B][CR]Οι υπότιτλοι μέσα στο αρχείο βίντεο, για μετάφραση.[CR][CR][B]» ΣΕ ΑΥΤΗ ΤΗ ΣΥΣΚΕΥΗ[/B][CR]Οι υπότιτλοι που υπάρχουν ήδη: δίπλα στο βίντεο, στους φακέλους του Kodi ή κατεβασμένοι από άλλα πρόσθετα. Μπορείτε επίσης να επιλέξετε ένα αρχείο.[CR][CR][B]» ΕΠΙΛΟΓΕΣ[/B][CR]Μία γλώσσα ή δίγλωσση εμφάνιση, Context Cards ενεργά ή ανενεργά, συγχρονισμός με το αυτί, νέα αναζήτηση, η βοήθεια και οι ρυθμίσεις.[CR][CR][B]Η γραμμή «Αναζήτηση»[/B] (στο τέλος)[CR]Τι αναζητήθηκε και τι βρήκε κάθε ιστότοπος. Επιλέξτε την για περισσότερες λεπτομέρειες.[CR][CR][B]Σε κάθε υπότιτλο[/B][CR]- [Όνομα]: ο ιστότοπος από τον οποίο προέρχεται.[CR]- Αστέρια: πόσο κοντά είναι στο βίντεό σας.[CR]- Εικονίδιο συγχρονισμού: φτιαγμένος για την ίδια έκδοση, πρέπει να έχει σωστό χρονισμό.[CR]- Εικονίδιο HI: με σημειώσεις για άτομα με προβλήματα ακοής."
+
+msgctxt "#32906"
+msgid "Languages"
+msgstr "Γλώσσες"
+
+msgctxt "#32907"
+msgid "How the target language and the source language are chosen."
+msgstr "Πώς επιλέγονται η γλώσσα προορισμού και η γλώσσα πηγής."
+
+msgctxt "#32908"
+msgid "[B]Your language[/B][CR]Translations are made into your language (General > Translate into; \"Automatic\" uses Kodi's). Subtitles in the languages you read (Kodi settings > Player > Language) are shown as they are.[CR][CR][B]Languages translated from[/B][CR]First the language you hear, then the additional source languages (General), then English.[CR]With a version dubbed in your language, the original language is searched.[CR]When the audio track gives no language, it is looked up online, or you are asked which language you hear.[CR][CR][B]Other languages[/B][CR]Nothing to translate? \"Search other languages too...\" at the end of the list.[CR][CR][B]Bilingual[/B][CR]The original shown with the translation is the subtitle that was translated."
+msgstr "[B]Η γλώσσα σας[/B][CR]Οι μεταφράσεις γίνονται στη γλώσσα σας (Γενικά > Μετάφραση στα· «Αυτόματα» χρησιμοποιεί αυτή του Kodi). Οι υπότιτλοι στις γλώσσες που διαβάζετε (ρυθμίσεις Kodi > Πρόγραμμα αναπαραγωγής > Γλώσσα) εμφανίζονται όπως είναι.[CR][CR][B]Γλώσσες από τις οποίες μεταφράζεται[/B][CR]Πρώτα η γλώσσα που ακούτε, μετά οι πρόσθετες γλώσσες πηγής (Γενικά) και μετά τα αγγλικά.[CR]Με έκδοση μεταγλωττισμένη στη γλώσσα σας, αναζητείται η αρχική γλώσσα.[CR]Όταν το κομμάτι ήχου δεν δίνει γλώσσα, αναζητείται στο διαδίκτυο, ή σας ρωτά ποια γλώσσα ακούτε.[CR][CR][B]Άλλες γλώσσες[/B][CR]Δεν υπάρχει τίποτα για μετάφραση; «Αναζήτηση και σε άλλες γλώσσες...» στο τέλος της λίστας.[CR][CR][B]Δίγλωσσο[/B][CR]Το πρωτότυπο που εμφανίζεται με τη μετάφραση είναι ο υπότιτλος που μεταφράστηκε."
+
+msgctxt "#32909"
+msgid "Translation services"
+msgstr "Υπηρεσίες μετάφρασης"
+
+msgctxt "#32910"
+msgid "Which translation service to choose, and where to get a free key."
+msgstr "Ποια υπηρεσία μετάφρασης να επιλέξετε και πού θα βρείτε δωρεάν κλειδί."
+
+msgctxt "#32911"
+msgid "The translation service and the backup service are chosen in General. The other enabled services follow by priority (1 first). When one fails, the next one takes over, even in the middle of a file, and the failing one is paused for a while. \"Test all services\" checks them and brings back those that work.[CR][CR][B]AI services[/B][CR]- Free with your own key: Gemini, Groq, OpenRouter, GLM, NVIDIA, Cloudflare. OVHcloud works without a key, slowly.[CR]- Paid: Claude, OpenAI, DeepSeek, Mistral, Qwen, Cerebras, SiliconFlow...: the most natural translations.[CR]- At home: Ollama or LM Studio on a computer of your network, free and private.[CR][CR][B]Translation services[/B][CR]- Without a key: Google Translate (on by default), Mozhi, MyMemory.[CR]- With a free key: DeepL (500,000 characters a month), Microsoft Translator (2 million).[CR]- At home: LibreTranslate.[CR][CR][B]Good to know[/B][CR]- Two hours of video are about 50,000 characters. Translations are kept: watching again costs nothing.[CR]- Advanced > Usage shows what each service used.[CR]- Which AI to choose: Help > AI services."
+msgstr "Η υπηρεσία μετάφρασης και η εφεδρική υπηρεσία επιλέγονται στο Γενικά. Οι άλλες ενεργοποιημένες υπηρεσίες ακολουθούν κατά προτεραιότητα (πρώτη η 1). Όταν αποτύχει μία, αναλαμβάνει η επόμενη, ακόμη και στη μέση ενός αρχείου, και αυτή που απέτυχε μπαίνει σε παύση για λίγο. Η «Δοκιμή όλων των υπηρεσιών» τις ελέγχει και επαναφέρει όσες λειτουργούν.[CR][CR][B]Υπηρεσίες AI[/B][CR]- Δωρεάν με δικό σας κλειδί: Gemini, Groq, OpenRouter, GLM, NVIDIA, Cloudflare. Το OVHcloud λειτουργεί χωρίς κλειδί, αργά.[CR]- Επί πληρωμή: Claude, OpenAI, DeepSeek, Mistral, Qwen, Cerebras, SiliconFlow...: οι πιο φυσικές μεταφράσεις.[CR]- Στο σπίτι: Ollama ή LM Studio σε υπολογιστή του δικτύου σας, δωρεάν και ιδιωτικά.[CR][CR][B]Υπηρεσίες μετάφρασης[/B][CR]- Χωρίς κλειδί: Google Translate (ενεργό από προεπιλογή), Mozhi, MyMemory.[CR]- Με δωρεάν κλειδί: DeepL (500.000 χαρακτήρες τον μήνα), Microsoft Translator (2 εκατομμύρια).[CR]- Στο σπίτι: LibreTranslate.[CR][CR][B]Καλό να γνωρίζετε[/B][CR]- Δύο ώρες βίντεο είναι περίπου 50.000 χαρακτήρες. Οι μεταφράσεις φυλάσσονται: η νέα παρακολούθηση δεν κοστίζει τίποτα.[CR]- Σύνθετα > Χρήση δείχνει τι χρησιμοποίησε κάθε υπηρεσία.[CR]- Ποιο AI να επιλέξετε: Βοήθεια > Υπηρεσίες AI."
+
+msgctxt "#32912"
+msgid "Subtitle sources"
+msgstr "Πηγές υποτίτλων"
+
+msgctxt "#32913"
+msgid "The sites searched, which ones need a key, and the search options."
+msgstr "Οι ιστότοποι που αναζητούνται, ποιοι χρειάζονται κλειδί, και οι επιλογές αναζήτησης."
+
+msgctxt "#32914"
+msgid "All sources are searched at the same time. Each one is switched on, off and tested in Sources.[CR][CR][B]Without a key[/B][CR]- OpenSubtitles.com: the largest choice. 5 downloads a day, 20 with a free account.[CR]- OpenSubtitles.org, YIFY (movies), Addic7ed (TV shows), BSPlayer (subtitles made for this very file).[CR][CR][B]With a free key[/B][CR]- SubDL: subdl.com > account > API key.[CR]- SubSource: subsource.net > dashboard, API tab.[CR][CR][B]Good to know[/B][CR]- The search can start with the video, and its results are kept a while: the window opens at once.[CR]- Subtitles downloaded by other add-ons can be offered too.[CR]- A source that keeps failing is paused and tried again every day."
+msgstr "Όλες οι πηγές αναζητούνται ταυτόχρονα. Η καθεμία ενεργοποιείται, απενεργοποιείται και δοκιμάζεται στις Πηγές.[CR][CR][B]Χωρίς κλειδί[/B][CR]- OpenSubtitles.com: η μεγαλύτερη επιλογή. 5 λήψεις την ημέρα, 20 με δωρεάν λογαριασμό.[CR]- OpenSubtitles.org, YIFY (ταινίες), Addic7ed (τηλεοπτικές σειρές), BSPlayer (υπότιτλοι φτιαγμένοι για αυτό ακριβώς το αρχείο).[CR][CR][B]Με δωρεάν κλειδί[/B][CR]- SubDL: subdl.com > λογαριασμός > κλειδί API.[CR]- SubSource: subsource.net > πίνακας ελέγχου, καρτέλα API.[CR][CR][B]Καλό να γνωρίζετε[/B][CR]- Η αναζήτηση μπορεί να ξεκινά με το βίντεο, και τα αποτελέσματά της διατηρούνται για λίγο: το παράθυρο ανοίγει αμέσως.[CR]- Μπορούν να προσφέρονται και υπότιτλοι που κατέβασαν άλλα πρόσθετα.[CR]- Μια πηγή που αποτυγχάνει συνέχεια μπαίνει σε παύση και δοκιμάζεται ξανά κάθε μέρα."
+
+msgctxt "#32915"
+msgid "Bilingual subtitles"
+msgstr "Δίγλωσσοι υπότιτλοι"
+
+msgctxt "#32916"
+msgid "Show the original and the translation together, and choose their layout."
+msgstr "Εμφάνιση του πρωτοτύπου και της μετάφρασης μαζί, και επιλογή της διάταξής τους."
+
+msgctxt "#32917"
+msgid "Turn it on in Display, or with the \"Display\" line of the results options.[CR][CR][B]Layouts[/B][CR]- Stacked: the original just above the translation.[CR]- Top / bottom: the original at the top, the translation at the bottom.[CR]- Side by side: one language in each half.[CR]Heights, spacing, sizes, colours and background are set in Display.[CR][CR][B]Without translation[/B][CR]Two existing subtitles, yours and the one in the original language, timed on each other.[CR][CR][B]Good to know[/B][CR]- \"Also load the other version\": switch between single and bilingual with the Subtitles button of the player.[CR]- Changes in Display apply at once, during playback.[CR]- If the layout or the colours do not apply, turn off \"Override ASS styles\" in Kodi settings > Player > Subtitles."
+msgstr "Ενεργοποιήστε το στην Εμφάνιση, ή με τη γραμμή «Εμφάνιση» στις επιλογές των αποτελεσμάτων.[CR][CR][B]Διατάξεις[/B][CR]- Στοιβαγμένα: το πρωτότυπο ακριβώς πάνω από τη μετάφραση.[CR]- Πάνω / κάτω: το πρωτότυπο στην κορυφή, η μετάφραση στο κάτω μέρος.[CR]- Δίπλα-δίπλα: μία γλώσσα σε κάθε μισό.[CR]Τα ύψη, η απόσταση, τα μεγέθη, τα χρώματα και το φόντο ορίζονται στην Εμφάνιση.[CR][CR][B]Χωρίς μετάφραση[/B][CR]Δύο υπάρχοντες υπότιτλοι, ο δικός σας και αυτός στην αρχική γλώσσα, με κοινό χρονισμό.[CR][CR][B]Καλό να γνωρίζετε[/B][CR]- «Φόρτωση και της άλλης έκδοσης»: εναλλάσσετε μεταξύ μίας γλώσσας και δίγλωσσου με το κουμπί Υπότιτλοι του προγράμματος αναπαραγωγής.[CR]- Οι αλλαγές στην Εμφάνιση εφαρμόζονται αμέσως, κατά την αναπαραγωγή.[CR]- Αν η διάταξη ή τα χρώματα δεν εφαρμόζονται, απενεργοποιήστε την «Παράκαμψη στυλ ASS» στις ρυθμίσεις Kodi > Πρόγραμμα αναπαραγωγής > Υπότιτλοι."
+
+msgctxt "#32918"
+msgid "If something goes wrong"
+msgstr "Αν κάτι δεν πάει καλά"
+
+msgctxt "#32919"
+msgid "What to do when there are no results, a translation fails or the timing is off."
+msgstr "Τι να κάνετε όταν δεν υπάρχουν αποτελέσματα, μια μετάφραση αποτυγχάνει ή ο συγχρονισμός είναι εκτός."
+
+msgctxt "#32920"
+msgid "[B]No results[/B][CR]- Select the \"Search\" line at the end of the list: what each site answered.[CR]- Sources > Test all sources.[CR]- Free SubDL and SubSource keys give more results.[CR]- For a stream, only the online search works.[CR][CR][B]The translation fails[/B][CR]- \"Test connection\" on the services you use.[CR]- Turn on a second service: it takes over when the first one fails.[CR][CR][B]The subtitle is out of sync[/B][CR]Prefer the results with the sync icon, or use Synchronise by ear (results, Options).[CR][CR][B]Display[/B][CR]- Bilingual layout ignored: turn off \"Override ASS styles\" (Kodi > Player > Subtitles).[CR]- No help line at the bottom of the settings: some skins do not show it.[CR][CR][B]Report a problem[/B][CR]Turn on Advanced > Detailed log (to report a problem), do it again, then send the kodi.log file. Your keys are never written in it."
+msgstr "[B]Κανένα αποτέλεσμα[/B][CR]- Επιλέξτε τη γραμμή «Αναζήτηση» στο τέλος της λίστας: τι απάντησε κάθε ιστότοπος.[CR]- Πηγές > Δοκιμή όλων των πηγών.[CR]- Δωρεάν κλειδιά SubDL και SubSource δίνουν περισσότερα αποτελέσματα.[CR]- Για streaming, λειτουργεί μόνο η διαδικτυακή αναζήτηση.[CR][CR][B]Η μετάφραση αποτυγχάνει[/B][CR]- «Δοκιμή σύνδεσης» στις υπηρεσίες που χρησιμοποιείτε.[CR]- Ενεργοποιήστε δεύτερη υπηρεσία: αναλαμβάνει όταν αποτύχει η πρώτη.[CR][CR][B]Ο υπότιτλος δεν είναι συγχρονισμένος[/B][CR]Προτιμήστε τα αποτελέσματα με το εικονίδιο συγχρονισμού, ή χρησιμοποιήστε Συγχρονισμός με το αυτί (αποτελέσματα, Επιλογές).[CR][CR][B]Εμφάνιση[/B][CR]- Η δίγλωσση διάταξη αγνοείται: απενεργοποιήστε την «Παράκαμψη στυλ ASS» (Kodi > Πρόγραμμα αναπαραγωγής > Υπότιτλοι).[CR]- Δεν υπάρχει γραμμή βοήθειας στο κάτω μέρος των ρυθμίσεων: ορισμένα θέματα δεν την εμφανίζουν.[CR][CR][B]Αναφορά προβλήματος[/B][CR]Ενεργοποιήστε Σύνθετα > Αναλυτική καταγραφή (για αναφορά προβλήματος), επαναλάβετε, και στείλτε το αρχείο kodi.log. Τα κλειδιά σας δεν γράφονται ποτέ σε αυτό."
+
+msgctxt "#32925"
+msgid "%s translated into %s, shown with the original"
+msgstr "Το %s μεταφράστηκε στα %s, εμφανίζεται με το πρωτότυπο"
+
+msgctxt "#32926"
+msgid "No subtitle to translate. Search again during playback."
+msgstr "Δεν υπάρχει υπότιτλος για μετάφραση. Κάντε νέα αναζήτηση κατά την αναπαραγωγή."
+
+msgctxt "#32927"
+msgid "the original language is unknown"
+msgstr "η αρχική γλώσσα είναι άγνωστη"
+
+msgctxt "#32928"
+msgid "the video is already in %s"
+msgstr "το βίντεο είναι ήδη στα %s"
+
+msgctxt "#32929"
+msgid "no %s subtitle"
+msgstr "δεν υπάρχει υπότιτλος στα %s"
+
+msgctxt "#32930"
+msgid "No pair possible: the best subtitle is translated instead."
+msgstr "Δεν είναι δυνατό ζεύγος: μεταφράζεται ο καλύτερος υπότιτλος."
+
+msgctxt "#32931"
+msgid "No bilingual without translation: %s."
+msgstr "Δεν υπάρχει δίγλωσσο χωρίς μετάφραση: %s."
+
+msgctxt "#32932"
+msgid "Where to put the two languages: one over the other, top and bottom, or side by side."
+msgstr "Πού μπαίνουν οι δύο γλώσσες: η μία πάνω από την άλλη, πάνω και κάτω, ή δίπλα-δίπλα."
+
+msgctxt "#32933"
+msgid "100 % = usual size. Smaller, the original takes less of the picture."
+msgstr "100 % = συνηθισμένο μέγεθος. Μικρότερο, το πρωτότυπο πιάνει λιγότερο από την εικόνα."
+
+msgctxt "#32934"
+msgid "Colour of the translated line in bilingual subtitles."
+msgstr "Χρώμα της μεταφρασμένης γραμμής στους δίγλωσσους υποτίτλους."
+
+msgctxt "#32935"
+msgid "Colour of the original line, to tell the two languages apart at a glance."
+msgstr "Χρώμα της γραμμής του πρωτοτύπου, για να ξεχωρίζουν με μια ματιά οι δύο γλώσσες."
+
+msgctxt "#32936"
+msgid "Shows the original line in italics, to tell it from the translation."
+msgstr "Εμφανίζει τη γραμμή του πρωτοτύπου με πλάγια γράμματα, για να ξεχωρίζει από τη μετάφραση."
+
+msgctxt "#32940"
+msgid "Use Opensubtitles and more as the default subtitle service (movies and TV shows)?[CR]It will open first when you download subtitles. You can change this in Kodi settings > Player > Language."
+msgstr "Να χρησιμοποιείται το Opensubtitles and more ως προεπιλεγμένη υπηρεσία υποτίτλων (ταινίες και τηλεοπτικές σειρές);[CR]Θα ανοίγει πρώτο όταν κατεβάζετε υποτίτλους. Μπορείτε να το αλλάξετε στις ρυθμίσεις Kodi > Πρόγραμμα αναπαραγωγής > Γλώσσα."
+
+msgctxt "#32941"
+msgid "Opensubtitles and more is now your subtitle service."
+msgstr "Το Opensubtitles and more είναι τώρα η υπηρεσία υποτίτλων σας."
+
+msgctxt "#32942"
+msgid "This could not be set. Choose Opensubtitles and more in Settings > Player > Language."
+msgstr "Δεν ήταν δυνατή η ρύθμιση. Επιλέξτε το Opensubtitles and more στις Ρυθμίσεις > Πρόγραμμα αναπαραγωγής > Γλώσσα."
+
+msgctxt "#32943"
+msgid "Make Opensubtitles and more the default subtitle service"
+msgstr "Ορισμός του Opensubtitles and more ως προεπιλεγμένης υπηρεσίας υποτίτλων"
+
+msgctxt "#32944"
+msgid "Kodi opens Opensubtitles and more first when you look for subtitles."
+msgstr "Το Kodi ανοίγει πρώτα το Opensubtitles and more όταν ψάχνετε υποτίτλους."
+
+msgctxt "#32950"
+msgid "Search other languages too..."
+msgstr "Αναζήτηση και σε άλλες γλώσσες..."
+
+msgctxt "#32951"
+msgid "Other languages (%d)"
+msgstr "Άλλες γλώσσες (%d)"
+
+msgctxt "#32952"
+msgid "Nothing in the other languages either."
+msgstr "Τίποτα ούτε στις άλλες γλώσσες."
+
+msgctxt "#32953"
+msgid "Other languages to translate"
+msgstr "Άλλες γλώσσες για μετάφραση"
+
+msgctxt "#32954"
+msgid "Other subtitle languages to translate, besides the original language and English."
+msgstr "Άλλες γλώσσες υποτίτλων για μετάφραση, εκτός από την αρχική γλώσσα και τα αγγλικά."
+
+msgctxt "#32960"
+msgid "» SUBTITLES OF THE VIDEO (%d)"
+msgstr "» ΥΠΟΤΙΤΛΟΙ ΤΟΥ ΒΙΝΤΕΟ (%d)"
+
+msgctxt "#32961"
+msgid "Track %d"
+msgstr "Κομμάτι %d"
+
+msgctxt "#32962"
+msgid "foreign parts only"
+msgstr "μόνο ξενόγλωσσα μέρη"
+
+msgctxt "#32963"
+msgid "Reading the subtitles of the video..."
+msgstr "Ανάγνωση των υποτίτλων του βίντεο..."
+
+msgctxt "#32964"
+msgid "This track takes too long to read. Choose another subtitle."
+msgstr "Αυτό το κομμάτι αργεί πολύ να διαβαστεί. Επιλέξτε άλλον υπότιτλο."
+
+msgctxt "#32965"
+msgid "Subtitles of the video, track %d (%s)"
+msgstr "Υπότιτλοι του βίντεο, κομμάτι %d (%s)"
+
+msgctxt "#32966"
+msgid "Unknown language"
+msgstr "Άγνωστη γλώσσα"
+
+msgctxt "#32970"
+msgid "No subtitle found automatically. Open the subtitle window to choose one."
+msgstr "Δεν βρέθηκε αυτόματα υπότιτλος. Ανοίξτε το παράθυρο υποτίτλων για να επιλέξετε έναν."
+
+msgctxt "#32972"
+msgid "Subtitle in %s found and shown: %s"
+msgstr "Βρέθηκε και εμφανίστηκε υπότιτλος στα %s: %s"
+
+msgctxt "#32973"
+msgid "Found subtitle of the video (%s), being translated to %s"
+msgstr "Βρέθηκε υπότιτλος του βίντεο (%s), μεταφράζεται στα %s"
+
+msgctxt "#32974"
+msgid "Found in %s, being translated to %s: %s"
+msgstr "Βρέθηκε στα %s, μεταφράζεται στα %s: %s"
+
+msgctxt "#33000"
+msgid "AI services"
+msgstr "Υπηρεσίες AI"
+
+msgctxt "#33001"
+msgid "Free AI"
+msgstr "Δωρεάν AI"
+
+msgctxt "#33002"
+msgid "Paid AI"
+msgstr "AI επί πληρωμή"
+
+msgctxt "#33003"
+msgid "Local"
+msgstr "Τοπικά"
+
+msgctxt "#33004"
+msgid "Free services"
+msgstr "Δωρεάν υπηρεσίες"
+
+msgctxt "#33005"
+msgid "Paid services"
+msgstr "Υπηρεσίες επί πληρωμή"
+
+msgctxt "#33006"
+msgid "Server address"
+msgstr "Διεύθυνση διακομιστή"
+
+msgctxt "#33007"
+msgid "Priority (1 = first)"
+msgstr "Προτεραιότητα (1 = πρώτη)"
+
+msgctxt "#33008"
+msgid "Address of the service, filled in by the add-on."
+msgstr "Διεύθυνση της υπηρεσίας, συμπληρωμένη από το πρόσθετο."
+
+msgctxt "#33009"
+msgid "Address of the server, for example http://192.168.1.10:11434/v1."
+msgstr "Διεύθυνση του διακομιστή, για παράδειγμα http://192.168.1.10:11434/v1."
+
+msgctxt "#33010"
+msgid "Claude (Anthropic)"
+msgstr "Claude (Anthropic)"
+
+msgctxt "#33011"
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgctxt "#33012"
+msgid "Gemini (Google)"
+msgstr "Gemini (Google)"
+
+msgctxt "#33013"
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+msgctxt "#33014"
+msgid "Mistral"
+msgstr "Mistral"
+
+msgctxt "#33015"
+msgid "xAI (Grok)"
+msgstr "xAI (Grok)"
+
+msgctxt "#33016"
+msgid "Together AI"
+msgstr "Together AI"
+
+msgctxt "#33017"
+msgid "Other OpenAI-compatible service"
+msgstr "Άλλη υπηρεσία συμβατή με OpenAI"
+
+msgctxt "#33018"
+msgid "DeepL"
+msgstr "DeepL"
+
+msgctxt "#33019"
+msgid "Microsoft Translator"
+msgstr "Microsoft Translator"
+
+msgctxt "#33020"
+msgid "Ollama"
+msgstr "Ollama"
+
+msgctxt "#33021"
+msgid "LM Studio"
+msgstr "LM Studio"
+
+msgctxt "#33022"
+msgid "Google Translate"
+msgstr "Google Translate"
+
+msgctxt "#33023"
+msgid "Mozhi"
+msgstr "Mozhi"
+
+msgctxt "#33024"
+msgid "Groq"
+msgstr "Groq"
+
+msgctxt "#33025"
+msgid "Cerebras"
+msgstr "Cerebras"
+
+msgctxt "#33026"
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+msgctxt "#33027"
+msgid "LibreTranslate"
+msgstr "LibreTranslate"
+
+msgctxt "#33028"
+msgid "MyMemory"
+msgstr "MyMemory"
+
+msgctxt "#33030"
+msgid "Excellent translations, paid. Key: platform.claude.com > API keys."
+msgstr "Εξαιρετικές μεταφράσεις, επί πληρωμή. Κλειδί: platform.claude.com > API keys."
+
+msgctxt "#33031"
+msgid "Very good translations, paid. Key: platform.openai.com > API keys."
+msgstr "Πολύ καλές μεταφράσεις, επί πληρωμή. Κλειδί: platform.openai.com > API keys."
+
+msgctxt "#33032"
+msgid "Free with your own key (aistudio.google.com/apikey), limited per minute and per day."
+msgstr "Δωρεάν με δικό σας κλειδί (aistudio.google.com/apikey), με όρια ανά λεπτό και ανά ημέρα."
+
+msgctxt "#33033"
+msgid "Good translations at a low price. Key: platform.deepseek.com."
+msgstr "Καλές μεταφράσεις σε χαμηλή τιμή. Κλειδί: platform.deepseek.com."
+
+msgctxt "#33034"
+msgid "Fast and strong in European languages. Key: console.mistral.ai (limited free trial)."
+msgstr "Γρήγορο και δυνατό στις ευρωπαϊκές γλώσσες. Κλειδί: console.mistral.ai (περιορισμένη δωρεάν δοκιμή)."
+
+msgctxt "#33035"
+msgid "Key: console.x.ai."
+msgstr "Κλειδί: console.x.ai."
+
+msgctxt "#33036"
+msgid "Many open models. Key: api.together.ai."
+msgstr "Πολλά ανοιχτά μοντέλα. Κλειδί: api.together.ai."
+
+msgctxt "#33037"
+msgid "Any service with an OpenAI-compatible API: enter its address, key and model."
+msgstr "Οποιαδήποτε υπηρεσία με API συμβατό με OpenAI: εισάγετε τη διεύθυνση, το κλειδί και το μοντέλο της."
+
+msgctxt "#33038"
+msgid "The best quality for European languages. Free key: 500,000 characters a month (deepl.com > API)."
+msgstr "Η καλύτερη ποιότητα για τις ευρωπαϊκές γλώσσες. Δωρεάν κλειδί: 500.000 χαρακτήρες τον μήνα (deepl.com > API)."
+
+msgctxt "#33039"
+msgid "Free F0 plan with your own key: 2 million characters a month (portal.azure.com, Translator resource)."
+msgstr "Δωρεάν πακέτο F0 με δικό σας κλειδί: 2 εκατομμύρια χαρακτήρες τον μήνα (portal.azure.com, πόρος Translator)."
+
+msgctxt "#33040"
+msgid "An AI on a computer at home: free and private. See the help to set it up."
+msgstr "Ένα AI σε υπολογιστή στο σπίτι: δωρεάν και ιδιωτικό. Δείτε τη βοήθεια για τη ρύθμιση."
+
+msgctxt "#33041"
+msgid "An AI on a computer at home: free and private. See the help to set it up."
+msgstr "Ένα AI σε υπολογιστή στο σπίτι: δωρεάν και ιδιωτικό. Δείτε τη βοήθεια για τη ρύθμιση."
+
+msgctxt "#33042"
+msgid "Free, no key, good quality."
+msgstr "Δωρεάν, χωρίς κλειδί, καλή ποιότητα."
+
+msgctxt "#33043"
+msgid "Free, no key: Google Translate through public Mozhi servers."
+msgstr "Δωρεάν, χωρίς κλειδί: Google Translate μέσω δημόσιων διακομιστών Mozhi."
+
+msgctxt "#33044"
+msgid "Free with your own key (console.groq.com/keys), very fast, limited per minute and per day."
+msgstr "Δωρεάν με δικό σας κλειδί (console.groq.com/keys), πολύ γρήγορο, με όρια ανά λεπτό και ανά ημέρα."
+
+msgctxt "#33045"
+msgid "Paid after a 30-day trial with $5 of credit. Very fast. Key: cloud.cerebras.ai."
+msgstr "Επί πληρωμή μετά από δοκιμή 30 ημερών με πίστωση 5$. Πολύ γρήγορο. Κλειδί: cloud.cerebras.ai."
+
+msgctxt "#33046"
+msgid "Free and paid models with your own key (openrouter.ai/keys). Free models are limited per day."
+msgstr "Δωρεάν και επί πληρωμή μοντέλα με δικό σας κλειδί (openrouter.ai/keys). Τα δωρεάν μοντέλα έχουν ημερήσιο όριο."
+
+msgctxt "#33047"
+msgid "Your own translation server: free and unlimited."
+msgstr "Ο δικός σας διακομιστής μετάφρασης: δωρεάν και απεριόριστος."
+
+msgctxt "#33048"
+msgid "Free, no key: 5,000 characters per day, 50,000 with an e-mail address. Slow."
+msgstr "Δωρεάν, χωρίς κλειδί: 5.000 χαρακτήρες την ημέρα, 50.000 με διεύθυνση e-mail. Αργό."
+
+msgctxt "#33050"
+msgid "Leave empty for the advised model, or pick one with \"Choose the model\"."
+msgstr "Αφήστε κενό για το προτεινόμενο μοντέλο, ή διαλέξτε ένα με το «Επιλογή μοντέλου»."
+
+msgctxt "#33051"
+msgid "The order in which services are tried: 1 first, then 2..."
+msgstr "Η σειρά με την οποία δοκιμάζονται οι υπηρεσίες: πρώτα η 1, μετά η 2..."
+
+msgctxt "#33052"
+msgid "Settings version"
+msgstr "Έκδοση ρυθμίσεων"
+
+msgctxt "#33053"
+msgid "Test all services"
+msgstr "Δοκιμή όλων των υπηρεσιών"
+
+msgctxt "#33054"
+msgid "Tests each enabled service. One that works again is brought back at once."
+msgstr "Δοκιμάζει κάθε ενεργοποιημένη υπηρεσία. Αυτή που λειτουργεί ξανά επανέρχεται αμέσως."
+
+msgctxt "#33055"
+msgid "All services"
+msgstr "Όλες οι υπηρεσίες"
+
+msgctxt "#33056"
+msgid "%s unavailable (%s): %s takes over"
+msgstr "Το %s δεν είναι διαθέσιμο (%s): αναλαμβάνει το %s"
+
+msgctxt "#33059"
+msgid "Enabled services, in the order they are used:"
+msgstr "Ενεργοποιημένες υπηρεσίες, με τη σειρά που χρησιμοποιούνται:"
+
+msgctxt "#33061"
+msgid "key refused"
+msgstr "το κλειδί απορρίφθηκε"
+
+msgctxt "#33062"
+msgid "quota reached"
+msgstr "εξαντλήθηκε το όριο"
+
+msgctxt "#33063"
+msgid "too many requests"
+msgstr "πάρα πολλά αιτήματα"
+
+msgctxt "#33064"
+msgid "no answer"
+msgstr "καμία απάντηση"
+
+msgctxt "#33065"
+msgid "check its settings"
+msgstr "ελέγξτε τις ρυθμίσεις της"
+
+msgctxt "#33066"
+msgid "error"
+msgstr "σφάλμα"
+
+msgctxt "#33067"
+msgid "No translation service is enabled: Google Translate is used."
+msgstr "Δεν είναι ενεργοποιημένη καμία υπηρεσία μετάφρασης: χρησιμοποιείται το Google Translate."
+
+msgctxt "#33070"
+msgid "Qwen (Alibaba)"
+msgstr "Qwen (Alibaba)"
+
+msgctxt "#33071"
+msgid "Kimi (Moonshot)"
+msgstr "Kimi (Moonshot)"
+
+msgctxt "#33072"
+msgid "GLM (Z.ai)"
+msgstr "GLM (Z.ai)"
+
+msgctxt "#33073"
+msgid "Very good in Asian languages. Free credits when you open the account. Key: Alibaba Cloud Model Studio (international)."
+msgstr "Πολύ καλό στις ασιατικές γλώσσες. Δωρεάν πιστώσεις όταν ανοίγετε τον λογαριασμό. Κλειδί: Alibaba Cloud Model Studio (διεθνές)."
+
+msgctxt "#33074"
+msgid "Good translations at low prices. Key: platform.moonshot.ai."
+msgstr "Καλές μεταφράσεις σε χαμηλές τιμές. Κλειδί: platform.moonshot.ai."
+
+msgctxt "#33075"
+msgid "Free Flash model with your own key (z.ai > API keys), limited per minute."
+msgstr "Δωρεάν μοντέλο Flash με το δικό σας κλειδί (z.ai > API keys), με όριο ανά λεπτό."
+
+msgctxt "#33080"
+msgid "Translation service"
+msgstr "Υπηρεσία μετάφρασης"
+
+msgctxt "#33081"
+msgid "The service used first to translate."
+msgstr "Η υπηρεσία που χρησιμοποιείται πρώτη για τη μετάφραση."
+
+msgctxt "#33082"
+msgid "Backup service"
+msgstr "Εφεδρική υπηρεσία"
+
+msgctxt "#33083"
+msgid "Takes over when the translation service fails."
+msgstr "Αναλαμβάνει όταν αποτύχει η υπηρεσία μετάφρασης."
+
+msgctxt "#33084"
+msgid "By priority"
+msgstr "Κατά προτεραιότητα"
+
+msgctxt "#33085"
+msgid "Only if your server asks for one (LM Studio: Require authentication)."
+msgstr "Μόνο αν το ζητά ο διακομιστής σας (LM Studio: Require authentication)."
+
+msgctxt "#33086"
+msgid "The computer running the AI does not answer. Check its address and that it accepts the local network (see the help)."
+msgstr "Ο υπολογιστής που τρέχει το AI δεν απαντά. Ελέγξτε τη διεύθυνσή του και ότι δέχεται το τοπικό δίκτυο (δείτε τη βοήθεια)."
+
+msgctxt "#33087"
+msgid "If both fail, try the other services"
+msgstr "Αν αποτύχουν και οι δύο, δοκιμή των άλλων υπηρεσιών"
+
+msgctxt "#33088"
+msgid "When the translation service and the backup service fail, the other enabled services take over."
+msgstr "Όταν αποτύχουν η υπηρεσία μετάφρασης και η εφεδρική υπηρεσία, αναλαμβάνουν οι άλλες ενεργοποιημένες υπηρεσίες."
+
+msgctxt "#33089"
+msgid "Choose the model"
+msgstr "Επιλογή μοντέλου"
+
+msgctxt "#33090"
+msgid "Lists the models of the service so you can pick one."
+msgstr "Εμφανίζει τα μοντέλα της υπηρεσίας για να διαλέξετε ένα."
+
+msgctxt "#33091"
+msgid "The service did not list its models: type the name of the model."
+msgstr "Η υπηρεσία δεν έδωσε τη λίστα των μοντέλων της: πληκτρολογήστε το όνομα του μοντέλου."
+
+msgctxt "#33092"
+msgid "Model chosen: %s"
+msgstr "Επιλεγμένο μοντέλο: %s"
+
+msgctxt "#33093"
+msgid "%s - free"
+msgstr "%s - δωρεάν"
+
+msgctxt "#33094"
+msgid "Suggested model (%s)"
+msgstr "Προτεινόμενο μοντέλο (%s)"
+
+msgctxt "#33095"
+msgid "the model loaded on the server"
+msgstr "το μοντέλο που είναι φορτωμένο στον διακομιστή"
+
+msgctxt "#33100"
+msgid "AI services: setup and models"
+msgstr "Υπηρεσίες AI: ρύθμιση και μοντέλα"
+
+msgctxt "#33101"
+msgid "Setting up an AI service"
+msgstr "Ρύθμιση μιας υπηρεσίας AI"
+
+msgctxt "#33102"
+msgid "The four steps, and how to keep translating when a service reaches its limit."
+msgstr "Τα τέσσερα βήματα, και πώς να συνεχίσετε τη μετάφραση όταν μια υπηρεσία φτάσει στο όριό της."
+
+msgctxt "#33103"
+msgid "[B]In four steps[/B][CR]1. AI services: turn the service on and paste your key.[CR]2. Test connection.[CR]3. Choose the model (the first one is the advised one).[CR]4. General: choose it as translation service, or give it a priority.[CR][CR][B]Good choices[/B][CR]- Fast models without reasoning: an hour of video is translated in a few minutes.[CR]- Turn on two or three free services: when one reaches its limit, the next one takes over.[CR]- Two hours of video are about 50,000 characters, about 20 requests.[CR]- Translations are kept: watching again costs nothing."
+msgstr "[B]Σε τέσσερα βήματα[/B][CR]1. Υπηρεσίες AI: ενεργοποιήστε την υπηρεσία και επικολλήστε το κλειδί σας.[CR]2. Δοκιμή σύνδεσης.[CR]3. Επιλέξτε το μοντέλο (το πρώτο είναι το προτεινόμενο).[CR]4. Γενικά: επιλέξτε την ως υπηρεσία μετάφρασης ή δώστε της προτεραιότητα.[CR][CR][B]Καλές επιλογές[/B][CR]- Γρήγορα μοντέλα χωρίς συλλογιστική: μία ώρα βίντεο μεταφράζεται σε λίγα λεπτά.[CR]- Ενεργοποιήστε δύο ή τρεις δωρεάν υπηρεσίες: όταν μία φτάσει στο όριό της, αναλαμβάνει η επόμενη.[CR]- Δύο ώρες βίντεο είναι περίπου 50.000 χαρακτήρες, περίπου 20 αιτήματα.[CR]- Οι μεταφράσεις φυλάσσονται: η νέα παρακολούθηση δεν κοστίζει τίποτα."
+
+msgctxt "#33104"
+msgid "Gemini (free)"
+msgstr "Gemini (δωρεάν)"
+
+msgctxt "#33105"
+msgid "Which Gemini model to choose with a free key."
+msgstr "Ποιο μοντέλο Gemini να επιλέξετε με δωρεάν κλειδί."
+
+msgctxt "#33106"
+msgid "[B]Key[/B]: aistudio.google.com/apikey (a Google account, no card).[CR][CR][B]Model[/B]: gemini-flash-lite-latest (advised): fast, with the largest free quota.[CR][CR]The Flash models translate a little better, but they are often busy for free accounts: Flash-Lite then takes over by itself. The Pro models are not free.[CR][CR]With the free offer, Google may use the texts sent to improve its products."
+msgstr "[B]Κλειδί[/B]: aistudio.google.com/apikey (λογαριασμός Google, χωρίς κάρτα).[CR][CR][B]Μοντέλο[/B]: gemini-flash-lite-latest (προτείνεται): γρήγορο, με το μεγαλύτερο δωρεάν όριο.[CR][CR]Τα μοντέλα Flash μεταφράζουν λίγο καλύτερα, αλλά είναι συχνά κατειλημμένα για δωρεάν λογαριασμούς: το Flash-Lite αναλαμβάνει τότε μόνο του. Τα μοντέλα Pro δεν είναι δωρεάν.[CR][CR]Με τη δωρεάν προσφορά, η Google μπορεί να χρησιμοποιεί τα κείμενα που στέλνονται για τη βελτίωση των προϊόντων της."
+
+msgctxt "#33107"
+msgid "Groq (free)"
+msgstr "Groq (δωρεάν)"
+
+msgctxt "#33108"
+msgid "Fast models and their daily limits."
+msgstr "Γρήγορα μοντέλα και τα ημερήσια όριά τους."
+
+msgctxt "#33109"
+msgid "[B]Key[/B]: console.groq.com/keys.[CR][CR][B]Models[/B][CR]- openai/gpt-oss-120b (advised): good and fast.[CR]- openai/gpt-oss-20b: faster, a little less natural.[CR]- Avoid allam-2-7b: it does not answer in the language asked.[CR]\"Choose the model\" lists those of your account.[CR][CR]Groq is limited per minute and per day: add a second service."
+msgstr "[B]Κλειδί[/B]: console.groq.com/keys.[CR][CR][B]Μοντέλα[/B][CR]- openai/gpt-oss-120b (προτείνεται): καλό και γρήγορο.[CR]- openai/gpt-oss-20b: ταχύτερο, λίγο λιγότερο φυσικό.[CR]- Αποφύγετε το allam-2-7b: δεν απαντά στη γλώσσα που ζητείται.[CR]Το «Επιλογή μοντέλου» εμφανίζει αυτά του λογαριασμού σας.[CR][CR]Το Groq έχει όρια ανά λεπτό και ανά ημέρα: προσθέστε δεύτερη υπηρεσία."
+
+msgctxt "#33110"
+msgid "OpenRouter (free models)"
+msgstr "OpenRouter (δωρεάν μοντέλα)"
+
+msgctxt "#33111"
+msgid "Free models first, and what to do when one disappears."
+msgstr "Πρώτα τα δωρεάν μοντέλα, και τι να κάνετε όταν ένα εξαφανιστεί."
+
+msgctxt "#33112"
+msgid "[B]Key[/B]: openrouter.ai/keys.[CR][CR][B]Models[/B]: \"Choose the model\" lists the free ones first.[CR]- google/gemma-4-31b-it:free (advised): good in many languages.[CR]- openrouter/free: a free model picked each time; always available, the quality varies.[CR][CR][B]Limits[/B]: free models are limited per day and can disappear. If the test does not find the model, choose another one."
+msgstr "[B]Κλειδί[/B]: openrouter.ai/keys.[CR][CR][B]Μοντέλα[/B]: το «Επιλογή μοντέλου» εμφανίζει πρώτα τα δωρεάν.[CR]- google/gemma-4-31b-it:free (προτείνεται): καλό σε πολλές γλώσσες.[CR]- openrouter/free: ένα δωρεάν μοντέλο που επιλέγεται κάθε φορά· πάντα διαθέσιμο, η ποιότητα ποικίλλει.[CR][CR][B]Όρια[/B]: τα δωρεάν μοντέλα έχουν ημερήσιο όριο και μπορεί να εξαφανιστούν. Αν η δοκιμή δεν βρίσκει το μοντέλο, επιλέξτε άλλο."
+
+msgctxt "#33113"
+msgid "GLM (free)"
+msgstr "GLM (δωρεάν)"
+
+msgctxt "#33114"
+msgid "The free GLM models, listed first in \"Choose the model\"."
+msgstr "Τα δωρεάν μοντέλα GLM, που εμφανίζονται πρώτα στο «Επιλογή μοντέλου»."
+
+msgctxt "#33115"
+msgid "[B]Key[/B]: z.ai > API keys.[CR][CR][B]Models[/B]: glm-4.5-flash (advised, the fastest) and glm-4.7-flash are free. Limited per minute."
+msgstr "[B]Κλειδί[/B]: z.ai > API keys.[CR][CR][B]Μοντέλα[/B]: τα glm-4.5-flash (προτείνεται, το ταχύτερο) και glm-4.7-flash είναι δωρεάν. Όριο ανά λεπτό."
+
+msgctxt "#33116"
+msgid "Paid AI"
+msgstr "AI επί πληρωμή"
+
+msgctxt "#33117"
+msgid "The best quality for the price."
+msgstr "Η καλύτερη ποιότητα για την τιμή."
+
+msgctxt "#33118"
+msgid "- Claude: Haiku costs very little and translates well; Opus (advised) gives the most natural translations.[CR]- OpenAI: a \"mini\" model is enough.[CR]- Mistral: mistral-small-latest, fast and excellent in French.[CR]- DeepSeek: deepseek-chat, low prices.[CR]- Qwen and Kimi: good at low prices; Qwen is very good with Asian languages.[CR]- Cerebras: very fast, 30-day trial.[CR][CR]Two hours of video cost less than a cent with a small model, about half a dollar with the largest ones."
+msgstr "- Claude: το Haiku κοστίζει πολύ λίγο και μεταφράζει καλά· το Opus (προτείνεται) δίνει τις πιο φυσικές μεταφράσεις.[CR]- OpenAI: αρκεί ένα μοντέλο «mini».[CR]- Mistral: mistral-small-latest, γρήγορο και εξαιρετικό στα γαλλικά.[CR]- DeepSeek: deepseek-chat, χαμηλές τιμές.[CR]- Qwen και Kimi: καλά σε χαμηλές τιμές· το Qwen είναι πολύ καλό στις ασιατικές γλώσσες.[CR]- Cerebras: πολύ γρήγορο, δοκιμή 30 ημερών.[CR][CR]Δύο ώρες βίντεο κοστίζουν λιγότερο από ένα σεντ με μικρό μοντέλο, περίπου μισό δολάριο με τα μεγαλύτερα."
+
+msgctxt "#33119"
+msgid "AI on your network"
+msgstr "AI στο δίκτυό σας"
+
+msgctxt "#33120"
+msgid "LM Studio or Ollama on a computer: setup and models by graphics card."
+msgstr "LM Studio ή Ollama σε υπολογιστή: ρύθμιση και μοντέλα ανά κάρτα γραφικών."
+
+msgctxt "#33121"
+msgid "[B]LM Studio[/B]: Developer > start the server and turn on \"Serve on Local Network\". Address: http://IP-of-the-computer:1234.[CR][B]Ollama[/B]: start it with OLLAMA_HOST=0.0.0.0. Address: http://IP-of-the-computer:11434.[CR][CR][B]Models[/B] (memory of the graphics card):[CR]- 8 GB: Qwen 2.5 7B or Gemma 3 4B[CR]- 12 to 16 GB: Gemma 3 12B or Mistral Nemo 12B[CR]- 24 GB: Gemma 3 27B or Qwen 2.5 32B[CR][CR]Models without reasoning are faster."
+msgstr "[B]LM Studio[/B]: Developer > ξεκινήστε τον διακομιστή και ενεργοποιήστε το «Serve on Local Network». Διεύθυνση: http://IP-του-υπολογιστή:1234.[CR][B]Ollama[/B]: ξεκινήστε το με OLLAMA_HOST=0.0.0.0. Διεύθυνση: http://IP-του-υπολογιστή:11434.[CR][CR][B]Μοντέλα[/B] (μνήμη της κάρτας γραφικών):[CR]- 8 GB: Qwen 2.5 7B ή Gemma 3 4B[CR]- 12 έως 16 GB: Gemma 3 12B ή Mistral Nemo 12B[CR]- 24 GB: Gemma 3 27B ή Qwen 2.5 32B[CR][CR]Τα μοντέλα χωρίς συλλογιστική είναι ταχύτερα."
+
+msgctxt "#33122"
+msgid "How to set up the AI services, and which models are the fastest and the least limited."
+msgstr "Πώς να ρυθμίσετε τις υπηρεσίες AI, και ποια μοντέλα είναι τα ταχύτερα και με τα λιγότερα όρια."
+
+msgctxt "#33130"
+msgid "NVIDIA NIM"
+msgstr "NVIDIA NIM"
+
+msgctxt "#33131"
+msgid "Cloudflare Workers AI"
+msgstr "Cloudflare Workers AI"
+
+msgctxt "#33132"
+msgid "OVHcloud AI Endpoints"
+msgstr "OVHcloud AI Endpoints"
+
+msgctxt "#33133"
+msgid "Free with your own key (build.nvidia.com > Get API key), about 40 requests a minute."
+msgstr "Δωρεάν με δικό σας κλειδί (build.nvidia.com > Get API key), περίπου 40 αιτήματα το λεπτό."
+
+msgctxt "#33134"
+msgid "Free each day, about 10 hours of video. Token and account ID: dash.cloudflare.com > AI > Workers AI."
+msgstr "Δωρεάν κάθε μέρα, περίπου 10 ώρες βίντεο. Διακριτικό και ID λογαριασμού: dash.cloudflare.com > AI > Workers AI."
+
+msgctxt "#33135"
+msgid "Free, no key, but slow: an hour of video takes several minutes. A good backup. Hosted in Europe."
+msgstr "Δωρεάν, χωρίς κλειδί, αλλά αργό: μία ώρα βίντεο παίρνει αρκετά λεπτά. Καλή εφεδρική λύση. Φιλοξενείται στην Ευρώπη."
+
+msgctxt "#33136"
+msgid "Account ID"
+msgstr "ID λογαριασμού"
+
+msgctxt "#33137"
+msgid "Your Cloudflare account ID, shown on your account page at dash.cloudflare.com."
+msgstr "Το ID του λογαριασμού σας στο Cloudflare, που φαίνεται στη σελίδα του λογαριασμού στο dash.cloudflare.com."
+
+msgctxt "#33138"
+msgid "Optional. With a key (paid Public Cloud project), it is much faster."
+msgstr "Προαιρετικό. Με κλειδί (έργο Public Cloud επί πληρωμή), είναι πολύ ταχύτερο."
+
+msgctxt "#33139"
+msgid "NVIDIA, Cloudflare and OVH (free)"
+msgstr "NVIDIA, Cloudflare και OVH (δωρεάν)"
+
+msgctxt "#33140"
+msgid "Three more free AI services and their limits."
+msgstr "Τρεις ακόμη δωρεάν υπηρεσίες AI και τα όριά τους."
+
+msgctxt "#33141"
+msgid "[B]NVIDIA NIM[/B] (build.nvidia.com > Get API key): free, about 40 requests a minute. Advised model: nvidia/nemotron-3.5-super-vl-120b-a12b, the fastest free one. \"Choose the model\" lists first the free ones that work.[CR][CR][B]Cloudflare Workers AI[/B] (dash.cloudflare.com > AI > Workers AI): an API token and your account ID. Free each day: about 10 hours of video with the advised model, less with bigger ones.[CR][CR][B]OVHcloud AI Endpoints[/B]: free without a key, but 2 requests a minute: an hour of video takes several minutes. A good backup, hosted in Europe. A key (paid Public Cloud project) gives 400 a minute.[CR][CR]Requests are spaced out to stay within each free offer."
+msgstr "[B]NVIDIA NIM[/B] (build.nvidia.com > Get API key): δωρεάν, περίπου 40 αιτήματα το λεπτό. Προτεινόμενο μοντέλο: nvidia/nemotron-3.5-super-vl-120b-a12b, το ταχύτερο δωρεάν. Το «Επιλογή μοντέλου» εμφανίζει πρώτα τα δωρεάν που λειτουργούν.[CR][CR][B]Cloudflare Workers AI[/B] (dash.cloudflare.com > AI > Workers AI): ένα διακριτικό API και το ID του λογαριασμού σας. Δωρεάν κάθε μέρα: περίπου 10 ώρες βίντεο με το προτεινόμενο μοντέλο, λιγότερες με μεγαλύτερα.[CR][CR][B]OVHcloud AI Endpoints[/B]: δωρεάν χωρίς κλειδί, αλλά 2 αιτήματα το λεπτό: μία ώρα βίντεο παίρνει αρκετά λεπτά. Καλή εφεδρική λύση, φιλοξενείται στην Ευρώπη. Ένα κλειδί (έργο Public Cloud επί πληρωμή) δίνει 400 το λεπτό.[CR][CR]Τα αιτήματα αραιώνονται ώστε να μένουν εντός κάθε δωρεάν προσφοράς."
+
+msgctxt "#33150"
+msgid "First translation in progress, please wait a few seconds... %d s"
+msgstr "Η πρώτη μετάφραση βρίσκεται σε εξέλιξη, περιμένετε λίγα δευτερόλεπτα... %d s"
+
+msgctxt "#33151"
+msgid "%s: %d lines sent"
+msgstr "%s: στάλθηκαν %d γραμμές"
+
+msgctxt "#33152"
+msgid "Free offer limit: next request in %d s"
+msgstr "Όριο δωρεάν προσφοράς: επόμενο αίτημα σε %d s"
+
+msgctxt "#33153"
+msgid "Service busy, new try in %d s"
+msgstr "Η υπηρεσία είναι κατειλημμένη, νέα προσπάθεια σε %d s"
+
+msgctxt "#33154"
+msgid "%s unavailable (%s): trying the next service"
+msgstr "Το %s δεν είναι διαθέσιμο (%s): δοκιμάζεται η επόμενη υπηρεσία"
+
+msgctxt "#33159"
+msgid "Enable"
+msgstr "Ενεργοποίηση"
+
+msgctxt "#33160"
+msgid "Claude (Anthropic) · paid"
+msgstr "Claude (Anthropic) · επί πληρωμή"
+
+msgctxt "#33161"
+msgid "OpenAI · paid"
+msgstr "OpenAI · επί πληρωμή"
+
+msgctxt "#33162"
+msgid "Gemini (Google) · free"
+msgstr "Gemini (Google) · δωρεάν"
+
+msgctxt "#33163"
+msgid "DeepSeek · paid"
+msgstr "DeepSeek · επί πληρωμή"
+
+msgctxt "#33164"
+msgid "Mistral · paid"
+msgstr "Mistral · επί πληρωμή"
+
+msgctxt "#33165"
+msgid "xAI (Grok) · paid"
+msgstr "xAI (Grok) · επί πληρωμή"
+
+msgctxt "#33166"
+msgid "Together AI · paid"
+msgstr "Together AI · επί πληρωμή"
+
+msgctxt "#33167"
+msgid "Other OpenAI-compatible service · paid"
+msgstr "Άλλη υπηρεσία συμβατή με OpenAI · επί πληρωμή"
+
+msgctxt "#33168"
+msgid "DeepL · paid"
+msgstr "DeepL · επί πληρωμή"
+
+msgctxt "#33169"
+msgid "Microsoft Translator · paid"
+msgstr "Microsoft Translator · επί πληρωμή"
+
+msgctxt "#33170"
+msgid "Ollama · local"
+msgstr "Ollama · τοπικά"
+
+msgctxt "#33171"
+msgid "LM Studio · local"
+msgstr "LM Studio · τοπικά"
+
+msgctxt "#33172"
+msgid "Google Translate · free"
+msgstr "Google Translate · δωρεάν"
+
+msgctxt "#33173"
+msgid "Mozhi · free"
+msgstr "Mozhi · δωρεάν"
+
+msgctxt "#33174"
+msgid "Groq · free"
+msgstr "Groq · δωρεάν"
+
+msgctxt "#33175"
+msgid "Cerebras · paid"
+msgstr "Cerebras · επί πληρωμή"
+
+msgctxt "#33176"
+msgid "OpenRouter · free"
+msgstr "OpenRouter · δωρεάν"
+
+msgctxt "#33177"
+msgid "LibreTranslate · local"
+msgstr "LibreTranslate · τοπικά"
+
+msgctxt "#33178"
+msgid "MyMemory · free"
+msgstr "MyMemory · δωρεάν"
+
+msgctxt "#33179"
+msgid "Qwen (Alibaba) · paid"
+msgstr "Qwen (Alibaba) · επί πληρωμή"
+
+msgctxt "#33180"
+msgid "Kimi (Moonshot) · paid"
+msgstr "Kimi (Moonshot) · επί πληρωμή"
+
+msgctxt "#33181"
+msgid "GLM (Z.ai) · free"
+msgstr "GLM (Z.ai) · δωρεάν"
+
+msgctxt "#33182"
+msgid "NVIDIA NIM · free"
+msgstr "NVIDIA NIM · δωρεάν"
+
+msgctxt "#33183"
+msgid "Cloudflare Workers AI · free"
+msgstr "Cloudflare Workers AI · δωρεάν"
+
+msgctxt "#33184"
+msgid "OVHcloud AI Endpoints · free"
+msgstr "OVHcloud AI Endpoints · δωρεάν"
+
+msgctxt "#33185"
+msgid "SiliconFlow · paid"
+msgstr "SiliconFlow · επί πληρωμή"
+
+msgctxt "#33186"
+msgid "SiliconFlow"
+msgstr "SiliconFlow"
+
+msgctxt "#33187"
+msgid "Many open models at a low price; $1 offered. Key: cloud.siliconflow.com."
+msgstr "Πολλά ανοιχτά μοντέλα σε χαμηλή τιμή· προσφέρονται 1$. Κλειδί: cloud.siliconflow.com."
+
+msgctxt "#33190"
+msgid "Errors before moving to the next service"
+msgstr "Σφάλματα πριν περάσει στην επόμενη υπηρεσία"
+
+msgctxt "#33191"
+msgid "After how many errors a service gives way to the next one."
+msgstr "Μετά από πόσα σφάλματα μια υπηρεσία παραχωρεί τη θέση της στην επόμενη."
+
+msgctxt "#33192"
+msgid "Errors before a source is paused"
+msgstr "Σφάλματα πριν μπει μια πηγή σε παύση"
+
+msgctxt "#33193"
+msgid "After how many errors a source is paused. It is tried again every day."
+msgstr "Μετά από πόσα σφάλματα μια πηγή μπαίνει σε παύση. Δοκιμάζεται ξανά κάθε μέρα."
+
+msgctxt "#33200"
+msgid "Paused services"
+msgstr "Υπηρεσίες σε παύση"
+
+msgctxt "#33201"
+msgid "Services paused after errors: test them again or bring them back now."
+msgstr "Υπηρεσίες που μπήκαν σε παύση μετά από σφάλματα: δοκιμάστε τις ξανά ή επαναφέρετέ τες τώρα."
+
+msgctxt "#33202"
+msgid "Test these services (those that answer are put back)"
+msgstr "Δοκιμή αυτών των υπηρεσιών (όσες απαντούν επανέρχονται)"
+
+msgctxt "#33203"
+msgid "Put them all back"
+msgstr "Επαναφορά όλων"
+
+msgctxt "#33204"
+msgid "%s - %s, %s"
+msgstr "%s - %s, %s"
+
+msgctxt "#33205"
+msgid "until its settings change"
+msgstr "μέχρι να αλλάξουν οι ρυθμίσεις της"
+
+msgctxt "#33206"
+msgid "No service paused."
+msgstr "Καμία υπηρεσία σε παύση."
+
+msgctxt "#33207"
+msgid "%d service(s) paused: bring back..."
+msgstr "%d υπηρεσία(ες) σε παύση: επαναφορά..."
+
+msgctxt "#33208"
+msgid "%s is used again."
+msgstr "Το %s χρησιμοποιείται ξανά."
+
+msgctxt "#33209"
+msgid "until %s"
+msgstr "μέχρι %s"
+
+msgctxt "#33210"
+msgid "Paused sources"
+msgstr "Πηγές σε παύση"
+
+msgctxt "#33211"
+msgid "until tomorrow %s"
+msgstr "μέχρι αύριο %s"
+
+msgctxt "#33212"
+msgid "Sources paused after errors: test them again or bring them back now."
+msgstr "Πηγές που μπήκαν σε παύση μετά από σφάλματα: δοκιμάστε τις ξανά ή επαναφέρετέ τες τώρα."
+
+msgctxt "#33213"
+msgid "%d source(s) paused: bring back..."
+msgstr "%d πηγή(ές) σε παύση: επαναφορά..."
+
+msgctxt "#33214"
+msgid "No source paused."
+msgstr "Καμία πηγή σε παύση."
+
+msgctxt "#33215"
+msgid "Test these sources (those that answer are put back)"
+msgstr "Δοκιμή αυτών των πηγών (όσες απαντούν επανέρχονται)"
+
+msgctxt "#33216"
+msgid "%d failures in a row"
+msgstr "%d διαδοχικές αποτυχίες"
+
+msgctxt "#33217"
+msgid "%s is used again."
+msgstr "Το %s χρησιμοποιείται ξανά."
+
+msgctxt "#33220"
+msgid "Automatic (recommended)"
+msgstr "Αυτόματα (συνιστάται)"
+
+msgctxt "#33221"
+msgid "%s: the model %s no longer exists, %s is used instead."
+msgstr "%s: το μοντέλο %s δεν υπάρχει πια, χρησιμοποιείται το %s."
+
+msgctxt "#33222"
+msgid "auto (%s)"
+msgstr "auto (%s)"
+
+msgctxt "#33223"
+msgid "Free services: limits"
+msgstr "Δωρεάν υπηρεσίες: όρια"
+
+msgctxt "#33224"
+msgid "What each free service allows, and what it requires (account, card)."
+msgstr "Τι επιτρέπει κάθε δωρεάν υπηρεσία και τι απαιτεί (λογαριασμός, κάρτα)."
+
+msgctxt "#33225"
+msgid "Service           Requires         Free limit                  ~ Hours[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  nothing          none announced (*)          many[CR]Mozhi             nothing          like Google (*)             many[CR]OVHcloud AI       nothing          2 requests/minute           slow[CR]MyMemory          nothing          5,000 characters/day        0.2/day[CR]                  an e-mail        50,000 characters/day       2/day[CR]Gemini            Google account   per minute and per day      varies[CR]Groq              account          per minute and per day      varies[CR]OpenRouter free   account          20/minute, 50/day           4/day[CR]GLM flash         account          per minute                  varies[CR]NVIDIA NIM        NVIDIA account   per minute                  varies[CR]Cloudflare AI     account          10,000 neurons/day          10/day[CR]DeepL Free        account + card   500,000 characters/month    20/month[CR]Microsoft F0      account + card   2 million characters/month  80/month[CR]LibreTranslate    your own server  unlimited                   -[CR](*) Google may slow your connection down for a while.[CR]2 hours of video: about 50,000 characters, 20 AI requests.[CR]OpenRouter: 1,000 requests/day once 10 credits are bought.[CR]OVHcloud with a key (paid project): 400 requests/minute."
+msgstr "Υπηρεσία         Απαιτεί          Δωρεάν όριο                 ~ Ώρες[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  τίποτα           δεν έχει ανακοινωθεί (*)    πολλές[CR]Mozhi             τίποτα           όπως η Google (*)           πολλές[CR]OVHcloud AI       τίποτα           2 αιτήματα/λεπτό            αργό[CR]MyMemory          τίποτα           5.000 χαρακτήρες/ημέρα      0,2/ημέρα[CR]                  e-mail           50.000 χαρακτήρες/ημέρα     2/ημέρα[CR]Gemini            λογ. Google      ανά λεπτό και ανά ημέρα     ποικίλλει[CR]Groq              λογαριασμό       ανά λεπτό και ανά ημέρα     ποικίλλει[CR]OpenRouter free   λογαριασμό       20/λεπτό, 50/ημέρα          4/ημέρα[CR]GLM flash         λογαριασμό       ανά λεπτό                   ποικίλλει[CR]NVIDIA NIM        λογ. NVIDIA      ανά λεπτό                   ποικίλλει[CR]Cloudflare AI     λογαριασμό       10.000 neurons/ημέρα        10/ημέρα[CR]DeepL Free        λογ. + κάρτα     500.000 χαρακτήρες/μήνα     20/μήνα[CR]Microsoft F0      λογ. + κάρτα     2 εκατ. χαρακτήρες/μήνα     80/μήνα[CR]LibreTranslate    δικό σας server  απεριόριστο                 -[CR](*) Η Google μπορεί να επιβραδύνει για λίγο τη σύνδεσή σας.[CR]2 ώρες βίντεο: περίπου 50.000 χαρακτήρες, 20 αιτήματα AI.[CR]OpenRouter: 1.000 αιτήματα/ημέρα όταν αγοραστούν 10 πιστώσεις.[CR]OVHcloud με κλειδί (έργο επί πληρωμή): 400 αιτήματα/λεπτό."
+
+msgctxt "#33226"
+msgid "OpenSubtitles: %d download left today without an account. A free account gives 20 a day (Settings > Sources)."
+msgstr "OpenSubtitles: απομένει %d λήψη σήμερα χωρίς λογαριασμό. Ένας δωρεάν λογαριασμός δίνει 20 την ημέρα (Ρυθμίσεις > Πηγές)."
+
+msgctxt "#33227"
+msgid "OpenSubtitles: the 5 downloads of the day are used (back at %s). A free account gives 20."
+msgstr "OpenSubtitles: οι 5 λήψεις της ημέρας χρησιμοποιήθηκαν (επανέρχονται στις %s). Ένας δωρεάν λογαριασμός δίνει 20."
+
+msgctxt "#33228"
+msgid "OpenSubtitles: the downloads of the day are used (back at %s)."
+msgstr "OpenSubtitles: οι λήψεις της ημέρας χρησιμοποιήθηκαν (επανέρχονται στις %s)."
+
+msgctxt "#33229"
+msgid "OpenSubtitles: no more downloads before %s"
+msgstr "OpenSubtitles: καμία άλλη λήψη πριν από τις %s"
+
+msgctxt "#33230"
+msgid "Subtitles provided by OpenSubtitles.com"
+msgstr "Υπότιτλοι από το OpenSubtitles.com"
+
+msgctxt "#33231"
+msgid "tomorrow %s"
+msgstr "αύριο %s"
+
+msgctxt "#33232"
+msgid "account %s: %s downloads a day"
+msgstr "λογαριασμός %s: %s λήψεις την ημέρα"
+
+msgctxt "#33233"
+msgid "without an account: 5 downloads a day"
+msgstr "χωρίς λογαριασμό: 5 λήψεις την ημέρα"
+
+msgctxt "#33234"
+msgid "Without an account: 5 downloads a day, with an account: 20"
+msgstr "Χωρίς λογαριασμό: 5 λήψεις την ημέρα, με λογαριασμό: 20"
+
+msgctxt "#33235"
+msgid "Without an account, 5 downloads a day. With a free account on opensubtitles.com, 20."
+msgstr "Χωρίς λογαριασμό, 5 λήψεις την ημέρα. Με δωρεάν λογαριασμό στο opensubtitles.com, 20."
+
+msgctxt "#33236"
+msgid "%s account: %d more downloads out of %s today"
+msgstr "λογαριασμός %s: ακόμη %d λήψεις από %s σήμερα"
+
+msgctxt "#33237"
+msgid "no account: %d more downloads out of %d"
+msgstr "χωρίς λογαριασμό: ακόμη %d λήψεις από %d"
+
+msgctxt "#33238"
+msgid "new downloads at %s"
+msgstr "νέες λήψεις στις %s"
+
+msgctxt "#33300"
+msgid "Context Cards"
+msgstr "Context Cards"
+
+msgctxt "#33303"
+msgid "Turn on Context Cards"
+msgstr "Ενεργοποίηση των Context Cards"
+
+msgctxt "#33304"
+msgid "An AI explains in your language the idioms, slang and references you hear, while you watch."
+msgstr "Ένα AI εξηγεί στη γλώσσα σας τις εκφράσεις, την αργκό και τις αναφορές που ακούτε, όσο βλέπετε."
+
+msgctxt "#33305"
+msgid "AI service for the cards"
+msgstr "Υπηρεσία AI για τις κάρτες"
+
+msgctxt "#33306"
+msgid "OVHcloud is free but slow. Gemini or Groq, with a free key, are much faster."
+msgstr "Το OVHcloud είναι δωρεάν αλλά αργό. Το Gemini ή το Groq, με δωρεάν κλειδί, είναι πολύ ταχύτερα."
+
+msgctxt "#33308"
+msgid "Your level"
+msgstr "Το επίπεδό σας"
+
+msgctxt "#33309"
+msgid "Beginners get more cards and simpler words; advanced learners only the subtle parts."
+msgstr "Οι αρχάριοι παίρνουν περισσότερες κάρτες και απλούστερες λέξεις· οι προχωρημένοι μόνο τα λεπτά σημεία."
+
+msgctxt "#33310"
+msgid "Beginner"
+msgstr "Αρχάριος"
+
+msgctxt "#33311"
+msgid "Intermediate"
+msgstr "Μέτριος"
+
+msgctxt "#33312"
+msgid "Advanced"
+msgstr "Προχωρημένος"
+
+msgctxt "#33313"
+msgid "Number of cards"
+msgstr "Αριθμός καρτών"
+
+msgctxt "#33314"
+msgid "About 15, 40, 80 or 120 cards for two hours of video."
+msgstr "Περίπου 15, 40, 80 ή 120 κάρτες για δύο ώρες βίντεο."
+
+msgctxt "#33315"
+msgid "Few"
+msgstr "Λίγες"
+
+msgctxt "#33316"
+msgid "Normal"
+msgstr "Κανονικές"
+
+msgctxt "#33317"
+msgid "Many"
+msgstr "Πολλές"
+
+msgctxt "#33318"
+msgid "Idioms and slang"
+msgstr "Ιδιωματισμοί και αργκό"
+
+msgctxt "#33319"
+msgid "Cultural references"
+msgstr "Πολιτισμικές αναφορές"
+
+msgctxt "#33320"
+msgid "Wordplay and double meanings"
+msgstr "Λογοπαίγνια και διπλές έννοιες"
+
+msgctxt "#33321"
+msgid "Register and politeness"
+msgstr "Ύφος και ευγένεια"
+
+msgctxt "#33322"
+msgid "Kinds of passages the cards explain."
+msgstr "Είδη αποσπασμάτων που εξηγούν οι κάρτες."
+
+msgctxt "#33323"
+msgid "Also subtitles shown without translation"
+msgstr "Και υπότιτλοι που εμφανίζονται χωρίς μετάφραση"
+
+msgctxt "#33324"
+msgid "Cards also for subtitles shown without translation."
+msgstr "Κάρτες και για υποτίτλους που εμφανίζονται χωρίς μετάφραση."
+
+msgctxt "#33325"
+msgid "Display time (seconds)"
+msgstr "Διάρκεια εμφάνισης (δευτερόλεπτα)"
+
+msgctxt "#33326"
+msgid "How long a card stays on screen (longer if its line lasts longer)."
+msgstr "Για πόσο μένει μια κάρτα στην οθόνη (περισσότερο αν η γραμμή της διαρκεί περισσότερο)."
+
+msgctxt "#33327"
+msgid "Position"
+msgstr "Θέση"
+
+msgctxt "#33328"
+msgid "Top right"
+msgstr "Πάνω δεξιά"
+
+msgctxt "#33329"
+msgid "Top left"
+msgstr "Πάνω αριστερά"
+
+msgctxt "#33330"
+msgid "Corner of the picture where the cards appear."
+msgstr "Γωνία της εικόνας όπου εμφανίζονται οι κάρτες."
+
+msgctxt "#33331"
+msgid "Size (%)"
+msgstr "Μέγεθος (%)"
+
+msgctxt "#33332"
+msgid "100 % = usual size of the cards."
+msgstr "100 % = συνηθισμένο μέγεθος καρτών."
+
+msgctxt "#33333"
+msgid "Background opacity (%)"
+msgstr "Αδιαφάνεια φόντου (%)"
+
+msgctxt "#33334"
+msgid "0 % = clear background, 100 % = solid."
+msgstr "0 % = διαφανές φόντο, 100 % = συμπαγές."
+
+msgctxt "#33335"
+msgid "Prepare the cards now"
+msgstr "Προετοιμασία των καρτών τώρα"
+
+msgctxt "#33336"
+msgid "Makes the cards for the subtitle being played. It is usually automatic."
+msgstr "Φτιάχνει τις κάρτες για τον υπότιτλο που παίζει. Συνήθως γίνεται αυτόματα."
+
+msgctxt "#33337"
+msgid "Help: Context Cards"
+msgstr "Βοήθεια: Context Cards"
+
+msgctxt "#33338"
+msgid "What the cards are, and how to get them."
+msgstr "Τι είναι οι κάρτες και πώς θα τις αποκτήσετε."
+
+msgctxt "#33339"
+msgid "[B]What it is[/B][CR]An AI spots what is hard to understand in what you hear (idioms, slang, wordplay, references) and explains it in your language. A small card appears in a corner of the picture when the line is said. Pause to read a longer explanation; left and right browse the other cards.[CR][CR][B]How to get them[/B][CR]1. Turn them on: settings, Context Cards tab, or Options in the results.[CR]2. Translate a subtitle, or choose one in the section \"In the original version\": the cards are made while you watch.[CR]3. The subtitle comes back with the cards; its name contains \"Ctx\".[CR][CR][B]Faster[/B][CR]The free service offered (OVHcloud) is slow. With a free Gemini or Groq key (AI services tab), chosen in \"AI service for the cards\", the cards come much faster. Keep OVHcloud as backup.[CR][CR][B]Good to know[/B][CR]- The cards are kept: watching again costs nothing.[CR]- An AI can be wrong; the cards quote the exact words so that you can check.[CR]- If the layout does not apply, turn off \"Override ASS styles\" in Kodi (Player > Subtitles)."
+msgstr "[B]Τι είναι[/B][CR]Ένα AI εντοπίζει ό,τι είναι δύσκολο να γίνει κατανοητό σε όσα ακούτε (ιδιωματισμοί, αργκό, λογοπαίγνια, αναφορές) και το εξηγεί στη γλώσσα σας. Μια μικρή κάρτα εμφανίζεται σε μια γωνία της εικόνας όταν ειπωθεί η γραμμή. Κάντε παύση για να διαβάσετε μεγαλύτερη εξήγηση· αριστερά και δεξιά περιηγείστε στις άλλες κάρτες.[CR][CR][B]Πώς θα τις αποκτήσετε[/B][CR]1. Ενεργοποιήστε τες: ρυθμίσεις, καρτέλα Context Cards, ή Επιλογές στα αποτελέσματα.[CR]2. Μεταφράστε έναν υπότιτλο, ή επιλέξτε έναν στην ενότητα «Στην αρχική έκδοση»: οι κάρτες φτιάχνονται όσο βλέπετε.[CR]3. Ο υπότιτλος επανέρχεται με τις κάρτες· το όνομά του περιέχει «Ctx».[CR][CR][B]Πιο γρήγορα[/B][CR]Η δωρεάν υπηρεσία που προσφέρεται (OVHcloud) είναι αργή. Με δωρεάν κλειδί Gemini ή Groq (καρτέλα Υπηρεσίες AI), που επιλέγεται στο «Υπηρεσία AI για τις κάρτες», οι κάρτες έρχονται πολύ πιο γρήγορα. Κρατήστε το OVHcloud ως εφεδρικό.[CR][CR][B]Καλό να γνωρίζετε[/B][CR]- Οι κάρτες φυλάσσονται: η νέα παρακολούθηση δεν κοστίζει τίποτα.[CR]- Ένα AI μπορεί να κάνει λάθος· οι κάρτες παραθέτουν τα ακριβή λόγια ώστε να μπορείτε να ελέγξετε.[CR]- Αν η διάταξη δεν εφαρμόζεται, απενεργοποιήστε την «Παράκαμψη στυλ ASS» στο Kodi (Πρόγραμμα αναπαραγωγής > Υπότιτλοι)."
+
+msgctxt "#33340"
+msgid "%d cards ready."
+msgstr "%d κάρτες έτοιμες."
+
+msgctxt "#33341"
+msgid "The cards need an AI service. Add one in the settings."
+msgstr "Οι κάρτες χρειάζονται μια υπηρεσία AI. Προσθέστε μία στις ρυθμίσεις."
+
+msgctxt "#33343"
+msgid "Nothing to explain in this subtitle."
+msgstr "Δεν υπάρχει κάτι να εξηγηθεί σε αυτόν τον υπότιτλο."
+
+msgctxt "#33344"
+msgid "The cards could not be prepared (%s)."
+msgstr "Οι κάρτες δεν μπόρεσαν να ετοιμαστούν (%s)."
+
+msgctxt "#33345"
+msgid "First play a video with a subtitle chosen in Opensubtitles and more."
+msgstr "Παίξτε πρώτα ένα βίντεο με υπότιτλο που έχει επιλεγεί στο Opensubtitles and more."
+
+msgctxt "#33346"
+msgid "Cards being prepared. They will appear by themselves."
+msgstr "Οι κάρτες ετοιμάζονται. Θα εμφανιστούν μόνες τους."
+
+msgctxt "#33347"
+msgid "Kinds of cards"
+msgstr "Είδη καρτών"
+
+msgctxt "#33348"
+msgid "Show the progress"
+msgstr "Εμφάνιση της προόδου"
+
+msgctxt "#33349"
+msgid "How often you see how far the cards have got."
+msgstr "Κάθε πότε βλέπετε πόσο έχουν προχωρήσει οι κάρτες."
+
+msgctxt "#33350"
+msgid "At each part"
+msgstr "Σε κάθε τμήμα"
+
+msgctxt "#33351"
+msgid "Every 2 minutes"
+msgstr "Κάθε 2 λεπτά"
+
+msgctxt "#33352"
+msgid "Nothing"
+msgstr "Τίποτα"
+
+msgctxt "#33353"
+msgid "Context Cards: being made"
+msgstr "Context Cards: δημιουργούνται"
+
+msgctxt "#33354"
+msgid "Part %d of %d with %s"
+msgstr "Τμήμα %d από %d με %s"
+
+msgctxt "#33355"
+msgid "about %d min left"
+msgstr "απομένουν περίπου %d λεπτά"
+
+msgctxt "#33356"
+msgid "%s is busy: new try in %d s"
+msgstr "Το %s είναι κατειλημμένο: νέα προσπάθεια σε %d s"
+
+msgctxt "#33357"
+msgid "%s is slow for the cards (%d s per part). A faster AI can be chosen in the settings."
+msgstr "Το %s είναι αργό για τις κάρτες (%d s ανά τμήμα). Μπορείτε να επιλέξετε ταχύτερο AI στις ρυθμίσεις."
+
+msgctxt "#33358"
+msgid "Context Cards: %s"
+msgstr "Context Cards: %s"
+
+msgctxt "#33359"
+msgid "Prepare the cards automatically"
+msgstr "Αυτόματη προετοιμασία των καρτών"
+
+msgctxt "#33360"
+msgid "The cards are made by themselves. Otherwise, only when you ask."
+msgstr "Οι κάρτες φτιάχνονται μόνες τους. Αλλιώς, μόνο όταν το ζητάτε."
+
+msgctxt "#33361"
+msgid "At the start only"
+msgstr "Μόνο στην αρχή"
+
+msgctxt "#33362"
+msgid "Detailed card during the pause"
+msgstr "Αναλυτική κάρτα κατά την παύση"
+
+msgctxt "#33363"
+msgid "Cards of the scene"
+msgstr "Κάρτες της σκηνής"
+
+msgctxt "#33364"
+msgid "When paused, the last card with more details. Left and right to browse the others."
+msgstr "Στην παύση, η τελευταία κάρτα με περισσότερες λεπτομέρειες. Αριστερά και δεξιά για τις άλλες."
+
+msgctxt "#33365"
+msgid "Cards %d/%d"
+msgstr "Κάρτες %d/%d"
+
+msgctxt "#33366"
+msgid "Cards being prepared..."
+msgstr "Οι κάρτες ετοιμάζονται..."
+
+msgctxt "#33367"
+msgid "%s, the service is busy (about %d s)"
+msgstr "%s, η υπηρεσία είναι απασχολημένη (περίπου %d s)"
+
+msgctxt "#33368"
+msgid "Last card, %d min ago"
+msgstr "Τελευταία κάρτα, πριν από %d λεπτά"
+
+msgctxt "#33369"
+msgid "Next card at %s"
+msgstr "Επόμενη κάρτα στις %s"
+
+msgctxt "#33370"
+msgid "%d cards ready. The first one comes at %s."
+msgstr "%d κάρτες έτοιμες. Η πρώτη έρχεται στις %s."
+
+msgctxt "#33371"
+msgid "Also the subtitles of the video (Kodi's menu)"
+msgstr "Και οι υπότιτλοι του βίντεο (μενού του Kodi)"
+
+msgctxt "#33372"
+msgid "Cards also for the subtitles of the video chosen in Kodi's menu."
+msgstr "Κάρτες και για τους υποτίτλους του βίντεο που επιλέγονται από το μενού του Kodi."
+
+msgctxt "#33373"
+msgid "For this track, turn on \"Also the subtitles of the video (Kodi's menu)\" in the cards settings."
+msgstr "Για αυτό το κομμάτι, ενεργοποιήστε το «Και οι υπότιτλοι του βίντεο (μενού του Kodi)» στις ρυθμίσεις των καρτών."
+
+msgctxt "#33374"
+msgid "Card %d/%d - %s"
+msgstr "Κάρτα %d/%d - %s"
+
+msgctxt "#33375"
+msgid "Left / right: other cards - OK: resume - Back: close"
+msgstr "Αριστερά / δεξιά: άλλες κάρτες - OK: συνέχεια - Πίσω: κλείσιμο"
+
+msgctxt "#33376"
+msgid "Phrasal verbs"
+msgstr "Φραστικά ρήματα"
+
+msgctxt "#33377"
+msgid "Rare or literary words"
+msgstr "Σπάνιες ή λόγιες λέξεις"
+
+msgctxt "#33378"
+msgid "False friends"
+msgstr "Ψευδόφιλες λέξεις"
+
+msgctxt "#33379"
+msgid "Spoken language and contractions"
+msgstr "Προφορικός λόγος και συναιρέσεις"
+
+msgctxt "#33380"
+msgid "Crude words and swearing"
+msgstr "Χυδαίες λέξεις και βρισιές"
+
+msgctxt "#33381"
+msgid "Notable grammar"
+msgstr "Αξιοσημείωτη γραμματική"
+
+msgctxt "#33382"
+msgid "Humour, irony and sarcasm"
+msgstr "Χιούμορ, ειρωνεία και σαρκασμός"
+
+msgctxt "#33383"
+msgid "Old-fashioned or formal language"
+msgstr "Παλιομοδίτικη ή επίσημη γλώσσα"
+
+msgctxt "#33384"
+msgid "Names and titles of the story"
+msgstr "Ονόματα και τίτλοι της ιστορίας"
+
+msgctxt "#33385"
+msgid "Regional variants and accents"
+msgstr "Τοπικές παραλλαγές και προφορές"
+
+msgctxt "#33386"
+msgid "Proverbs and famous quotes"
+msgstr "Παροιμίες και διάσημα αποφθέγματα"
+
+msgctxt "#33387"
+msgid "Maximum"
+msgstr "Μέγιστο"
+
+msgctxt "#33388"
+msgid "(to come)"
+msgstr "(προσεχώς)"
+
+msgctxt "#33389"
+msgid "Messages during playback"
+msgstr "Μηνύματα κατά την αναπαραγωγή"
+
+msgctxt "#33390"
+msgid "A small box at the top of the picture, seen with every skin, or Kodi's notifications."
+msgstr "Ένα μικρό κουτί στο πάνω μέρος της εικόνας, που φαίνεται με κάθε θέμα, ή οι ειδοποιήσεις του Kodi."
+
+msgctxt "#33391"
+msgid "Opensubtitles and more box (every skin)"
+msgstr "Κουτί Opensubtitles and more (κάθε θέμα)"
+
+msgctxt "#33392"
+msgid "Kodi notifications"
+msgstr "Ειδοποιήσεις του Kodi"
+
+msgctxt "#33393"
+msgid "Show the first cards early"
+msgstr "Πρώιμη εμφάνιση των πρώτων καρτών"
+
+msgctxt "#33394"
+msgid "The first cards show as soon as they are ready; the rest comes along the way."
+msgstr "Οι πρώτες κάρτες εμφανίζονται μόλις είναι έτοιμες· οι υπόλοιπες έρχονται στην πορεία."
+
+msgctxt "#33395"
+msgid "%d first cards ready, the others follow."
+msgstr "%d πρώτες κάρτες έτοιμες, οι άλλες ακολουθούν."
+
+msgctxt "#33396"
+msgid "Make the Context Cards now"
+msgstr "Δημιουργία των Context Cards τώρα"
+
+msgctxt "#33397"
+msgid "Backup AI service"
+msgstr "Εφεδρική υπηρεσία AI"
+
+msgctxt "#33398"
+msgid "Takes over when the first service does not answer."
+msgstr "Αναλαμβάνει όταν η πρώτη υπηρεσία δεν απαντά."
+
+msgctxt "#33399"
+msgid "%s explains in the original language. Choose another model or a backup service."
+msgstr "Το %s εξηγεί στην αρχική γλώσσα. Επιλέξτε άλλο μοντέλο ή εφεδρική υπηρεσία."
+
+msgctxt "#33400"
+msgid "Read the original version with cards"
+msgstr "Ανάγνωση της αρχικής έκδοσης με κάρτες"
+
+msgctxt "#33401"
+msgid "To read the subtitles in the language of the audio, without translation, with cards in your language. In the results, those subtitles are offered as they are, and the tracks of the video in that language get a line \"read as is + Context Cards\". Off: those subtitles are offered to translate only."
+msgstr "Για να διαβάζετε τους υποτίτλους στη γλώσσα του ήχου, χωρίς μετάφραση, με κάρτες στη γλώσσα σας. Στα αποτελέσματα, αυτοί οι υπότιτλοι προσφέρονται ως έχουν, και τα κομμάτια του βίντεο σε αυτή τη γλώσσα παίρνουν μια γραμμή «ανάγνωση ως έχει + Context Cards». Ανενεργό: αυτοί οι υπότιτλοι προσφέρονται μόνο για μετάφραση."
+
+msgctxt "#33402"
+msgid "Language of the explanations"
+msgstr "Γλώσσα των εξηγήσεων"
+
+msgctxt "#33403"
+msgid "The language the cards are written in. \"Like the translation\": the target language."
+msgstr "Η γλώσσα στην οποία γράφονται οι κάρτες. «Όπως η μετάφραση»: η γλώσσα προορισμού."
+
+msgctxt "#33404"
+msgid "Same as the translation"
+msgstr "Ίδια με τη μετάφραση"
+
+msgctxt "#33405"
+msgid "Only if a card or a star is on screen"
+msgstr "Μόνο αν υπάρχει κάρτα ή αστέρι στην οθόνη"
+
+msgctxt "#33406"
+msgid "The detailed card opens only when a card or a star is on screen as you pause."
+msgstr "Η αναλυτική κάρτα ανοίγει μόνο όταν υπάρχει κάρτα ή αστέρι στην οθόνη τη στιγμή της παύσης."
+
+msgctxt "#33407"
+msgid "read as is + Context Cards"
+msgstr "ανάγνωση ως έχει + Context Cards"
+
+msgctxt "#33408"
+msgid "Subtitles concerned"
+msgstr "Υπότιτλοι που αφορούν"
+
+msgctxt "#33409"
+msgid "AI service"
+msgstr "Υπηρεσία AI"
+
+msgctxt "#33410"
+msgid "Content of the cards"
+msgstr "Περιεχόμενο των καρτών"
+
+msgctxt "#33411"
+msgid "During playback"
+msgstr "Κατά την αναπαραγωγή"
+
+msgctxt "#33412"
+msgid "During the pause"
+msgstr "Κατά την παύση"
+
+msgctxt "#33413"
+msgid "Appearance"
+msgstr "Εμφάνιση"
+
+msgctxt "#33414"
+msgid "Always: translations and section \"In the original version\""
+msgstr "Πάντα: μεταφράσεις και ενότητα «Στην αρχική έκδοση»"
+
+msgctxt "#33415"
+msgid "The cards always come with translations and subtitles in the original version."
+msgstr "Οι κάρτες συνοδεύουν πάντα τις μεταφράσεις και τους υποτίτλους στην αρχική έκδοση."
+
+msgctxt "#33416"
+msgid "Cards during playback"
+msgstr "Κάρτες κατά την αναπαραγωγή"
+
+msgctxt "#33417"
+msgid "Small card"
+msgstr "Μικρή κάρτα"
+
+msgctxt "#33418"
+msgid "Star at the end of the line"
+msgstr "Αστέρι στο τέλος της γραμμής"
+
+msgctxt "#33419"
+msgid "Both"
+msgstr "Και τα δύο"
+
+msgctxt "#33420"
+msgid "A small card in a corner of the picture, or a discreet star at the end of the line (pause to read)."
+msgstr "Μια μικρή κάρτα σε μια γωνία της εικόνας, ή ένα διακριτικό αστέρι στο τέλος της γραμμής (κάντε παύση για να διαβάσετε)."
+
+msgctxt "#33421"
+msgid "» IN THE ORIGINAL VERSION - %s (%d)"
+msgstr "» ΣΤΗΝ ΑΡΧΙΚΗ ΕΚΔΟΣΗ - %s (%d)"
+
+msgctxt "#33422"
+msgid "» IN THE ORIGINAL VERSION - %s (%d) - with Context Cards"
+msgstr "» ΣΤΗΝ ΑΡΧΙΚΗ ΕΚΔΟΣΗ - %s (%d) - με Context Cards"
+
+msgctxt "#33423"
+msgid "Context Cards off - turn them on"
+msgstr "Context Cards ανενεργά - ενεργοποιήστε τα"
+
+msgctxt "#33424"
+msgid "Context Cards on - turn them off"
+msgstr "Context Cards ενεργά - απενεργοποιήστε τα"
+
+msgctxt "#33425"
+msgid "Track %d of the video"
+msgstr "Κομμάτι %d του βίντεο"
+
+msgctxt "#33426"
+msgid "More options..."
+msgstr "Περισσότερες επιλογές..."
+
+msgctxt "#33427"
+msgid "Context Cards on"
+msgstr "Τα Context Cards ενεργοποιήθηκαν"
+
+msgctxt "#33428"
+msgid "Context Cards off"
+msgstr "Τα Context Cards απενεργοποιήθηκαν"
+
+msgctxt "#33429"
+msgid "No cards: no subtitle in %s matches this one."
+msgstr "Καμία κάρτα: κανένας υπότιτλος στα %s δεν ταιριάζει με αυτόν."
+
+msgctxt "#33430"
+msgid "Cards hidden: the audio is now in %s."
+msgstr "Οι κάρτες αποκρύφθηκαν: ο ήχος είναι τώρα στα %s."
+
+msgctxt "#33431"
+msgid "Context Cards in %s being prepared"
+msgstr "Τα Context Cards στα %s ετοιμάζονται"
+
+msgctxt "#33432"
+msgid "Which language do you hear?"
+msgstr "Ποια γλώσσα ακούτε;"
+
+msgctxt "#33433"
+msgid "%s (original language)"
+msgstr "%s (αρχική γλώσσα)"
+
+msgctxt "#33434"
+msgid "Other language..."
+msgstr "Άλλη γλώσσα..."
+
+msgctxt "#33435"
+msgid "I don't know"
+msgstr "Δεν ξέρω"
+
+msgctxt "#33436"
+msgid "Language heard: %s (change)"
+msgstr "Γλώσσα που ακούγεται: %s (αλλαγή)"
+
+msgctxt "#33437"
+msgid "unknown"
+msgstr "άγνωστη"
+
+msgctxt "#33438"
+msgid "Also when you hear your own language"
+msgstr "Και όταν ακούτε τη δική σας γλώσσα"
+
+msgctxt "#33439"
+msgid "Cards also when you hear your own language: slang, regional words, references."
+msgstr "Κάρτες και όταν ακούτε τη δική σας γλώσσα: αργκό, τοπικές λέξεις, αναφορές."
+
+msgctxt "#33440"
+msgid "The language of this audio track is unknown. Say it in More options."
+msgstr "Η γλώσσα αυτού του κομματιού ήχου είναι άγνωστη. Ορίστε την στις Περισσότερες επιλογές."
+
+msgctxt "#33441"
+msgid "Align on the subtitles of the video"
+msgstr "Ευθυγράμμιση με τους υποτίτλους του βίντεο"
+
+msgctxt "#33442"
+msgid "When the video already has subtitles, they are used to time the ones you download. \"Always\" also does it for streams, more slowly."
+msgstr "Όταν το βίντεο έχει ήδη υποτίτλους, χρησιμοποιούνται για τον χρονισμό αυτών που κατεβάζετε. Το «Πάντα» το κάνει και για streams, πιο αργά."
+
+msgctxt "#33443"
+msgid "Off"
+msgstr "Ανενεργό"
+
+msgctxt "#33444"
+msgid "Local files"
+msgstr "Τοπικά αρχεία"
+
+msgctxt "#33445"
+msgid "Always (streams too)"
+msgstr "Πάντα (και streams)"
+
+msgctxt "#33446"
+msgid "Matching with the subtitles of the video..."
+msgstr "Αντιστοίχιση με τους υποτίτλους του βίντεο..."
+
+msgctxt "#33447"
+msgid "Subtitle matched to track %d of the video%s"
+msgstr "Ο υπότιτλος αντιστοιχίστηκε με το κομμάτι %d του βίντεο%s"
+
+msgctxt "#33448"
+msgid "Synchronise by ear"
+msgstr "Συγχρονισμός με το αυτί"
+
+msgctxt "#33449"
+msgid "Press OK as soon as you hear: \"%s\""
+msgstr "Πατήστε OK μόλις ακούσετε: «%s»"
+
+msgctxt "#33450"
+msgid "Subtitles moved (%+.1f s)."
+msgstr "Οι υπότιτλοι μετακινήθηκαν (%+.1f s)."
+
+msgctxt "#33451"
+msgid "Subtitles moved (%+.1f s) and speed corrected."
+msgstr "Οι υπότιτλοι μετακινήθηκαν (%+.1f s) και διορθώθηκε η ταχύτητα."
+
+msgctxt "#33452"
+msgid "This subtitle cannot be synchronised by ear."
+msgstr "Αυτός ο υπότιτλος δεν μπορεί να συγχρονιστεί με το αυτί."
+
+msgctxt "#33453"
+msgid "No line in the next minutes. Move on a little and try again."
+msgstr "Δεν υπάρχει γραμμή τα επόμενα λεπτά. Προχωρήστε λίγο και δοκιμάστε ξανά."
+
+msgctxt "#33454"
+msgid "Synchronise by ear: no OK pressed, nothing changed"
+msgstr "Συγχρονισμός με το αυτί: δεν πατήθηκε OK, τίποτα δεν άλλαξε"
+
+msgctxt "#33455"
+msgid "Shifted by %+.1f s - a 2nd point 5 min or more later also corrects the speed"
+msgstr "Μετατοπίστηκε κατά %+.1f s - ένα 2ο σημείο 5 λεπτά ή περισσότερο αργότερα διορθώνει και την ταχύτητα"
+
+msgctxt "#33456"
+msgid "Synchronise by ear (2nd point: speed)"
+msgstr "Συγχρονισμός με το αυτί (2ο σημείο: ταχύτητα)"
+
+msgctxt "#33457"
+msgid "Synchronise by ear: 2nd point after (minutes)"
+msgstr "Συγχρονισμός με το αυτί: 2ο σημείο μετά από (λεπτά)"
+
+msgctxt "#33458"
+msgid "After the first point, the box asks whether a 2nd one is wanted (OK: yes, Back: no). Yes: this many minutes later, the next line is shown; OK when you hear it corrects the speed too."
+msgstr "Μετά το πρώτο σημείο, το κουτί ρωτά αν θέλετε και δεύτερο (OK: ναι, Πίσω: όχι). Ναι: τόσα λεπτά αργότερα εμφανίζεται η επόμενη γραμμή· το OK όταν την ακούσετε διορθώνει και την ταχύτητα."
+
+msgctxt "#33459"
+msgid "Your reaction time (ms)"
+msgstr "Ο χρόνος αντίδρασής σας (ms)"
+
+msgctxt "#33460"
+msgid "The time you need to press OK. Measure it in the results, More options."
+msgstr "Ο χρόνος που χρειάζεστε για να πατήσετε OK. Μετρήστε τον στα αποτελέσματα, Περισσότερες επιλογές."
+
+msgctxt "#33461"
+msgid "Measure my reaction time"
+msgstr "Μέτρηση του χρόνου αντίδρασής μου"
+
+msgctxt "#33462"
+msgid "Press OK on each beep (%d/%d) - Back to stop"
+msgstr "Πατήστε OK σε κάθε μπιπ (%d/%d) - Πίσω για διακοπή"
+
+msgctxt "#33463"
+msgid "Your reaction time: %d ms. It is saved."
+msgstr "Ο χρόνος αντίδρασής σας: %d ms. Αποθηκεύτηκε."
+
+msgctxt "#33464"
+msgid "Measure incomplete. Try again whenever you like."
+msgstr "Η μέτρηση δεν ολοκληρώθηκε. Δοκιμάστε ξανά όποτε θέλετε."
+
+msgctxt "#33465"
+msgid "2nd point (speed) - press OK as soon as you hear: \"%s\""
+msgstr "2ο σημείο (ταχύτητα) - πατήστε OK μόλις ακούσετε: «%s»"
+
+msgctxt "#33466"
+msgid "Press OK as soon as NOW appears (%d of %d)"
+msgstr "Πατήστε OK μόλις εμφανιστεί το ΤΩΡΑ (%d από %d)"
+
+msgctxt "#33467"
+msgid "[COLOR FF66FF66]>>>  NOW  <<<[/COLOR]"
+msgstr "[COLOR FF66FF66]>>>  ΤΩΡΑ  <<<[/COLOR]"
+
+msgctxt "#33468"
+msgid "Shifted by %+.1f s - a 2nd point in %d min to correct the speed? OK: yes - Back: no"
+msgstr "Μετατοπίστηκε κατά %+.1f s - ένα 2ο σημείο σε %d λεπτά για διόρθωση της ταχύτητας; OK: ναι - Πίσω: όχι"
+
+msgctxt "#33469"
+msgid "The translation into %s goes on where it stopped."
+msgstr "Η μετάφραση στα %s συνεχίζεται από εκεί που σταμάτησε."
+
+msgctxt "#33470"
+msgid "Synchronisation cancelled."
+msgstr "Ο συγχρονισμός ακυρώθηκε."
+
+msgctxt "#33471"
+msgid "This subtitle comes from the video: it is already in sync."
+msgstr "Αυτός ο υπότιτλος προέρχεται από το βίντεο: είναι ήδη συγχρονισμένος."
+
+msgctxt "#33472"
+msgid "The file of this subtitle is not found: adjust Kodi's subtitle delay (left / right)"
+msgstr "Το αρχείο αυτού του υποτίτλου δεν βρέθηκε: ρυθμίστε την καθυστέρηση υποτίτλων του Kodi (αριστερά / δεξιά)"
+
+msgctxt "#33473"
+msgid "Find this line, near %s: \"%s\". OK to choose it."
+msgstr "Βρείτε αυτή τη γραμμή, κοντά στις %s: «%s». OK για να την επιλέξετε."
+
+msgctxt "#33474"
+msgid "Point %d: press OK when you hear \"%s\" (near %s)"
+msgstr "Σημείο %d: πατήστε OK όταν ακούσετε «%s» (κοντά στις %s)"
+
+msgctxt "#33475"
+msgid "The shift is kept, without speed correction."
+msgstr "Η μετατόπιση διατηρείται, χωρίς διόρθωση ταχύτητας."
+
+msgctxt "#33476"
+msgid "For the speed, a line further on, near %s: \"%s\". OK or Back."
+msgstr "Για την ταχύτητα, μια γραμμή πιο μακριά, κοντά στις %s: «%s». OK ή Πίσω."
+
+msgctxt "#33477"
+msgid "Press OK when a subtitle line appears, and remember it."
+msgstr "Πατήστε OK όταν εμφανιστεί μια γραμμή υποτίτλου και θυμηθείτε την."
+
+msgctxt "#33478"
+msgid "Go back if needed, then OK when you hear that line."
+msgstr "Γυρίστε πίσω αν χρειάζεται και μετά OK όταν ακούσετε αυτή τη γραμμή."
+
+msgctxt "#33479"
+msgid "Subtitles moved (%+.1f s)."
+msgstr "Οι υπότιτλοι μετακινήθηκαν (%+.1f s)."
+
+msgctxt "#33480"
+msgid "Language of the line to find"
+msgstr "Γλώσσα της γραμμής προς εύρεση"
+
+msgctxt "#33481"
+msgid "The language of the line to find while synchronising. \"Automatic\" picks a language you can read."
+msgstr "Η γλώσσα της γραμμής που θα βρείτε κατά τον συγχρονισμό. Το «Αυτόματα» διαλέγει μια γλώσσα που μπορείτε να διαβάσετε."
+
+msgctxt "#33482"
+msgid "Automatic"
+msgstr "Αυτόματα"
+
+msgctxt "#33483"
+msgid "Language heard"
+msgstr "Γλώσσα που ακούγεται"
+
+msgctxt "#33484"
+msgid "My language"
+msgstr "Η γλώσσα μου"
+
+msgctxt "#33486"
+msgid "Help on synchronising by ear"
+msgstr "Βοήθεια για τον συγχρονισμό με το αυτί"
+
+msgctxt "#33488"
+msgid "How to put a subtitle in sync by listening to two lines."
+msgstr "Πώς να συγχρονίσετε έναν υπότιτλο ακούγοντας δύο γραμμές."
+
+msgctxt "#33487"
+msgid "[B]What for[/B][CR]A subtitle that comes too early or too late, or drifts little by little.[CR][CR][B]How[/B][CR]Results > Options > Synchronise by ear. The windows close and a box appears on the picture.[CR]1. The box offers a line close to where you are. Move anywhere in the video: the offer follows. OK keeps it.[CR]2. Go back or forward with the remote, as far as you like. Press OK the moment you hear the line.[CR]3. The subtitle moves at once. For a perfect result, do it a second time far away, towards the end: the speed is corrected too. Back if one point is enough.[CR][CR][B]Keys[/B][CR]OK: choose, then mark. Back: cancel. The other keys work as usual; the box comes back.[CR][CR][B]Which subtitles[/B][CR]Those of the results and any other subtitle file, even from another add-on. The subtitles inside the video are already in sync. The Context Cards follow the new timing.[CR][CR][B]Settings[/B] (General)[CR]- Language of the line: by default one you can read.[CR]- Reaction time: measure yours: results, More options... > Measure my reaction time.[CR][CR][B]Tips[/B][CR]Choose a line after a silence. Missed it? Go back a little."
+msgstr "[B]Σε τι χρησιμεύει[/B][CR]Ένας υπότιτλος που έρχεται πολύ νωρίς ή πολύ αργά, ή ξεφεύγει λίγο-λίγο.[CR][CR][B]Πώς[/B][CR]Αποτελέσματα > Επιλογές > Συγχρονισμός με το αυτί. Τα παράθυρα κλείνουν και εμφανίζεται ένα κουτί πάνω στην εικόνα.[CR]1. Το κουτί προτείνει μια γραμμή κοντά στο σημείο όπου βρίσκεστε. Μετακινηθείτε οπουδήποτε στο βίντεο: η πρόταση ακολουθεί. Το OK την κρατά.[CR]2. Πηγαίνετε πίσω ή μπροστά με το τηλεχειριστήριο, όσο θέλετε. Πατήστε OK τη στιγμή που ακούτε τη γραμμή.[CR]3. Ο υπότιτλος μετακινείται αμέσως. Για τέλειο αποτέλεσμα, κάντε το και δεύτερη φορά πιο μακριά, προς το τέλος: διορθώνεται και η ταχύτητα. Πίσω αν αρκεί ένα σημείο.[CR][CR][B]Πλήκτρα[/B][CR]OK: επιλογή, μετά σημάδεμα. Πίσω: ακύρωση. Τα άλλα πλήκτρα λειτουργούν κανονικά· το κουτί επανέρχεται.[CR][CR][B]Ποιοι υπότιτλοι[/B][CR]Αυτοί των αποτελεσμάτων και κάθε άλλο αρχείο υποτίτλων, ακόμη και από άλλο πρόσθετο. Οι υπότιτλοι μέσα στο βίντεο είναι ήδη συγχρονισμένοι. Οι Context Cards ακολουθούν τον νέο χρονισμό.[CR][CR][B]Ρυθμίσεις[/B] (Γενικά)[CR]- Γλώσσα της γραμμής: από προεπιλογή μία που μπορείτε να διαβάσετε.[CR]- Χρόνος αντίδρασης: μετρήστε τον δικό σας: αποτελέσματα, Περισσότερες επιλογές... > Μέτρηση του χρόνου αντίδρασής μου.[CR][CR][B]Συμβουλές[/B][CR]Επιλέξτε γραμμή μετά από σιωπή. Την χάσατε; Γυρίστε λίγο πίσω."
+
+msgctxt "#33489"
+msgid "Default service"
+msgstr "Προεπιλεγμένη υπηρεσία"
+
+msgctxt "#33490"
+msgid "Speed corrected by %+.1f %%: the subtitle was getting ahead."
+msgstr "Η ταχύτητα διορθώθηκε κατά %+.1f %%: ο υπότιτλος προπορευόταν."
+
+msgctxt "#33491"
+msgid "Speed corrected by %+.1f %%: the subtitle was falling behind."
+msgstr "Η ταχύτητα διορθώθηκε κατά %+.1f %%: ο υπότιτλος καθυστερούσε."
+
+msgctxt "#33492"
+msgid "Both points keep the same pace: speed unchanged."
+msgstr "Και τα δύο σημεία έχουν τον ίδιο ρυθμό: η ταχύτητα δεν άλλαξε."
+
+msgctxt "#33493"
+msgid "Speed not corrected: the two points are too close. Take the second one further on."
+msgstr "Η ταχύτητα δεν διορθώθηκε: τα δύο σημεία είναι πολύ κοντά. Πάρτε το δεύτερο πιο μακριά."
+
+msgctxt "#33494"
+msgid "Speed not corrected: a different edit of the video (scenes cut or added) or a misplaced point."
+msgstr "Η ταχύτητα δεν διορθώθηκε: διαφορετικό μοντάζ του βίντεο (σκηνές κομμένες ή προστιθέμενες) ή λάθος τοποθετημένο σημείο."

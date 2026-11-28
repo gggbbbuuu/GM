@@ -1,94 +1,3932 @@
-<?xml version="1.0" ?>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <settings version="1">
-    <section id="service.subtitles.opensubtitles_by_opensubtitles">
-        <category id="user" label="32101">
-            <group id="1">
-                <setting id="OSCOMuser" type="string" label="32201">
-                    <level>0</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
-                        <heading>32201</heading>
-                    </control>
-                </setting>
-                <setting id="OSCOMpass" type="string" label="32202">
-                    <level>0</level>
-                    <default/>
-                    <constraints>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="edit" format="string">
-                        <heading>32202</heading>
-                        <hidden>true</hidden>
-                    </control>
-                </setting>
-                <setting id="APIKey" type="string">
-                    <level>4</level>
-                    <default>qo2wQs1PXwIHJsXvIiWXu1ZbVjaboPh6</default>
-                </setting>
-            </group>
-        </category>
-        <category id="filter" label="32102">
-            <group id="1">
-                <setting id="hearing_impaired" type="string" label="32211">
-                    <level>0</level>
-                    <default>exclude</default>
-                    <constraints>
-                        <options>
-                            <option label="include">include</option>
-                            <option label="exclude">exclude</option>
-                            <option label="only">only</option>
-                        </options>
-                    </constraints>
-                    <control type="list" format="string">
-                        <heading>32211</heading>
-                    </control>
-                </setting>
-                <setting id="foreign_parts_only" type="string" label="32212">
-                    <level>0</level>
-                    <default>include</default>
-                    <constraints>
-                        <options>
-                            <option label="include">include</option>
-                            <option label="exclude">exclude</option>
-                            <option label="only">only</option>
-                        </options>
-                    </constraints>
-                    <control type="list" format="string">
-                        <heading>32212</heading>
-                    </control>
-                </setting>
-                <setting id="machine_translated" type="string" label="32213">
-                    <level>0</level>
-                    <default>exclude</default>
-                    <constraints>
-                        <options>
-                            <option label="include">include</option>
-                            <option label="exclude">exclude</option>
-                            <option label="only">only</option>
-                        </options>
-                    </constraints>
-                    <control type="list" format="string">
-                        <heading>32213</heading>
-                    </control>
-                </setting>
-                 <setting id="ai_translated" type="string" label="32215">
-                    <level>0</level>
-                    <default>include</default>
-                    <constraints>
-                        <options>
-                            <option label="include">include</option>
-                            <option label="exclude">exclude</option>
-                            <option label="only">only</option>
-                        </options>
-                    </constraints>
-                    <control type="list" format="string">
-                        <heading>32215</heading>
-                    </control>
-                </setting>
-            </group>
-        </category>
-    </section>
+  <section id="service.subtitles.opensubtitles_by_opensubtitles">
+    <category id="general" label="32000" help="">
+      <group id="1" label="32003">
+        <setting id="target_language" type="string" label="32010" help="32011">
+          <level>0</level>
+          <default>auto</default>
+          <constraints>
+            <options>
+              <option label="32019">auto</option>
+              <option label="32100">en</option>
+              <option label="32101">fr</option>
+              <option label="32102">es</option>
+              <option label="32103">pt-BR</option>
+              <option label="32104">pt-PT</option>
+              <option label="32105">de</option>
+              <option label="32106">it</option>
+              <option label="32107">nl</option>
+              <option label="32108">ru</option>
+              <option label="32109">pl</option>
+              <option label="32110">tr</option>
+              <option label="32111">ar</option>
+              <option label="32112">zh-CN</option>
+              <option label="32113">zh-TW</option>
+              <option label="32114">ja</option>
+              <option label="32115">ko</option>
+              <option label="32116">hi</option>
+              <option label="32117">id</option>
+              <option label="32118">vi</option>
+              <option label="32119">th</option>
+              <option label="32120">uk</option>
+              <option label="32121">ro</option>
+              <option label="32122">el</option>
+              <option label="32123">cs</option>
+              <option label="32124">hu</option>
+              <option label="32125">sv</option>
+              <option label="32126">da</option>
+              <option label="32127">nb</option>
+              <option label="32128">fi</option>
+              <option label="32129">he</option>
+              <option label="32130">fa</option>
+              <option label="32131">bg</option>
+              <option label="32132">hr</option>
+              <option label="32133">sr</option>
+              <option label="32134">sk</option>
+              <option label="32135">sl</option>
+              <option label="32136">lt</option>
+              <option label="32137">lv</option>
+              <option label="32138">et</option>
+              <option label="32139">ms</option>
+              <option label="32140">tl</option>
+              <option label="32141">bn</option>
+              <option label="32142">ur</option>
+              <option label="32143">ta</option>
+              <option label="32144">te</option>
+              <option label="32145">ca</option>
+              <option label="32146">sw</option>
+              <option label="32147">bs</option>
+              <option label="32148">sq</option>
+              <option label="32149">mk</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>32010</heading>
+          </control>
+        </setting>
+        <setting id="source_languages" type="list[string]" label="32953" help="32954">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <options>
+              <option label="32100">en</option>
+              <option label="32101">fr</option>
+              <option label="32102">es</option>
+              <option label="32103">pt-BR</option>
+              <option label="32104">pt-PT</option>
+              <option label="32105">de</option>
+              <option label="32106">it</option>
+              <option label="32107">nl</option>
+              <option label="32108">ru</option>
+              <option label="32109">pl</option>
+              <option label="32110">tr</option>
+              <option label="32111">ar</option>
+              <option label="32112">zh-CN</option>
+              <option label="32113">zh-TW</option>
+              <option label="32114">ja</option>
+              <option label="32115">ko</option>
+              <option label="32116">hi</option>
+              <option label="32117">id</option>
+              <option label="32118">vi</option>
+              <option label="32119">th</option>
+              <option label="32120">uk</option>
+              <option label="32121">ro</option>
+              <option label="32122">el</option>
+              <option label="32123">cs</option>
+              <option label="32124">hu</option>
+              <option label="32125">sv</option>
+              <option label="32126">da</option>
+              <option label="32127">nb</option>
+              <option label="32128">fi</option>
+              <option label="32129">he</option>
+              <option label="32130">fa</option>
+              <option label="32131">bg</option>
+              <option label="32132">hr</option>
+              <option label="32133">sr</option>
+              <option label="32134">sk</option>
+              <option label="32135">sl</option>
+              <option label="32136">lt</option>
+              <option label="32137">lv</option>
+              <option label="32138">et</option>
+              <option label="32139">ms</option>
+              <option label="32140">tl</option>
+              <option label="32141">bn</option>
+              <option label="32142">ur</option>
+              <option label="32143">ta</option>
+              <option label="32144">te</option>
+              <option label="32145">ca</option>
+              <option label="32146">sw</option>
+              <option label="32147">bs</option>
+              <option label="32148">sq</option>
+              <option label="32149">mk</option>
+            </options>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="list" format="string">
+            <heading>32953</heading>
+            <multiselect>true</multiselect>
+          </control>
+        </setting>
+      </group>
+      <group id="2" label="32005">
+        <setting id="engine" type="string" label="32014" help="32015">
+          <level>0</level>
+          <default>google</default>
+          <constraints>
+            <options>
+              <option label="32030">google</option>
+              <option label="32040">deepl</option>
+              <option label="32060">gemini</option>
+              <option label="32070">openai</option>
+              <option label="32049">mymemory</option>
+              <option label="32058">libretranslate</option>
+              <option label="32720">azure</option>
+            </options>
+          </constraints>
+          <visible>false</visible>
+          <control type="list" format="string">
+            <heading>32014</heading>
+          </control>
+        </setting>
+        <setting id="fallback_engine" type="string" label="32016" help="32017">
+          <level>0</level>
+          <default>auto</default>
+          <constraints>
+            <options>
+              <option label="32871">auto</option>
+              <option label="32018">none</option>
+              <option label="32030">google</option>
+              <option label="32040">deepl</option>
+              <option label="32060">gemini</option>
+              <option label="32070">openai</option>
+              <option label="32049">mymemory</option>
+              <option label="32058">libretranslate</option>
+              <option label="32720">azure</option>
+            </options>
+          </constraints>
+          <visible>false</visible>
+          <control type="list" format="string">
+            <heading>32016</heading>
+          </control>
+        </setting>
+        <setting id="first_service" type="string" label="33080" help="33081">
+          <level>0</level>
+          <default>auto</default>
+          <constraints>
+            <options>
+              <option label="33084">auto</option>
+              <option label="33012">gemini</option>
+              <option label="33020">ollama</option>
+              <option label="33021">lmstudio</option>
+              <option label="33022">google</option>
+              <option label="33023">mozhi</option>
+              <option label="33024">groq</option>
+              <option label="33026">openrouter</option>
+              <option label="33072">glm</option>
+              <option label="33130">nvidia</option>
+              <option label="33131">cloudflare</option>
+              <option label="33132">ovh</option>
+              <option label="33027">libretranslate</option>
+              <option label="33028">mymemory</option>
+              <option label="33010">claude</option>
+              <option label="33011">openai</option>
+              <option label="33013">deepseek</option>
+              <option label="33014">mistral</option>
+              <option label="33015">xai</option>
+              <option label="33070">qwen</option>
+              <option label="33071">kimi</option>
+              <option label="33016">together</option>
+              <option label="33017">custom</option>
+              <option label="33018">deepl</option>
+              <option label="33019">azure</option>
+              <option label="33025">cerebras</option>
+              <option label="33186">siliconflow</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>33080</heading>
+          </control>
+        </setting>
+        <setting id="second_service" type="string" label="33082" help="33083">
+          <level>0</level>
+          <default>auto</default>
+          <constraints>
+            <options>
+              <option label="33084">auto</option>
+              <option label="33012">gemini</option>
+              <option label="33020">ollama</option>
+              <option label="33021">lmstudio</option>
+              <option label="33022">google</option>
+              <option label="33023">mozhi</option>
+              <option label="33024">groq</option>
+              <option label="33026">openrouter</option>
+              <option label="33072">glm</option>
+              <option label="33130">nvidia</option>
+              <option label="33131">cloudflare</option>
+              <option label="33132">ovh</option>
+              <option label="33027">libretranslate</option>
+              <option label="33028">mymemory</option>
+              <option label="33010">claude</option>
+              <option label="33011">openai</option>
+              <option label="33013">deepseek</option>
+              <option label="33014">mistral</option>
+              <option label="33015">xai</option>
+              <option label="33070">qwen</option>
+              <option label="33071">kimi</option>
+              <option label="33016">together</option>
+              <option label="33017">custom</option>
+              <option label="33018">deepl</option>
+              <option label="33019">azure</option>
+              <option label="33025">cerebras</option>
+              <option label="33186">siliconflow</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>33082</heading>
+          </control>
+        </setting>
+        <setting id="other_services" type="boolean" label="33087" help="33088">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="service_failures" type="integer" label="33190" help="33191">
+          <level>0</level>
+          <default>2</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>10</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+        </setting>
+        <setting id="formality" type="string" label="32043" help="32047">
+          <level>0</level>
+          <default>default</default>
+          <constraints>
+            <options>
+              <option label="32044">default</option>
+              <option label="32045">more</option>
+              <option label="32046">less</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>32043</heading>
+          </control>
+        </setting>
+      </group>
+      <group id="3" label="32004">
+        <setting id="max_line_length" type="integer" label="32021" help="32026">
+          <level>1</level>
+          <default>42</default>
+          <constraints>
+            <minimum>30</minimum>
+            <step>1</step>
+            <maximum>70</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="rewrap" type="boolean" label="32022" help="32026">
+          <level>1</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="save_next_to_video" type="boolean" label="32023" help="32025">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="sync_video_track" type="string" label="33441" help="33442">
+          <level>0</level>
+          <default>local</default>
+          <constraints>
+            <options>
+              <option label="33443">off</option>
+              <option label="33444">local</option>
+              <option label="33445">always</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>33441</heading>
+          </control>
+        </setting>
+        <setting id="notify" type="boolean" label="32024" help="32872">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="message_style" type="string" label="33389" help="33390">
+          <level>0</level>
+          <default>box</default>
+          <constraints>
+            <options>
+              <option label="33391">box</option>
+              <option label="33392">notify</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>33389</heading>
+          </control>
+        </setting>
+      </group>
+      <group id="7" label="33448">
+        <setting id="help_ear" type="action" label="33486" help="33488">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,ear)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="ear_line_language" type="string" label="33480" help="33481">
+          <level>0</level>
+          <default>auto</default>
+          <constraints>
+            <options>
+              <option label="33482">auto</option>
+              <option label="33483">heard</option>
+              <option label="33484">mine</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>33480</heading>
+          </control>
+        </setting>
+        <setting id="ear_reaction_ms" type="integer" label="33459" help="33460">
+          <level>1</level>
+          <default>300</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>10</step>
+            <maximum>1000</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+      </group>
+      <group id="4" label="32300">
+        <setting id="progress_mode" type="string" label="32301" help="32302">
+          <level>0</level>
+          <default>ask</default>
+          <constraints>
+            <options>
+              <option label="32303">ask</option>
+              <option label="32304">progressive</option>
+              <option label="32305">wait</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>32301</heading>
+          </control>
+        </setting>
+        <setting id="first_window_minutes" type="integer" label="32306" help="32307">
+          <level>1</level>
+          <default>2</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>10</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="pause_while_waiting" type="boolean" label="32308" help="32309">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="5" label="32310">
+        <setting id="auto_on_play" type="boolean" label="32311" help="32312">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="6" label="33489">
+        <setting id="set_default_service" type="action" label="32943" help="32944">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,set_default)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="display" label="32600" help="">
+      <group id="1" label="32601">
+        <setting id="bilingual" type="boolean" label="32602" help="32603">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="load_both" type="boolean" label="32656" help="32657">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="bilingual_layout" type="string" label="32730" help="32932">
+          <level>0</level>
+          <default>stacked</default>
+          <constraints>
+            <options>
+              <option label="32731">stacked</option>
+              <option label="32732">split</option>
+              <option label="32733">side_by_side</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>32730</heading>
+          </control>
+        </setting>
+        <setting id="bilingual_swap" type="boolean" label="32735" help="32736">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="stack_position" type="integer" label="32737" help="32745">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>45</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">stacked</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="stack_spacing" type="integer" label="32738" help="32739">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>2</step>
+            <maximum>100</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">stacked</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="split_bottom" type="integer" label="32740" help="32745">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>45</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">split</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="split_top" type="integer" label="32741" help="32745">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>45</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">split</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="side_left" type="integer" label="32742" help="32745">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>45</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">side_by_side</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="side_linked" type="boolean" label="32743" help="32746">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">side_by_side</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="side_right" type="integer" label="32744" help="32745">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>1</step>
+            <maximum>45</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <and>
+                <condition operator="is" setting="bilingual">true</condition>
+                <condition operator="is" setting="side_linked">false</condition>
+              </and>
+            </dependency>
+            <dependency type="visible">
+              <condition operator="is" setting="bilingual_layout">side_by_side</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="translation_size" type="integer" label="32608" help="32610">
+          <level>0</level>
+          <default>100</default>
+          <constraints>
+            <minimum>50</minimum>
+            <step>5</step>
+            <maximum>150</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="source_size" type="integer" label="32609" help="32933">
+          <level>0</level>
+          <default>75</default>
+          <constraints>
+            <minimum>40</minimum>
+            <step>5</step>
+            <maximum>150</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="translation_color" type="string" label="32611" help="32934">
+          <level>0</level>
+          <default>white</default>
+          <constraints>
+            <options>
+              <option label="32620">white</option>
+              <option label="32621">yellow</option>
+              <option label="32622">light_yellow</option>
+              <option label="32623">grey</option>
+              <option label="32624">cyan</option>
+              <option label="32625">green</option>
+              <option label="32626">orange</option>
+              <option label="32627">pink</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>32611</heading>
+          </control>
+        </setting>
+        <setting id="source_color" type="string" label="32612" help="32935">
+          <level>0</level>
+          <default>light_yellow</default>
+          <constraints>
+            <options>
+              <option label="32620">white</option>
+              <option label="32621">yellow</option>
+              <option label="32622">light_yellow</option>
+              <option label="32623">grey</option>
+              <option label="32624">cyan</option>
+              <option label="32625">green</option>
+              <option label="32626">orange</option>
+              <option label="32627">pink</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>32612</heading>
+          </control>
+        </setting>
+        <setting id="source_italic" type="boolean" label="32613" help="32936">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="subtitle_background" type="boolean" label="32614" help="32615">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="bilingual">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="2" label="32630">
+        <setting id="remove_sdh" type="boolean" label="32631" help="32632">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+    </category>
+    <category id="online" label="32400" help="">
+      <group id="1" label="32401">
+        <setting id="online_enabled" type="boolean" label="32402" help="32403">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="search_memory" type="integer" label="32810" help="32820">
+          <level>0</level>
+          <default>30</default>
+          <constraints>
+            <options>
+              <option label="32811">0</option>
+              <option label="32812">5</option>
+              <option label="32813">15</option>
+              <option label="32814">30</option>
+              <option label="32815">60</option>
+              <option label="32816">120</option>
+              <option label="32817">360</option>
+              <option label="32818">720</option>
+              <option label="32819">1440</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="online_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="integer">
+            <heading>32810</heading>
+          </control>
+        </setting>
+        <setting id="presearch" type="boolean" label="32781" help="32782">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="online_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="include_other_addons" type="boolean" label="32532" help="32533">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="source_failures" type="integer" label="33192" help="33193">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>20</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+        </setting>
+        <setting id="test_sources" type="action" label="32534" help="32535">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_sources)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="sources_set_aside" type="action" label="33210" help="33212">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,sources_set_aside)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="prefer_no_hi" type="boolean" label="32404" help="32405">
+          <level>1</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="2" label="32406">
+        <setting id="os_username" type="string" label="32409" help="32416">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32409</heading>
+          </control>
+        </setting>
+        <setting id="os_password" type="string" label="32415" help="32416">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32415</heading>
+            <hidden>true</hidden>
+          </control>
+        </setting>
+        <setting id="os_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,opensubtitles)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="os_limit_info" type="action" label="33234" help="33235">
+          <level>0</level>
+          <enable>false</enable>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,sources)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="3" label="32417">
+        <setting id="subdl_api_key" type="string" label="32407" help="32418">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32407</heading>
+            <hidden>true</hidden>
+          </control>
+        </setting>
+        <setting id="subdl_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,subdl)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="!is" setting="subdl_api_key"></condition>
+            </dependency>
+          </dependencies>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="7" label="32725">
+        <setting id="subsource_api_key" type="string" label="32407" help="32726">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32407</heading>
+            <hidden>true</hidden>
+          </control>
+        </setting>
+        <setting id="subsource_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,subsource)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="!is" setting="subsource_api_key"></condition>
+            </dependency>
+          </dependencies>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="9" label="32830">
+        <setting id="yify_enabled" type="boolean" label="32420" help="32831">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="yify_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,yify)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="11" label="32855">
+        <setting id="subztv_enabled" type="boolean" label="32420" help="32856">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="subztv_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,subztv)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="10" label="32850">
+        <setting id="osorg_enabled" type="boolean" label="32420" help="32851">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="osorg_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,opensubtitles_org)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="5" label="32422">
+        <setting id="gestdown_enabled" type="boolean" label="32420" help="32423">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="gestdown_test" type="action" label="32032" help="32425">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,gestdown)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+          <group id="6" label="32711">
+        <setting id="bsplayer_enabled" type="boolean" label="32420" help="32712">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="bsplayer_test" type="action" label="32032" help="32712">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_provider,bsplayer)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="ai" label="33000" help="">
+      <group id="2" label="33162">
+        <setting id="gemini_enabled" type="boolean" label="33159" help="33032">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="gemini_api_key" type="string" label="32075" help="33032" parent="gemini_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="gemini_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="gemini_test" type="action" label="32032" help="32033" parent="gemini_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,gemini)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="gemini_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="gemini_model" type="string" label="32063" help="33050" parent="gemini_enabled">
+          <level>0</level>
+          <default>gemini-flash-lite-latest</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="gemini_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="gemini_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="gemini_choose_model" type="action" label="33089" help="33090" parent="gemini_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,gemini)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="gemini_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="gemini_priority" type="integer" label="33007" help="33051" parent="gemini_enabled">
+          <level>0</level>
+          <default>3</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="gemini_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="3" label="33174">
+        <setting id="groq_enabled" type="boolean" label="33159" help="33044">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="groq_api_key" type="string" label="32075" help="33044" parent="groq_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="groq_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="groq_test" type="action" label="32032" help="32033" parent="groq_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,groq)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="groq_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="groq_model" type="string" label="32063" help="33050" parent="groq_enabled">
+          <level>0</level>
+          <default>openai/gpt-oss-120b</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="groq_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="groq_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="groq_choose_model" type="action" label="33089" help="33090" parent="groq_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,groq)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="groq_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="groq_priority" type="integer" label="33007" help="33051" parent="groq_enabled">
+          <level>0</level>
+          <default>17</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="groq_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="4" label="33176">
+        <setting id="openrouter_enabled" type="boolean" label="33159" help="33046">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="openrouter_api_key" type="string" label="32075" help="33046" parent="openrouter_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="openrouter_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="openrouter_test" type="action" label="32032" help="32033" parent="openrouter_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,openrouter)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="openrouter_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="openrouter_model" type="string" label="32063" help="33050" parent="openrouter_enabled">
+          <level>0</level>
+          <default>google/gemma-4-31b-it:free</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="openrouter_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="openrouter_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="openrouter_choose_model" type="action" label="33089" help="33090" parent="openrouter_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,openrouter)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="openrouter_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="openrouter_priority" type="integer" label="33007" help="33051" parent="openrouter_enabled">
+          <level>0</level>
+          <default>19</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="openrouter_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="5" label="33181">
+        <setting id="glm_enabled" type="boolean" label="33159" help="33075">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="glm_api_key" type="string" label="32075" help="33075" parent="glm_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="glm_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="glm_test" type="action" label="32032" help="32033" parent="glm_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,glm)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="glm_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="glm_model" type="string" label="32063" help="33050" parent="glm_enabled">
+          <level>0</level>
+          <default>glm-4.5-flash</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="glm_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="glm_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="glm_choose_model" type="action" label="33089" help="33090" parent="glm_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,glm)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="glm_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="glm_priority" type="integer" label="33007" help="33051" parent="glm_enabled">
+          <level>0</level>
+          <default>20</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="glm_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="6" label="33182">
+        <setting id="nvidia_enabled" type="boolean" label="33159" help="33133">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="nvidia_api_key" type="string" label="32075" help="33133" parent="nvidia_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="nvidia_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="nvidia_test" type="action" label="32032" help="32033" parent="nvidia_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,nvidia)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="nvidia_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="nvidia_model" type="string" label="32063" help="33050" parent="nvidia_enabled">
+          <level>0</level>
+          <default>nvidia/nemotron-3.5-super-vl-120b-a12b</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="nvidia_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="nvidia_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="nvidia_choose_model" type="action" label="33089" help="33090" parent="nvidia_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,nvidia)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="nvidia_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="nvidia_priority" type="integer" label="33007" help="33051" parent="nvidia_enabled">
+          <level>0</level>
+          <default>21</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="nvidia_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="7" label="33183">
+        <setting id="cloudflare_enabled" type="boolean" label="33159" help="33134">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cloudflare_api_key" type="string" label="32075" help="33134" parent="cloudflare_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cloudflare_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cloudflare_account_id" type="string" label="33136" help="33137" parent="cloudflare_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>33136</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cloudflare_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cloudflare_test" type="action" label="32032" help="32033" parent="cloudflare_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,cloudflare)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cloudflare_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cloudflare_model" type="string" label="32063" help="33050" parent="cloudflare_enabled">
+          <level>0</level>
+          <default>@cf/mistralai/mistral-small-3.1-24b-instruct</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cloudflare_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="cloudflare_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cloudflare_choose_model" type="action" label="33089" help="33090" parent="cloudflare_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,cloudflare)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cloudflare_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cloudflare_priority" type="integer" label="33007" help="33051" parent="cloudflare_enabled">
+          <level>0</level>
+          <default>22</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cloudflare_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="8" label="33184">
+        <setting id="ovh_enabled" type="boolean" label="33159" help="33135">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="ovh_api_key" type="string" label="32065" help="33138" parent="ovh_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32065</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_test" type="action" label="32032" help="32033" parent="ovh_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,ovh)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_model" type="string" label="32063" help="33050" parent="ovh_enabled">
+          <level>0</level>
+          <default>Mistral-Small-3.2-24B-Instruct-2506</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="ovh_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_choose_model" type="action" label="33089" help="33090" parent="ovh_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,ovh)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_priority" type="integer" label="33007" help="33051" parent="ovh_enabled">
+          <level>0</level>
+          <default>23</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="9" label="33160">
+        <setting id="claude_enabled" type="boolean" label="33159" help="33030">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="claude_api_key" type="string" label="32075" help="33030" parent="claude_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="claude_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="claude_test" type="action" label="32032" help="32033" parent="claude_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,claude)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="claude_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="claude_model" type="string" label="32063" help="33050" parent="claude_enabled">
+          <level>0</level>
+          <default>claude-opus-5-5</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="claude_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="claude_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="claude_choose_model" type="action" label="33089" help="33090" parent="claude_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,claude)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="claude_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="claude_priority" type="integer" label="33007" help="33051" parent="claude_enabled">
+          <level>0</level>
+          <default>1</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="claude_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="10" label="33161">
+        <setting id="oai_enabled" type="boolean" label="33159" help="33031">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="oai_api_key" type="string" label="32075" help="33031" parent="oai_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="oai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="oai_test" type="action" label="32032" help="32033" parent="oai_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,openai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="oai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="oai_model" type="string" label="32063" help="33050" parent="oai_enabled">
+          <level>0</level>
+          <default>gpt-4o-mini</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="oai_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="oai_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="oai_choose_model" type="action" label="33089" help="33090" parent="oai_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,openai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="oai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="oai_priority" type="integer" label="33007" help="33051" parent="oai_enabled">
+          <level>0</level>
+          <default>2</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="oai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="11" label="33163">
+        <setting id="deepseek_enabled" type="boolean" label="33159" help="33033">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="deepseek_api_key" type="string" label="32075" help="33033" parent="deepseek_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepseek_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="deepseek_test" type="action" label="32032" help="32033" parent="deepseek_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,deepseek)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepseek_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="deepseek_model" type="string" label="32063" help="33050" parent="deepseek_enabled">
+          <level>0</level>
+          <default>deepseek-chat</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepseek_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="deepseek_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="deepseek_choose_model" type="action" label="33089" help="33090" parent="deepseek_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,deepseek)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepseek_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="deepseek_priority" type="integer" label="33007" help="33051" parent="deepseek_enabled">
+          <level>0</level>
+          <default>4</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepseek_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="12" label="33164">
+        <setting id="mistral_enabled" type="boolean" label="33159" help="33034">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mistral_api_key" type="string" label="32075" help="33034" parent="mistral_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mistral_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mistral_test" type="action" label="32032" help="32033" parent="mistral_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,mistral)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mistral_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mistral_model" type="string" label="32063" help="33050" parent="mistral_enabled">
+          <level>0</level>
+          <default>mistral-small-latest</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mistral_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="mistral_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mistral_choose_model" type="action" label="33089" help="33090" parent="mistral_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,mistral)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mistral_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mistral_priority" type="integer" label="33007" help="33051" parent="mistral_enabled">
+          <level>0</level>
+          <default>5</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mistral_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="13" label="33165">
+        <setting id="xai_enabled" type="boolean" label="33159" help="33035">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="xai_api_key" type="string" label="32075" help="33035" parent="xai_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="xai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="xai_test" type="action" label="32032" help="32033" parent="xai_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,xai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="xai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="xai_model" type="string" label="32063" help="33050" parent="xai_enabled">
+          <level>0</level>
+          <default>grok-3-mini</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="xai_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="xai_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="xai_choose_model" type="action" label="33089" help="33090" parent="xai_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,xai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="xai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="xai_priority" type="integer" label="33007" help="33051" parent="xai_enabled">
+          <level>0</level>
+          <default>6</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="xai_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="14" label="33179">
+        <setting id="qwen_enabled" type="boolean" label="33159" help="33073">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="qwen_api_key" type="string" label="32075" help="33073" parent="qwen_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="qwen_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="qwen_test" type="action" label="32032" help="32033" parent="qwen_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,qwen)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="qwen_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="qwen_model" type="string" label="32063" help="33050" parent="qwen_enabled">
+          <level>0</level>
+          <default>qwen-plus</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="qwen_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="qwen_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="qwen_choose_model" type="action" label="33089" help="33090" parent="qwen_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,qwen)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="qwen_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="qwen_priority" type="integer" label="33007" help="33051" parent="qwen_enabled">
+          <level>0</level>
+          <default>7</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="qwen_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="15" label="33180">
+        <setting id="kimi_enabled" type="boolean" label="33159" help="33074">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="kimi_api_key" type="string" label="32075" help="33074" parent="kimi_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="kimi_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="kimi_test" type="action" label="32032" help="32033" parent="kimi_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,kimi)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="kimi_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="kimi_model" type="string" label="32063" help="33050" parent="kimi_enabled">
+          <level>0</level>
+          <default>kimi-latest</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="kimi_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="kimi_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="kimi_choose_model" type="action" label="33089" help="33090" parent="kimi_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,kimi)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="kimi_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="kimi_priority" type="integer" label="33007" help="33051" parent="kimi_enabled">
+          <level>0</level>
+          <default>8</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="kimi_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="16" label="33166">
+        <setting id="together_enabled" type="boolean" label="33159" help="33036">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="together_api_key" type="string" label="32075" help="33036" parent="together_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="together_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="together_test" type="action" label="32032" help="32033" parent="together_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,together)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="together_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="together_model" type="string" label="32063" help="33050" parent="together_enabled">
+          <level>0</level>
+          <default>meta-llama/Llama-3.3-70B-Instruct-Turbo</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="together_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="together_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="together_choose_model" type="action" label="33089" help="33090" parent="together_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,together)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="together_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="together_priority" type="integer" label="33007" help="33051" parent="together_enabled">
+          <level>0</level>
+          <default>9</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="together_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="17" label="33167">
+        <setting id="custom_enabled" type="boolean" label="33159" help="33037">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="custom_api_key" type="string" label="32075" help="33037" parent="custom_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="custom_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="custom_url" type="string" label="33006" help="33009" parent="custom_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>33006</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="custom_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="custom_test" type="action" label="32032" help="32033" parent="custom_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,custom)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="custom_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="custom_model" type="string" label="32063" help="33050" parent="custom_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="custom_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="custom_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="custom_choose_model" type="action" label="33089" help="33090" parent="custom_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,custom)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="custom_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="custom_priority" type="integer" label="33007" help="33051" parent="custom_enabled">
+          <level>0</level>
+          <default>10</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="custom_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="18" label="33175">
+        <setting id="cerebras_enabled" type="boolean" label="33159" help="33045">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cerebras_api_key" type="string" label="32075" help="33045" parent="cerebras_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cerebras_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cerebras_test" type="action" label="32032" help="32033" parent="cerebras_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,cerebras)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cerebras_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cerebras_model" type="string" label="32063" help="33050" parent="cerebras_enabled">
+          <level>0</level>
+          <default>llama-3.3-70b</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cerebras_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="cerebras_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cerebras_choose_model" type="action" label="33089" help="33090" parent="cerebras_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,cerebras)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cerebras_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="cerebras_priority" type="integer" label="33007" help="33051" parent="cerebras_enabled">
+          <level>0</level>
+          <default>18</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="cerebras_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="23" label="33185">
+        <setting id="siliconflow_enabled" type="boolean" label="33159" help="33187">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="siliconflow_api_key" type="string" label="32075" help="33187" parent="siliconflow_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="siliconflow_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="siliconflow_test" type="action" label="32032" help="32033" parent="siliconflow_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,siliconflow)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="siliconflow_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="siliconflow_model" type="string" label="32063" help="33050" parent="siliconflow_enabled">
+          <level>0</level>
+          <default>deepseek-ai/DeepSeek-V4.1-Flash</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="siliconflow_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="siliconflow_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="siliconflow_choose_model" type="action" label="33089" help="33090" parent="siliconflow_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,siliconflow)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="siliconflow_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="siliconflow_priority" type="integer" label="33007" help="33051" parent="siliconflow_enabled">
+          <level>0</level>
+          <default>26</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="siliconflow_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="19" label="33170">
+        <setting id="ollama_enabled" type="boolean" label="33159" help="33040">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="ollama_api_key" type="string" label="32065" help="33085" parent="ollama_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32065</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ollama_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ollama_url" type="string" label="33006" help="33009" parent="ollama_enabled">
+          <level>0</level>
+          <default>http://localhost:11434/v1</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>33006</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ollama_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ollama_test" type="action" label="32032" help="32033" parent="ollama_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,ollama)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ollama_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ollama_model" type="string" label="32063" help="33050" parent="ollama_enabled">
+          <level>0</level>
+          <default>qwen2.5:7b</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ollama_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="ollama_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ollama_choose_model" type="action" label="33089" help="33090" parent="ollama_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,ollama)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ollama_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ollama_priority" type="integer" label="33007" help="33051" parent="ollama_enabled">
+          <level>0</level>
+          <default>13</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ollama_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="20" label="33171">
+        <setting id="lmstudio_enabled" type="boolean" label="33159" help="33041">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="lmstudio_api_key" type="string" label="32065" help="33085" parent="lmstudio_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32065</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="lmstudio_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="lmstudio_url" type="string" label="33006" help="33009" parent="lmstudio_enabled">
+          <level>0</level>
+          <default>http://localhost:1234/v1</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>33006</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="lmstudio_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="lmstudio_test" type="action" label="32032" help="32033" parent="lmstudio_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,lmstudio)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="lmstudio_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="lmstudio_model" type="string" label="32063" help="33050" parent="lmstudio_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="lmstudio_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="lmstudio_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="lmstudio_choose_model" type="action" label="33089" help="33090" parent="lmstudio_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,lmstudio)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="lmstudio_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="lmstudio_priority" type="integer" label="33007" help="33051" parent="lmstudio_enabled">
+          <level>0</level>
+          <default>14</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="lmstudio_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="21" label="32090">
+        <setting id="llm_batch_size" type="integer" label="32091" help="32092">
+          <level>1</level>
+          <default>80</default>
+          <constraints>
+            <minimum>20</minimum>
+            <step>10</step>
+            <maximum>200</maximum>
+          </constraints>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="llm_send_media_info" type="boolean" label="32093" help="32094">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="22" label="33055">
+        <setting id="ai_test_all" type="action" label="33053" help="33054">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_services,ai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="ai_set_aside" type="action" label="33200" help="33201">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,set_aside,ai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="services" label="32001" help="">
+      <group id="2" label="33172">
+        <setting id="google_enabled" type="boolean" label="33159" help="33042">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="google_priority" type="integer" label="33007" help="33051" parent="google_enabled">
+          <level>0</level>
+          <default>15</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="google_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="google_test" type="action" label="32032" help="32033" parent="google_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,google)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="google_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="3" label="33173">
+        <setting id="mozhi_enabled" type="boolean" label="33159" help="33043">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mozhi_priority" type="integer" label="33007" help="33051" parent="mozhi_enabled">
+          <level>0</level>
+          <default>16</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mozhi_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mozhi_test" type="action" label="32032" help="32033" parent="mozhi_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,mozhi)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mozhi_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="4" label="33178">
+        <setting id="mymemory_enabled" type="boolean" label="33159" help="33048">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="mymemory_email" type="string" label="32056" help="32057" parent="mymemory_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32056</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mymemory_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mymemory_priority" type="integer" label="33007" help="33051" parent="mymemory_enabled">
+          <level>0</level>
+          <default>25</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mymemory_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="mymemory_test" type="action" label="32032" help="32033" parent="mymemory_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,mymemory)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="mymemory_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="5" label="33168">
+        <setting id="deepl_enabled" type="boolean" label="33159" help="33038">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="deepl_api_key" type="string" label="32041" help="32042" parent="deepl_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32041</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepl_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="deepl_priority" type="integer" label="33007" help="33051" parent="deepl_enabled">
+          <level>0</level>
+          <default>11</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepl_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="deepl_test" type="action" label="32032" help="32033" parent="deepl_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,deepl)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="deepl_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="6" label="33169">
+        <setting id="azure_enabled" type="boolean" label="33159" help="33039">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="azure_api_key" type="string" label="32721" help="32722" parent="azure_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32721</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="azure_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="azure_region" type="string" label="32723" help="32724" parent="azure_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32723</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="azure_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="azure_priority" type="integer" label="33007" help="33051" parent="azure_enabled">
+          <level>0</level>
+          <default>12</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="azure_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="azure_test" type="action" label="32032" help="32033" parent="azure_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,azure)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="azure_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="7" label="33177">
+        <setting id="libretranslate_enabled" type="boolean" label="33159" help="33047">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="libretranslate_url" type="string" label="32073" help="32059" parent="libretranslate_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32073</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="libretranslate_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="libretranslate_api_key" type="string" label="32065" help="32059" parent="libretranslate_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32065</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="libretranslate_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="libretranslate_priority" type="integer" label="33007" help="33051" parent="libretranslate_enabled">
+          <level>0</level>
+          <default>24</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="libretranslate_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="libretranslate_test" type="action" label="32032" help="32033" parent="libretranslate_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,libretranslate)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="libretranslate_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
+      <group id="8" label="33055">
+        <setting id="services_test_all" type="action" label="33053" help="33054">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test_services,services)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="services_set_aside" type="action" label="33200" help="33201">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,set_aside,services)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="context_cards" label="33300" help="">
+      <group id="1" label="33300">
+        <setting id="cards_enabled" type="boolean" label="33303" help="33304">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_auto" type="boolean" label="33359" help="33360">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_now" type="action" label="33335" help="33336">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,cards_now)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_cards" type="action" label="33337" help="33338">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,cards)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="2" label="33408">
+        <setting id="cards_sources_info" type="action" label="33414" help="33415">
+          <level>0</level>
+          <enable>false</enable>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,cards)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="cards_as_is" type="boolean" label="33323" help="33324">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_embedded" type="boolean" label="33371" help="33372">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="3" label="33409">
+        <setting id="cards_service" type="string" label="33305" help="33306">
+          <level>0</level>
+          <default>ovh</default>
+          <constraints>
+            <options>
+              <option label="32019">auto</option>
+              <option label="33010">claude</option>
+              <option label="33011">openai</option>
+              <option label="33012">gemini</option>
+              <option label="33013">deepseek</option>
+              <option label="33014">mistral</option>
+              <option label="33015">xai</option>
+              <option label="33070">qwen</option>
+              <option label="33071">kimi</option>
+              <option label="33016">together</option>
+              <option label="33024">groq</option>
+              <option label="33025">cerebras</option>
+              <option label="33026">openrouter</option>
+              <option label="33072">glm</option>
+              <option label="33130">nvidia</option>
+              <option label="33131">cloudflare</option>
+              <option label="33132">ovh</option>
+              <option label="33186">siliconflow</option>
+              <option label="33020">ollama</option>
+              <option label="33021">lmstudio</option>
+              <option label="33017">custom</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33305</heading>
+          </control>
+        </setting>
+        <setting id="cards_backup" type="string" label="33397" help="33398">
+          <level>0</level>
+          <default>none</default>
+          <constraints>
+            <options>
+              <option label="32018">none</option>
+              <option label="33010">claude</option>
+              <option label="33011">openai</option>
+              <option label="33012">gemini</option>
+              <option label="33013">deepseek</option>
+              <option label="33014">mistral</option>
+              <option label="33015">xai</option>
+              <option label="33070">qwen</option>
+              <option label="33071">kimi</option>
+              <option label="33016">together</option>
+              <option label="33024">groq</option>
+              <option label="33025">cerebras</option>
+              <option label="33026">openrouter</option>
+              <option label="33072">glm</option>
+              <option label="33130">nvidia</option>
+              <option label="33131">cloudflare</option>
+              <option label="33132">ovh</option>
+              <option label="33186">siliconflow</option>
+              <option label="33020">ollama</option>
+              <option label="33021">lmstudio</option>
+              <option label="33017">custom</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33397</heading>
+          </control>
+        </setting>
+      </group>
+      <group id="4" label="33410">
+        <setting id="cards_language" type="string" label="33402" help="33403">
+          <level>0</level>
+          <default>auto</default>
+          <constraints>
+            <options>
+              <option label="33404">auto</option>
+              <option label="32100">en</option>
+              <option label="32101">fr</option>
+              <option label="32102">es</option>
+              <option label="32103">pt-BR</option>
+              <option label="32104">pt-PT</option>
+              <option label="32105">de</option>
+              <option label="32106">it</option>
+              <option label="32107">nl</option>
+              <option label="32108">ru</option>
+              <option label="32109">pl</option>
+              <option label="32110">tr</option>
+              <option label="32111">ar</option>
+              <option label="32112">zh-CN</option>
+              <option label="32113">zh-TW</option>
+              <option label="32114">ja</option>
+              <option label="32115">ko</option>
+              <option label="32116">hi</option>
+              <option label="32117">id</option>
+              <option label="32118">vi</option>
+              <option label="32119">th</option>
+              <option label="32120">uk</option>
+              <option label="32121">ro</option>
+              <option label="32122">el</option>
+              <option label="32123">cs</option>
+              <option label="32124">hu</option>
+              <option label="32125">sv</option>
+              <option label="32126">da</option>
+              <option label="32127">nb</option>
+              <option label="32128">fi</option>
+              <option label="32129">he</option>
+              <option label="32130">fa</option>
+              <option label="32131">bg</option>
+              <option label="32132">hr</option>
+              <option label="32133">sr</option>
+              <option label="32134">sk</option>
+              <option label="32135">sl</option>
+              <option label="32136">lt</option>
+              <option label="32137">lv</option>
+              <option label="32138">et</option>
+              <option label="32139">ms</option>
+              <option label="32140">tl</option>
+              <option label="32141">bn</option>
+              <option label="32142">ur</option>
+              <option label="32143">ta</option>
+              <option label="32144">te</option>
+              <option label="32145">ca</option>
+              <option label="32146">sw</option>
+              <option label="32147">bs</option>
+              <option label="32148">sq</option>
+              <option label="32149">mk</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33402</heading>
+          </control>
+        </setting>
+        <setting id="cards_level" type="string" label="33308" help="33309">
+          <level>0</level>
+          <default>intermediate</default>
+          <constraints>
+            <options>
+              <option label="33310">beginner</option>
+              <option label="33311">intermediate</option>
+              <option label="33312">advanced</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33308</heading>
+          </control>
+        </setting>
+        <setting id="cards_density" type="string" label="33313" help="33314">
+          <level>0</level>
+          <default>normal</default>
+          <constraints>
+            <options>
+              <option label="33315">few</option>
+              <option label="33316">normal</option>
+              <option label="33317">many</option>
+              <option label="33387">max</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33313</heading>
+          </control>
+        </setting>
+        <setting id="cards_same_language" type="boolean" label="33438" help="33439">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="5" label="33347">
+        <setting id="cards_idiom" type="boolean" label="33318" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_culture" type="boolean" label="33319" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_wordplay" type="boolean" label="33320" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_register" type="boolean" label="33321" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_phrasal" type="boolean" label="33376" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_vocabulary" type="boolean" label="33377" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_false_friend" type="boolean" label="33378" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_spoken" type="boolean" label="33379" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_crude" type="boolean" label="33380" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_grammar" type="boolean" label="33381" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_humour" type="boolean" label="33382" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_archaic" type="boolean" label="33383" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_names" type="boolean" label="33384" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_variant" type="boolean" label="33385" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_proverb" type="boolean" label="33386" help="33322">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="6" label="33411">
+        <setting id="cards_display" type="string" label="33416" help="33420">
+          <level>0</level>
+          <default>card</default>
+          <constraints>
+            <options>
+              <option label="33417">card</option>
+              <option label="33418">star</option>
+              <option label="33419">both</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33416</heading>
+          </control>
+        </setting>
+        <setting id="cards_progress" type="string" label="33348" help="33349">
+          <level>0</level>
+          <default>first</default>
+          <constraints>
+            <options>
+              <option label="33361">first</option>
+              <option label="33350">bar</option>
+              <option label="33351">notify</option>
+              <option label="33352">off</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33348</heading>
+          </control>
+        </setting>
+        <setting id="cards_early" type="boolean" label="33393" help="33394">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="7" label="33412">
+        <setting id="cards_pause_panel" type="boolean" label="33362" help="33364">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_pause_shown_only" type="boolean" label="33405" help="33406">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <and>
+                <condition operator="is" setting="cards_enabled">true</condition>
+                <condition operator="is" setting="cards_pause_panel">true</condition>
+              </and>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+      </group>
+      <group id="8" label="33413">
+        <setting id="cards_seconds" type="integer" label="33325" help="33326">
+          <level>0</level>
+          <default>7</default>
+          <constraints>
+            <minimum>4</minimum>
+            <step>1</step>
+            <maximum>15</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="cards_position" type="string" label="33327" help="33330">
+          <level>0</level>
+          <default>right</default>
+          <constraints>
+            <options>
+              <option label="33328">right</option>
+              <option label="33329">left</option>
+            </options>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="list" format="string">
+            <heading>33327</heading>
+          </control>
+        </setting>
+        <setting id="cards_size" type="integer" label="33331" help="33332">
+          <level>0</level>
+          <default>100</default>
+          <constraints>
+            <minimum>60</minimum>
+            <step>5</step>
+            <maximum>140</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="cards_opacity" type="integer" label="33333" help="33334">
+          <level>0</level>
+          <default>70</default>
+          <constraints>
+            <minimum>0</minimum>
+            <step>5</step>
+            <maximum>95</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="slider" format="integer">
+            <popup>false</popup>
+          </control>
+        </setting>
+        <setting id="cards_version" type="integer" label="33052" help="33052">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="integer">
+            <heading>33052</heading>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="advanced" label="32002" help="">
+      <group id="1" label="32050">
+        <setting id="cache_enabled" type="boolean" label="32051" help="32055">
+          <level>1</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="history" type="action" label="32536" help="32537">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,history)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="usage" type="action" label="32640" help="32641">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,usage)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="clear_cache" type="action" label="32052" help="32873">
+          <level>1</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,clear_cache)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+      <group id="2" label="32002">
+        <setting id="debug" type="boolean" label="32053" help="32054">
+          <level>1</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="openai_preset" type="string" label="32071" help="32072">
+          <level>0</level>
+          <default>groq</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="string">
+            <heading>32071</heading>
+          </control>
+        </setting>
+        <setting id="openai_base_url" type="string" label="32073" help="32074">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="string">
+            <heading>32073</heading>
+          </control>
+        </setting>
+        <setting id="openai_api_key" type="string" label="32075" help="32076">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="string">
+            <heading>32075</heading>
+          </control>
+        </setting>
+        <setting id="openai_model" type="string" label="32063" help="32077">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+        </setting>
+        <setting id="services_version" type="integer" label="33052" help="33052">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="integer">
+            <heading>33052</heading>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="help" label="32899" help="">
+      <group id="1" label="32899">
+        <setting id="help_start" type="action" label="32900" help="32901">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,start)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_results" type="action" label="32903" help="32904">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,results)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_languages" type="action" label="32906" help="32907">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,languages)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_engines" type="action" label="32909" help="32910">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,engines)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_ai" type="action" label="33100" help="33122">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,ai)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_limits" type="action" label="33223" help="33224">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,limits)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_sources" type="action" label="32912" help="32913">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,sources)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_bilingual" type="action" label="32915" help="32916">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,bilingual)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_ear_page" type="action" label="33486" help="33488">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,ear)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="help_trouble" type="action" label="32918" help="32919">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,trouble)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+  </section>
 </settings>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SubTranslate: messages during playback (0.37.0~beta10). Drawn by Kodi whatever the skin (some skins hide Kodi's
+     notifications during playback). Kodi makes every Python dialog modal: the box gives the keys back to the video
+     (kodi/toast.py). No closing animation: Kodi drops the keys while a modal dialog closes. -->
+<window>
+  <coordinates>
+    <left>0</left>
+    <top>0</top>
+  </coordinates>
+  <controls>
+    <control type="group">
+      <left>30</left>
+      <top>96</top>
+      <animation effect="fade" time="200">WindowOpen</animation>
+      <!-- beta15 (user request): as wide as its text. A button sizes itself to its label (auto width) and draws
+           its background behind it; checked in Kodi 20, also when the text changes. -->
+      <control type="button" id="100">
+        <left>0</left>
+        <top>0</top>
+        <width min="120" max="1400">auto</width>
+        <height>50</height>
+        <font>font12</font>
+        <textcolor>FFFFCC33</textcolor>
+        <focusedcolor>FFFFCC33</focusedcolor>
+        <disabledcolor>FFFFCC33</disabledcolor>
+        <textoffsetx>22</textoffsetx>
+        <aligny>center</aligny>
+        <texturefocus colordiffuse="E0101820">white.png</texturefocus>
+        <texturenofocus colordiffuse="E0101820">white.png</texturenofocus>
+        <label>$INFO[Window.Property(text)]</label>
+      </control>
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>6</width>
+        <height>50</height>
+        <texture colordiffuse="FFFFCC33">white.png</texture>
+      </control>
+    </control>
+  </controls>
+</window>

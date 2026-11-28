@@ -1,0 +1,3260 @@
+# Kodi Media Center language file
+# Addon Name: Opensubtitles and more
+# Addon id: service.subtitles.opensubtitles_by_opensubtitles
+# Addon Provider: McFL7
+msgid ""
+msgstr ""
+"Project-Id-Version: Opensubtitles and more\n"
+"Language: pl_PL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr "Ogólne"
+
+msgctxt "#32001"
+msgid "Translation services"
+msgstr "Usługi tłumaczeniowe"
+
+msgctxt "#32002"
+msgid "Advanced"
+msgstr "Zaawansowane"
+
+msgctxt "#32003"
+msgid "Languages"
+msgstr "Języki"
+
+msgctxt "#32004"
+msgid "Translated subtitle"
+msgstr "Przetłumaczone napisy"
+
+msgctxt "#32005"
+msgid "Translation"
+msgstr "Tłumaczenie"
+
+msgctxt "#32010"
+msgid "Translate into"
+msgstr "Tłumacz na"
+
+msgctxt "#32011"
+msgid "The language the subtitles are translated into. \"Automatic\": Kodi's preferred subtitle language."
+msgstr "Język, na który tłumaczone są napisy. \"Automatycznie\": preferowany język napisów w Kodi."
+
+
+
+msgctxt "#32014"
+msgid "Translation service"
+msgstr "Usługa tłumaczenia"
+
+msgctxt "#32015"
+msgid "The service that translates. Google Translate works without setup; the others need a free key."
+msgstr "Usługa, która tłumaczy. Tłumacz Google działa bez ustawień; inne wymagają darmowego klucza."
+
+msgctxt "#32016"
+msgid "Backup service"
+msgstr "Usługa zapasowa"
+
+msgctxt "#32017"
+msgid "Takes over when the main service does not answer."
+msgstr "Przejmuje, gdy główna usługa nie odpowiada."
+
+msgctxt "#32018"
+msgid "None"
+msgstr "Brak"
+
+msgctxt "#32019"
+msgid "Automatic"
+msgstr "Automatycznie"
+
+msgctxt "#32021"
+msgid "Maximum length of a line (characters)"
+msgstr "Maksymalna długość linii (znaki)"
+
+msgctxt "#32022"
+msgid "Spread the translated text over the lines"
+msgstr "Rozkładaj przetłumaczony tekst na linie"
+
+msgctxt "#32023"
+msgid "Also save a copy next to the video"
+msgstr "Zapisz też kopię obok wideo"
+
+msgctxt "#32024"
+msgid "Notify when the translation is ready"
+msgstr "Powiadom, gdy tłumaczenie będzie gotowe"
+
+msgctxt "#32025"
+msgid "Also saves the translated subtitle in the video folder, for your other Kodi devices."
+msgstr "Zapisuje też przetłumaczone napisy w folderze wideo, dla Twoich innych urządzeń Kodi."
+
+msgctxt "#32026"
+msgid "Balanced lines of at most this length, two lines per subtitle when possible."
+msgstr "Wyrównane linie o tej maksymalnej długości, w miarę możliwości dwie linie na napis."
+
+msgctxt "#32030"
+msgid "Google Translate (free, no key)"
+msgstr "Google Translate (darmowy, bez klucza)"
+
+msgctxt "#32031"
+msgid "Free and without setup. Unofficial service: Google may slow it down temporarily."
+msgstr "Darmowy i bez konfiguracji. Usługa nieoficjalna: Google może ją czasowo spowolnić."
+
+msgctxt "#32032"
+msgid "Test connection"
+msgstr "Testuj połączenie"
+
+msgctxt "#32033"
+msgid "Checks that the service answers, with a small translation."
+msgstr "Sprawdza małym tłumaczeniem, czy usługa odpowiada."
+
+msgctxt "#32040"
+msgid "DeepL"
+msgstr "DeepL"
+
+msgctxt "#32041"
+msgid "API key"
+msgstr "Klucz API"
+
+msgctxt "#32042"
+msgid "Create a DeepL API Free account (500,000 characters a month). Free keys end with \":fx\"."
+msgstr "Załóż konto DeepL API Free (500 000 znaków miesięcznie). Darmowe klucze kończą się na \":fx\"."
+
+msgctxt "#32043"
+msgid "Formal or informal \"you\""
+msgstr "Forma grzecznościowa lub potoczna"
+
+msgctxt "#32044"
+msgid "Default"
+msgstr "Domyślna"
+
+msgctxt "#32045"
+msgid "More formal"
+msgstr "Bardziej formalna"
+
+msgctxt "#32046"
+msgid "Less formal"
+msgstr "Mniej formalna"
+
+msgctxt "#32047"
+msgid "Formal or informal \"you\", for languages that have both. DeepL and AI services only."
+msgstr "Forma grzecznościowa lub potoczna, w językach, które je rozróżniają. Tylko DeepL i usługi AI."
+
+msgctxt "#32049"
+msgid "MyMemory (free, no key)"
+msgstr "MyMemory (darmowy, bez klucza)"
+
+msgctxt "#32050"
+msgid "Translations kept"
+msgstr "Zachowane tłumaczenia"
+
+msgctxt "#32051"
+msgid "Keep the translations"
+msgstr "Zachowuj tłumaczenia"
+
+msgctxt "#32052"
+msgid "Delete the translations kept"
+msgstr "Usuń zachowane tłumaczenia"
+
+msgctxt "#32053"
+msgid "Detailed log (to report a problem)"
+msgstr "Szczegółowy dziennik (do zgłaszania problemów)"
+
+msgctxt "#32054"
+msgid "To report a problem: more details in Kodi's log (never your keys)."
+msgstr "Aby zgłosić problem: więcej szczegółów w dzienniku Kodi (nigdy Twoje klucze)."
+
+msgctxt "#32055"
+msgid "A subtitle already translated with the same settings is reused instantly."
+msgstr "Napisy już przetłumaczone z tymi samymi ustawieniami są używane ponownie od razu."
+
+msgctxt "#32056"
+msgid "E-mail (optional)"
+msgstr "E-mail (opcjonalnie)"
+
+msgctxt "#32057"
+msgid "Raises the free quota from 5,000 to 50,000 characters a day. Slow."
+msgstr "Podnosi darmowy limit z 5 000 do 50 000 znaków dziennie. Wolne."
+
+msgctxt "#32058"
+msgid "LibreTranslate (self-hosted server)"
+msgstr "LibreTranslate (własny serwer)"
+
+msgctxt "#32059"
+msgid "Address of the server, for example http://192.168.1.10:5000."
+msgstr "Adres serwera, na przykład http://192.168.1.10:5000."
+
+msgctxt "#32060"
+msgid "Gemini (Google AI, free tier)"
+msgstr "Gemini (Google AI, darmowy limit)"
+
+msgctxt "#32061"
+msgid "Gemini API key"
+msgstr "Klucz API Gemini"
+
+msgctxt "#32062"
+msgid "Your own free key, created at aistudio.google.com/apikey. The free tier is limited per minute and per day."
+msgstr "Twój własny darmowy klucz, utworzony na aistudio.google.com/apikey. Darmowy limit jest ograniczony na minutę i na dzień."
+
+msgctxt "#32063"
+msgid "Model"
+msgstr "Model"
+
+msgctxt "#32064"
+msgid "Leave empty for gemini-flash-latest (Google's current Flash model)."
+msgstr "Zostaw puste dla gemini-flash-latest (aktualny model Flash od Google)."
+
+msgctxt "#32065"
+msgid "API key (if the server asks for one)"
+msgstr "Klucz API (jeśli serwer go wymaga)"
+
+msgctxt "#32070"
+msgid "AI, OpenAI-compatible (Groq, OpenRouter, Mistral, Ollama...)"
+msgstr "AI zgodne z OpenAI (Groq, OpenRouter, Mistral, Ollama...)"
+
+msgctxt "#32071"
+msgid "OpenAI-compatible service"
+msgstr "Usługa zgodna z OpenAI"
+
+msgctxt "#32072"
+msgid "Groq, OpenRouter, Mistral, Cerebras: free plans with your own key. Ollama / LM Studio: a free AI on a computer at home."
+msgstr "Groq, OpenRouter, Mistral, Cerebras: darmowe plany z własnym kluczem. Ollama / LM Studio: darmowa AI na komputerze w Twoim domu."
+
+msgctxt "#32073"
+msgid "Server address"
+msgstr "Adres serwera"
+
+msgctxt "#32074"
+msgid "Leave empty for the address of the service. Needed for \"Custom\" and for Ollama / LM Studio on another computer."
+msgstr "Zostaw puste dla adresu usługi. Wymagane dla \"Własna\" oraz dla Ollama / LM Studio na innym komputerze."
+
+msgctxt "#32075"
+msgid "API key"
+msgstr "Klucz API"
+
+msgctxt "#32076"
+msgid "Your own key, from the site of the service. Not needed for Ollama / LM Studio."
+msgstr "Twój własny klucz ze strony usługi. Niepotrzebny dla Ollama / LM Studio."
+
+msgctxt "#32077"
+msgid "Leave empty for the advised model. \"Test connection\" lists the available models."
+msgstr "Zostaw puste dla zalecanego modelu. \"Testuj połączenie\" pokazuje dostępne modele."
+
+msgctxt "#32078"
+msgid "Groq"
+msgstr "Groq"
+
+msgctxt "#32079"
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+msgctxt "#32080"
+msgid "Mistral"
+msgstr "Mistral"
+
+msgctxt "#32081"
+msgid "Cerebras"
+msgstr "Cerebras"
+
+msgctxt "#32082"
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+msgctxt "#32083"
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgctxt "#32084"
+msgid "Ollama (local)"
+msgstr "Ollama (lokalnie)"
+
+msgctxt "#32085"
+msgid "LM Studio (local)"
+msgstr "LM Studio (lokalnie)"
+
+msgctxt "#32086"
+msgid "Custom"
+msgstr "Własna"
+
+msgctxt "#32090"
+msgid "AI options"
+msgstr "Opcje AI"
+
+msgctxt "#32091"
+msgid "Lines sent at once"
+msgstr "Linie wysyłane naraz"
+
+msgctxt "#32092"
+msgid "More lines means fewer requests, but each one takes longer."
+msgstr "Więcej linii to mniej zapytań, ale każde trwa dłużej."
+
+msgctxt "#32093"
+msgid "Send the title and synopsis to the AI"
+msgstr "Wysyłaj tytuł i opis do AI"
+
+msgctxt "#32094"
+msgid "Sends the title of the video so the AI picks the right words and tone."
+msgstr "Wysyła tytuł wideo, by AI dobrała właściwe słowa i ton."
+
+msgctxt "#32100"
+msgid "English"
+msgstr "angielski"
+
+msgctxt "#32101"
+msgid "French"
+msgstr "francuski"
+
+msgctxt "#32102"
+msgid "Spanish"
+msgstr "hiszpański"
+
+msgctxt "#32103"
+msgid "Portuguese (Brazil)"
+msgstr "portugalski (Brazylia)"
+
+msgctxt "#32104"
+msgid "Portuguese (Portugal)"
+msgstr "portugalski (Portugalia)"
+
+msgctxt "#32105"
+msgid "German"
+msgstr "niemiecki"
+
+msgctxt "#32106"
+msgid "Italian"
+msgstr "włoski"
+
+msgctxt "#32107"
+msgid "Dutch"
+msgstr "niderlandzki"
+
+msgctxt "#32108"
+msgid "Russian"
+msgstr "rosyjski"
+
+msgctxt "#32109"
+msgid "Polish"
+msgstr "polski"
+
+msgctxt "#32110"
+msgid "Turkish"
+msgstr "turecki"
+
+msgctxt "#32111"
+msgid "Arabic"
+msgstr "arabski"
+
+msgctxt "#32112"
+msgid "Chinese (Simplified)"
+msgstr "chiński (uproszczony)"
+
+msgctxt "#32113"
+msgid "Chinese (Traditional)"
+msgstr "chiński (tradycyjny)"
+
+msgctxt "#32114"
+msgid "Japanese"
+msgstr "japoński"
+
+msgctxt "#32115"
+msgid "Korean"
+msgstr "koreański"
+
+msgctxt "#32116"
+msgid "Hindi"
+msgstr "hindi"
+
+msgctxt "#32117"
+msgid "Indonesian"
+msgstr "indonezyjski"
+
+msgctxt "#32118"
+msgid "Vietnamese"
+msgstr "wietnamski"
+
+msgctxt "#32119"
+msgid "Thai"
+msgstr "tajski"
+
+msgctxt "#32120"
+msgid "Ukrainian"
+msgstr "ukraiński"
+
+msgctxt "#32121"
+msgid "Romanian"
+msgstr "rumuński"
+
+msgctxt "#32122"
+msgid "Greek"
+msgstr "grecki"
+
+msgctxt "#32123"
+msgid "Czech"
+msgstr "czeski"
+
+msgctxt "#32124"
+msgid "Hungarian"
+msgstr "węgierski"
+
+msgctxt "#32125"
+msgid "Swedish"
+msgstr "szwedzki"
+
+msgctxt "#32126"
+msgid "Danish"
+msgstr "duński"
+
+msgctxt "#32127"
+msgid "Norwegian (Bokmal)"
+msgstr "norweski (bokmål)"
+
+msgctxt "#32128"
+msgid "Finnish"
+msgstr "fiński"
+
+msgctxt "#32129"
+msgid "Hebrew"
+msgstr "hebrajski"
+
+msgctxt "#32130"
+msgid "Persian"
+msgstr "perski"
+
+msgctxt "#32131"
+msgid "Bulgarian"
+msgstr "bułgarski"
+
+msgctxt "#32132"
+msgid "Croatian"
+msgstr "chorwacki"
+
+msgctxt "#32133"
+msgid "Serbian"
+msgstr "serbski"
+
+msgctxt "#32134"
+msgid "Slovak"
+msgstr "słowacki"
+
+msgctxt "#32135"
+msgid "Slovenian"
+msgstr "słoweński"
+
+msgctxt "#32136"
+msgid "Lithuanian"
+msgstr "litewski"
+
+msgctxt "#32137"
+msgid "Latvian"
+msgstr "łotewski"
+
+msgctxt "#32138"
+msgid "Estonian"
+msgstr "estoński"
+
+msgctxt "#32139"
+msgid "Malay"
+msgstr "malajski"
+
+msgctxt "#32140"
+msgid "Filipino"
+msgstr "filipiński"
+
+msgctxt "#32141"
+msgid "Bengali"
+msgstr "bengalski"
+
+msgctxt "#32142"
+msgid "Urdu"
+msgstr "urdu"
+
+msgctxt "#32143"
+msgid "Tamil"
+msgstr "tamilski"
+
+msgctxt "#32144"
+msgid "Telugu"
+msgstr "telugu"
+
+msgctxt "#32145"
+msgid "Catalan"
+msgstr "kataloński"
+
+msgctxt "#32146"
+msgid "Swahili"
+msgstr "suahili"
+
+msgctxt "#32147"
+msgid "Bosnian"
+msgstr "bośniacki"
+
+msgctxt "#32148"
+msgid "Albanian"
+msgstr "albański"
+
+msgctxt "#32149"
+msgid "Macedonian"
+msgstr "macedoński"
+
+msgctxt "#32202"
+msgid "Which subtitle should be translated?"
+msgstr "Które napisy przetłumaczyć?"
+
+msgctxt "#32203"
+msgid "Translating to %s..."
+msgstr "Tłumaczenie na %s..."
+
+msgctxt "#32204"
+msgid "%s: %d lines out of %d"
+msgstr "%s: %d z %d linii"
+
+msgctxt "#32207"
+msgid "Translation cancelled."
+msgstr "Tłumaczenie anulowane."
+
+msgctxt "#32210"
+msgid "The key of the service is missing or refused. Check it in the settings."
+msgstr "Brak klucza usługi lub został odrzucony. Sprawdź go w ustawieniach."
+
+msgctxt "#32211"
+msgid "The free quota of the translation service is used up."
+msgstr "Darmowy limit usługi tłumaczenia został wyczerpany."
+
+msgctxt "#32212"
+msgid "The service is busy. Try again in a moment."
+msgstr "Usługa jest przeciążona. Spróbuj za chwilę."
+
+msgctxt "#32213"
+msgid "This service does not translate this language."
+msgstr "Ta usługa nie tłumaczy tego języka."
+
+msgctxt "#32214"
+msgid "No connection. Check your Internet access."
+msgstr "Brak połączenia. Sprawdź dostęp do Internetu."
+
+msgctxt "#32215"
+msgid "This subtitle is already in your language."
+msgstr "Te napisy są już w Twoim języku."
+
+msgctxt "#32216"
+msgid "This file is not a subtitle that can be read."
+msgstr "Ten plik nie jest czytelnymi napisami."
+
+msgctxt "#32217"
+msgid "The translation did not work: %s"
+msgstr "Tłumaczenie się nie udało: %s"
+
+msgctxt "#32218"
+msgid "Memory of the translations cleared."
+msgstr "Wyczyszczono pamięć tłumaczeń."
+
+msgctxt "#32219"
+msgid "Test failed:"
+msgstr "Test nie powiódł się:"
+
+msgctxt "#32220"
+msgid "Translated to %s (from cache)"
+msgstr "Przetłumaczono na %s (z pamięci podręcznej)"
+
+msgctxt "#32221"
+msgid "The service is not set up correctly (model or address). Check its settings."
+msgstr "Usługa jest źle skonfigurowana (model lub adres). Sprawdź jej ustawienia."
+
+msgctxt "#32300"
+msgid "Playback"
+msgstr "Odtwarzanie"
+
+msgctxt "#32301"
+msgid "When the translation takes time"
+msgstr "Gdy tłumaczenie trwa dłużej"
+
+msgctxt "#32302"
+msgid "Resume playback once the start is translated, wait for the end, or ask you."
+msgstr "Wznowić odtwarzanie, gdy początek jest przetłumaczony, czekać na koniec albo zapytać."
+
+msgctxt "#32303"
+msgid "Ask each time"
+msgstr "Pytaj za każdym razem"
+
+msgctxt "#32304"
+msgid "Continue playback, translate the rest in the background"
+msgstr "Kontynuuj odtwarzanie, resztę tłumacz w tle"
+
+msgctxt "#32305"
+msgid "Wait until the whole file is translated"
+msgstr "Czekaj na przetłumaczenie całego pliku"
+
+msgctxt "#32306"
+msgid "Minutes to translate before resuming"
+msgstr "Minuty do przetłumaczenia przed wznowieniem"
+
+msgctxt "#32307"
+msgid "How much is translated before playback resumes."
+msgstr "Ile jest tłumaczone, zanim odtwarzanie ruszy dalej."
+
+msgctxt "#32308"
+msgid "Pause the video while waiting"
+msgstr "Wstrzymaj wideo podczas czekania"
+
+msgctxt "#32309"
+msgid "The video is paused while the translation progress is shown, and resumes afterwards."
+msgstr "Wideo jest wstrzymane, gdy widać postęp tłumaczenia, i wznawia się potem."
+
+msgctxt "#32310"
+msgid "Automatic subtitle"
+msgstr "Napisy automatyczne"
+
+msgctxt "#32311"
+msgid "Download the best subtitle automatically"
+msgstr "Automatycznie pobieraj najlepsze napisy"
+
+msgctxt "#32312"
+msgid "When a video starts without a subtitle in your language, the best subtitle is found and shown, or translated, by itself."
+msgstr "Gdy wideo startuje bez napisów w Twoim języku, najlepsze napisy są same wyszukiwane i pokazywane lub tłumaczone."
+
+msgctxt "#32320"
+msgid "The beginning is translated."
+msgstr "Początek jest przetłumaczony."
+
+msgctxt "#32321"
+msgid "Resume playback now? The rest is translated while you watch."
+msgstr "Wznowić odtwarzanie teraz? Reszta przetłumaczy się w trakcie oglądania."
+
+msgctxt "#32322"
+msgid "Resume"
+msgstr "Wznów"
+
+msgctxt "#32323"
+msgid "Wait for the end"
+msgstr "Poczekaj do końca"
+
+msgctxt "#32324"
+msgid "Beginning translated into %s. The rest comes while you watch."
+msgstr "Początek przetłumaczony na %s. Reszta pojawi się w trakcie oglądania."
+
+msgctxt "#32325"
+msgid "Translation done: %s to %s (%s), by %s"
+msgstr "Tłumaczenie gotowe: %s na %s (%s), przez %s"
+
+msgctxt "#32326"
+msgid "Automatic translation into %s: %s"
+msgstr "Automatyczne tłumaczenie na %s: %s"
+
+msgctxt "#32327"
+msgid "The translation stopped: %s"
+msgstr "Tłumaczenie zostało przerwane: %s"
+
+msgctxt "#32400"
+msgid "Sources"
+msgstr "Źródła"
+
+msgctxt "#32401"
+msgid "Search"
+msgstr "Wyszukiwanie"
+
+msgctxt "#32402"
+msgid "Search the Internet"
+msgstr "Szukaj w internecie"
+
+msgctxt "#32403"
+msgid "Looks for subtitles on the Internet for the video being played. Free keys add SubDL and SubSource."
+msgstr "Szuka napisów w internecie dla odtwarzanego wideo. Darmowe klucze dodają SubDL i SubSource."
+
+msgctxt "#32404"
+msgid "Prefer subtitles without notes for the hearing impaired"
+msgstr "Preferuj napisy bez opisów dla niesłyszących"
+
+msgctxt "#32405"
+msgid "Subtitles with [MUSIC], (laughs)... are ranked lower."
+msgstr "Napisy z [MUZYKA], (śmiech)... są niżej na liście."
+
+msgctxt "#32406"
+msgid "OpenSubtitles.com"
+msgstr "OpenSubtitles.com"
+
+msgctxt "#32407"
+msgid "API key"
+msgstr "Klucz API"
+
+msgctxt "#32408"
+msgid "Optional: Opensubtitles and more has its own key. Your own free key (opensubtitles.com, Profile > API consumers > New consumer) is only needed if you prefer to use yours. Not the old opensubtitles.org."
+msgstr "Opcjonalnie: Opensubtitles and more ma własny klucz. Twój własny darmowy klucz (opensubtitles.com, Profile > API consumers > New consumer) jest potrzebny tylko, jeśli wolisz używać swojego. Nie stare opensubtitles.org."
+
+msgctxt "#32409"
+msgid "Username (recommended)"
+msgstr "Nazwa użytkownika (zalecane)"
+
+msgctxt "#32412"
+msgid "Subtitle loaded in %s: %s"
+msgstr "Wczytano napisy (%s): %s"
+
+msgctxt "#32413"
+msgid "No more downloads possible on %s today."
+msgstr "Dziś nie można już pobierać z %s."
+
+msgctxt "#32414"
+msgid "The download did not work: %s"
+msgstr "Pobieranie się nie udało: %s"
+
+msgctxt "#32415"
+msgid "Password (recommended)"
+msgstr "Hasło (zalecane)"
+
+msgctxt "#32416"
+msgid "Without an account: 5 downloads a day. A free account on opensubtitles.com: 20 a day; VIP: 1000."
+msgstr "Bez konta: 5 pobrań dziennie. Z darmowym kontem na opensubtitles.com: 20 dziennie; VIP: 1000."
+
+msgctxt "#32417"
+msgid "SubDL"
+msgstr "SubDL"
+
+msgctxt "#32418"
+msgid "Free: create an account on subdl.com, then copy the API key from your profile."
+msgstr "Darmowy: załóż konto na subdl.com, potem skopiuj klucz API ze swojego profilu."
+
+msgctxt "#32420"
+msgid "Enable"
+msgstr "Włącz"
+
+msgctxt "#32422"
+msgid "Addic7ed"
+msgstr "Addic7ed"
+
+msgctxt "#32423"
+msgid "No account needed. TV series only, new episodes available quickly."
+msgstr "Konto niepotrzebne. Tylko seriale, nowe odcinki szybko dostępne."
+
+msgctxt "#32425"
+msgid "Searches a known episode and shows the number of results."
+msgstr "Wyszukuje znany odcinek i pokazuje liczbę wyników."
+
+msgctxt "#32500"
+msgid "Search: %s"
+msgstr "Wyszukiwanie: %s"
+
+msgctxt "#32502"
+msgid "N/A"
+msgstr "b.d."
+
+msgctxt "#32503"
+msgid "not for films"
+msgstr "nie dla filmów"
+
+msgctxt "#32504"
+msgid "Subtitles already on this device (%d)..."
+msgstr "Napisy już na tym urządzeniu (%d)..."
+
+msgctxt "#32505"
+msgid "Choose a file..."
+msgstr "Wybierz plik..."
+
+msgctxt "#32506"
+msgid "No subtitle found"
+msgstr "Nie znaleziono napisów"
+
+msgctxt "#32507"
+msgid "No online source configured: add an OpenSubtitles.com or SubDL key, or enable Addic7ed"
+msgstr "Brak skonfigurowanego źródła online: dodaj klucz OpenSubtitles.com lub SubDL albo włącz Addic7ed"
+
+msgctxt "#32508"
+msgid "Video not identified (no title or IMDb id): use the manual search"
+msgstr "Wideo nierozpoznane (brak tytułu lub IMDb id): użyj wyszukiwania ręcznego"
+
+msgctxt "#32509"
+msgid "Online search disabled in the settings"
+msgstr "Wyszukiwanie online wyłączone w ustawieniach"
+
+msgctxt "#32510"
+msgid "Search details"
+msgstr "Szczegóły wyszukiwania"
+
+msgctxt "#32511"
+msgid "Video: %s"
+msgstr "Wideo: %s"
+
+msgctxt "#32512"
+msgid "%s: %d subtitles"
+msgstr "%s: %d napisów"
+
+msgctxt "#32513"
+msgid "%s: not used (%s)"
+msgstr "%s: nieużywane (%s)"
+
+msgctxt "#32514"
+msgid "site cannot be reached"
+msgstr "strona nieosiągalna"
+
+msgctxt "#32515"
+msgid "%s: error (%s)"
+msgstr "%s: błąd (%s)"
+
+msgctxt "#32516"
+msgid "Video folder"
+msgstr "Folder wideo"
+
+msgctxt "#32517"
+msgid "Kodi subtitle folder"
+msgstr "Folder napisów Kodi"
+
+msgctxt "#32518"
+msgid "Kodi temporary folder"
+msgstr "Folder tymczasowy Kodi"
+
+msgctxt "#32519"
+msgid "Downloaded by %s"
+msgstr "Pobrane przez %s"
+
+msgctxt "#32520"
+msgid "%d min ago"
+msgstr "%d min temu"
+
+msgctxt "#32521"
+msgid "%d h ago"
+msgstr "%d godz. temu"
+
+msgctxt "#32522"
+msgid "%d days ago"
+msgstr "dni temu: %d"
+
+msgctxt "#32523"
+msgid "closeness %d/5"
+msgstr "zgodność %d/5"
+
+msgctxt "#32524"
+msgid "other episode (S%02dE%02d)"
+msgstr "inny odcinek (S%02dE%02d)"
+
+msgctxt "#32525"
+msgid "for another video"
+msgstr "do innego wideo"
+
+msgctxt "#32526"
+msgid "already in %s"
+msgstr "już w języku: %s"
+
+msgctxt "#32527"
+msgid "Translate this subtitle?"
+msgstr "Przetłumaczyć te napisy?"
+
+msgctxt "#32528"
+msgid "From %s to %s"
+msgstr "Z %s na %s"
+
+msgctxt "#32529"
+msgid "This subtitle is already in %s. Show it?"
+msgstr "Te napisy są już w języku: %s. Wyświetlić?"
+
+msgctxt "#32530"
+msgid "File: %s"
+msgstr "Plik: %s"
+
+msgctxt "#32531"
+msgid "Subtitles on this device"
+msgstr "Napisy na urządzeniu"
+
+msgctxt "#32532"
+msgid "Include subtitles of other add-ons"
+msgstr "Uwzględniaj napisy innych dodatków"
+
+msgctxt "#32533"
+msgid "Also offers the subtitles already downloaded by other add-ons."
+msgstr "Pokazuje też napisy pobrane już przez inne dodatki."
+
+msgctxt "#32534"
+msgid "Test all sources"
+msgstr "Testuj wszystkie źródła"
+
+msgctxt "#32535"
+msgid "Checks each source and shows what works."
+msgstr "Sprawdza każde źródło i pokazuje, co działa."
+
+msgctxt "#32536"
+msgid "Translation history"
+msgstr "Historia tłumaczeń"
+
+msgctxt "#32537"
+msgid "The last 20 translations with their origin."
+msgstr "Ostatnie 20 tłumaczeń wraz z pochodzeniem."
+
+msgctxt "#32538"
+msgid "No translation yet"
+msgstr "Brak tłumaczeń"
+
+msgctxt "#32539"
+msgid "error"
+msgstr "błąd"
+
+msgctxt "#32542"
+msgid "unknown language"
+msgstr "nieznany język"
+
+msgctxt "#32544"
+msgid "%d downloads"
+msgstr "%d pobrań"
+
+msgctxt "#32545"
+msgid "Languages searched: %s"
+msgstr "Szukane języki: %s"
+
+msgctxt "#32546"
+msgid "No subtitle in this folder."
+msgstr "Brak napisów w tym folderze."
+
+msgctxt "#32547"
+msgid "File chosen by you"
+msgstr "Plik wybrany przez Ciebie"
+
+msgctxt "#32548"
+msgid "not configured (API key missing)"
+msgstr "nieskonfigurowane (brak klucza API)"
+
+msgctxt "#32600"
+msgid "Display"
+msgstr "Wyświetlanie"
+
+msgctxt "#32601"
+msgid "Bilingual subtitles"
+msgstr "Napisy dwujęzyczne"
+
+msgctxt "#32602"
+msgid "Show the original and the translation together"
+msgstr "Pokazuj oryginał i tłumaczenie razem"
+
+msgctxt "#32603"
+msgid "Both languages on screen at the same time. Handy to learn a language. If sizes and colours do not apply, turn off \"Override ASS styles\" in Kodi."
+msgstr "Oba języki na ekranie jednocześnie. Przydatne do nauki języka. Jeśli rozmiary i kolory nie działają, wyłącz \"Zastąp style napisów\" w Kodi."
+
+msgctxt "#32608"
+msgid "Translation size (%)"
+msgstr "Rozmiar tłumaczenia (%)"
+
+msgctxt "#32609"
+msgid "Original size (%)"
+msgstr "Rozmiar oryginału (%)"
+
+msgctxt "#32610"
+msgid "100 % = usual subtitle size."
+msgstr "100 % = zwykły rozmiar napisów."
+
+msgctxt "#32611"
+msgid "Translation colour"
+msgstr "Kolor tłumaczenia"
+
+msgctxt "#32612"
+msgid "Original colour"
+msgstr "Kolor oryginału"
+
+msgctxt "#32613"
+msgid "Original in italics"
+msgstr "Oryginał kursywą"
+
+msgctxt "#32614"
+msgid "Semi-transparent background behind the text"
+msgstr "Półprzezroczyste tło za tekstem"
+
+msgctxt "#32615"
+msgid "Improves readability on bright scenes."
+msgstr "Poprawia czytelność w jasnych scenach."
+
+msgctxt "#32620"
+msgid "White"
+msgstr "Biały"
+
+msgctxt "#32621"
+msgid "Yellow"
+msgstr "Żółty"
+
+msgctxt "#32622"
+msgid "Light yellow"
+msgstr "Jasnożółty"
+
+msgctxt "#32623"
+msgid "Grey"
+msgstr "Szary"
+
+msgctxt "#32624"
+msgid "Cyan"
+msgstr "Cyjan"
+
+msgctxt "#32625"
+msgid "Green"
+msgstr "Zielony"
+
+msgctxt "#32626"
+msgid "Orange"
+msgstr "Pomarańczowy"
+
+msgctxt "#32627"
+msgid "Pink"
+msgstr "Różowy"
+
+msgctxt "#32630"
+msgid "Text"
+msgstr "Tekst"
+
+msgctxt "#32631"
+msgid "Remove notes for the hearing impaired"
+msgstr "Usuwaj opisy dla niesłyszących"
+
+msgctxt "#32632"
+msgid "Removes notes like [MUSIC] or (laughs) and the names of the characters."
+msgstr "Usuwa opisy jak [MUZYKA] czy (śmiech) oraz imiona postaci."
+
+msgctxt "#32640"
+msgid "Usage"
+msgstr "Zużycie"
+
+msgctxt "#32641"
+msgid "Characters translated per month and per service, and remaining DeepL quota."
+msgstr "Znaki przetłumaczone w miesiącu przez każdą usługę oraz pozostały limit DeepL."
+
+msgctxt "#32642"
+msgid "No translation counted yet"
+msgstr "Jeszcze nic nie policzono"
+
+msgctxt "#32643"
+msgid "%s characters"
+msgstr "znaki: %s"
+
+msgctxt "#32644"
+msgid "DeepL quota: %s / %s characters this month"
+msgstr "Limit DeepL: %s / %s znaków w tym miesiącu"
+
+msgctxt "#32650"
+msgid "%s display - switch to %s"
+msgstr "Wyświetlanie: %s - przełącz na %s"
+
+msgctxt "#32651"
+msgid "single language"
+msgstr "jeden język"
+
+msgctxt "#32652"
+msgid "bilingual"
+msgstr "dwujęzyczne"
+
+msgctxt "#32653"
+msgid "Bilingual mode on"
+msgstr "Tryb dwujęzyczny włączony"
+
+msgctxt "#32654"
+msgid "Bilingual mode off"
+msgstr "Tryb dwujęzyczny wyłączony"
+
+msgctxt "#32655"
+msgid "(for the next translations)"
+msgstr "(dla następnych tłumaczeń)"
+
+msgctxt "#32656"
+msgid "Also load the other version (single / bilingual)"
+msgstr "Wczytaj też drugą wersję (jeden język / dwujęzyczna)"
+
+msgctxt "#32657"
+msgid "You switch between single and bilingual with the Subtitles button of the player."
+msgstr "Przełączasz między pojedynczymi a dwujęzycznymi przyciskiem Napisy odtwarzacza."
+
+msgctxt "#32700"
+msgid "Connection OK"
+msgstr "Połączenie OK"
+
+msgctxt "#32701"
+msgid "Details: %s"
+msgstr "Szczegóły: %s"
+
+msgctxt "#32702"
+msgid "Example: %s"
+msgstr "Przykład: %s"
+
+msgctxt "#32710"
+msgid "video file not readable for this source"
+msgstr "plik wideo nieczytelny dla tego źródła"
+
+msgctxt "#32711"
+msgid "BSPlayer"
+msgstr "BSPlayer"
+
+msgctxt "#32712"
+msgid "No account. Finds the subtitles made for this very file, when it is known."
+msgstr "Bez konta. Znajduje napisy zrobione dla tego konkretnego pliku, jeśli jest znany."
+
+msgctxt "#32720"
+msgid "Microsoft Translator (Azure, free tier)"
+msgstr "Microsoft Translator (Azure, darmowy limit)"
+
+msgctxt "#32721"
+msgid "API key"
+msgstr "Klucz API"
+
+msgctxt "#32722"
+msgid "On portal.azure.com, create a Translator resource with the free F0 plan, then copy KEY 1."
+msgstr "Na portal.azure.com utwórz zasób Translator z darmowym planem F0, potem skopiuj KLUCZ 1."
+
+msgctxt "#32723"
+msgid "Region of the resource"
+msgstr "Region zasobu"
+
+msgctxt "#32724"
+msgid "Shown next to the keys (for example westeurope). Leave empty for a \"Global\" resource."
+msgstr "Widoczny obok kluczy (na przykład westeurope). Zostaw puste dla zasobu \"Global\"."
+
+msgctxt "#32725"
+msgid "SubSource"
+msgstr "SubSource"
+
+msgctxt "#32726"
+msgid "Free: create an account on subsource.net, then copy the key from the API tab. A large catalogue of films and series."
+msgstr "Darmowy: załóż konto na subsource.net, potem skopiuj klucz z karty API. Duży wybór filmów i seriali."
+
+msgctxt "#32730"
+msgid "Layout"
+msgstr "Układ"
+
+msgctxt "#32731"
+msgid "Stacked: one block, original above the translation"
+msgstr "Jeden blok: oryginał nad tłumaczeniem"
+
+msgctxt "#32732"
+msgid "Top / bottom: original at the top, translation at the bottom"
+msgstr "Góra / dół: oryginał u góry, tłumaczenie na dole"
+
+msgctxt "#32733"
+msgid "Side by side: original on the left, translation on the right"
+msgstr "Obok siebie: oryginał po lewej, tłumaczenie po prawej"
+
+
+msgctxt "#32735"
+msgid "Swap the two languages"
+msgstr "Zamień oba języki"
+
+msgctxt "#32736"
+msgid "Puts the translation above, at the top, or on the left."
+msgstr "Umieszcza tłumaczenie nad oryginałem, u góry lub po lewej."
+
+msgctxt "#32737"
+msgid "Height (% from the bottom)"
+msgstr "Wysokość (% od dołu)"
+
+msgctxt "#32738"
+msgid "Space between the two languages (pixels)"
+msgstr "Odstęp między językami (piksele)"
+
+msgctxt "#32739"
+msgid "Space between the two languages. 0 = lines touching."
+msgstr "Odstęp między językami. 0 = linie stykają się."
+
+msgctxt "#32740"
+msgid "Bottom language: height (% from the bottom)"
+msgstr "Dolny język: wysokość (% od dołu)"
+
+msgctxt "#32741"
+msgid "Top language: distance from the top edge (%)"
+msgstr "Górny język: odległość od górnej krawędzi (%)"
+
+msgctxt "#32742"
+msgid "Left side: height (% from the bottom)"
+msgstr "Lewa strona: wysokość (% od dołu)"
+
+msgctxt "#32743"
+msgid "Same height on both sides"
+msgstr "Ta sama wysokość po obu stronach"
+
+msgctxt "#32744"
+msgid "Right side: height (% from the bottom)"
+msgstr "Prawa strona: wysokość (% od dołu)"
+
+msgctxt "#32745"
+msgid "Height from the bottom of the picture. 5 % = usual place of subtitles."
+msgstr "Wysokość od dołu obrazu. 5 % = zwykłe miejsce napisów."
+
+msgctxt "#32746"
+msgid "The same height for both sides. Untick to set the right side apart."
+msgstr "Ta sama wysokość po obu stronach. Odznacz, by ustawić prawą stronę osobno."
+
+msgctxt "#32752"
+msgid "Subtitle in %s (your language)"
+msgstr "Napisy: %s (Twój język)"
+
+msgctxt "#32753"
+msgid "Subtitle in %s (original language)"
+msgstr "Napisy w języku: %s (język oryginału)"
+
+msgctxt "#32754"
+msgid "Looking for two subtitles that match..."
+msgstr "Szukanie dwóch pasujących napisów..."
+
+msgctxt "#32755"
+msgid "Trying %s (%s of %s)"
+msgstr "Próba: %s (%s z %s)"
+
+msgctxt "#32756"
+msgid "Bilingual %s + %s ready, without translation (in sync at %s %%)."
+msgstr "Dwujęzyczne %s + %s gotowe, bez tłumaczenia (zgodność %s %%)."
+
+msgctxt "#32757"
+msgid "shifted by %s s"
+msgstr "przesunięte o %s s"
+
+msgctxt "#32758"
+msgid "speed corrected"
+msgstr "prędkość poprawiona"
+
+msgctxt "#32759"
+msgid "The two subtitles do not match well enough (%s %%): the original is translated instead."
+msgstr "Napisy za słabo do siebie pasują (%s %%): zamiast tego tłumaczony jest oryginał."
+
+msgctxt "#32760"
+msgid "These two subtitles do not match (%s %% of the lines)."
+msgstr "Te napisy do siebie nie pasują (%s %% kwestii)."
+
+msgctxt "#32761"
+msgid "Translate"
+msgstr "Tłumacz"
+
+msgctxt "#32762"
+msgid "Keep anyway"
+msgstr "Zachowaj mimo to"
+
+msgctxt "#32763"
+msgid "No pair possible: a subtitle in your language and one in the original language are needed."
+msgstr "Para niemożliwa: potrzebne są napisy w Twoim języku i w języku oryginału."
+
+
+
+msgctxt "#32766"
+msgid "no translation"
+msgstr "bez tłumaczenia"
+
+msgctxt "#32767"
+msgid "same version as your video"
+msgstr "ta sama wersja co Twoje wideo"
+
+msgctxt "#32768"
+msgid "Translate the original instead?"
+msgstr "Przetłumaczyć raczej oryginał?"
+
+msgctxt "#32770"
+msgid "Searching for subtitles: %s"
+msgstr "Szukanie napisów: %s"
+
+msgctxt "#32771"
+msgid "Waiting for: %s"
+msgstr "Oczekiwanie na: %s"
+
+msgctxt "#32772"
+msgid "Cancel to see the subtitles found so far"
+msgstr "Anuluj, aby od razu zobaczyć znalezione napisy"
+
+msgctxt "#32773"
+msgid "too slow"
+msgstr "zbyt wolno"
+
+msgctxt "#32774"
+msgid "%s: too slow (nothing after %s s)"
+msgstr "%s: za wolno (nic po %s s)"
+
+msgctxt "#32775"
+msgid "not waited for"
+msgstr "nie czekano"
+
+msgctxt "#32776"
+msgid "%s: came too late"
+msgstr "%s: przyszło za późno"
+
+msgctxt "#32777"
+msgid "Search done in %s s"
+msgstr "Wyszukano w %s s"
+
+msgctxt "#32778"
+msgid "Results from %s min ago"
+msgstr "Wyniki sprzed %s min"
+
+msgctxt "#32779"
+msgid "Results from %s min ago - search again"
+msgstr "Wyniki sprzed %s min - szukaj ponownie"
+
+msgctxt "#32780"
+msgid "Results cleared. Choose Opensubtitles and more again to search again."
+msgstr "Wyniki usunięte. Wybierz ponownie Opensubtitles and more, aby wyszukać jeszcze raz."
+
+msgctxt "#32781"
+msgid "Prepare the search when playback starts"
+msgstr "Przygotuj wyszukiwanie przy starcie odtwarzania"
+
+msgctxt "#32782"
+msgid "The search starts with the video: the list is ready when you open it."
+msgstr "Wyszukiwanie rusza z wideo: lista jest gotowa, gdy ją otworzysz."
+
+msgctxt "#32790"
+msgid "» BILINGUAL"
+msgstr "» DWUJĘZYCZNE"
+
+msgctxt "#32791"
+msgid "» IN YOUR LANGUAGES - %s (%d)"
+msgstr "» W TWOICH JĘZYKACH - %s (%d)"
+
+msgctxt "#32793"
+msgid "» TO TRANSLATE INTO %s (%s)"
+msgstr "» DO PRZETŁUMACZENIA NA: %s (%s)"
+
+msgctxt "#32794"
+msgid "» ON THIS DEVICE"
+msgstr "» NA TYM URZĄDZENIU"
+
+msgctxt "#32795"
+msgid "» OPTIONS"
+msgstr "» OPCJE"
+
+msgctxt "#32796"
+msgid "See %s more subtitles..."
+msgstr "Zobacz %s innych napisów..."
+
+msgctxt "#32797"
+msgid "Opensubtitles and more settings"
+msgstr "Ustawienia Opensubtitles and more"
+
+msgctxt "#32798"
+msgid "Other subtitles: %s"
+msgstr "Inne napisy: %s"
+
+msgctxt "#32799"
+msgid "%s + %s without translation (automatic choice)"
+msgstr "%s + %s bez tłumaczenia (wybór automatyczny)"
+
+msgctxt "#32800"
+msgid "%s + %s: choose both subtitles"
+msgstr "%s + %s: wybierz oba napisy"
+
+msgctxt "#32810"
+msgid "Keep the search results"
+msgstr "Zachowuj wyniki wyszukiwania"
+
+msgctxt "#32811"
+msgid "No (search every time)"
+msgstr "Nie (szukaj za każdym razem)"
+
+msgctxt "#32812"
+msgid "5 min"
+msgstr "5 min"
+
+msgctxt "#32813"
+msgid "15 min"
+msgstr "15 min"
+
+msgctxt "#32814"
+msgid "30 min"
+msgstr "30 min"
+
+msgctxt "#32815"
+msgid "1 hour"
+msgstr "1 godzina"
+
+msgctxt "#32816"
+msgid "2 hours"
+msgstr "2 godziny"
+
+msgctxt "#32817"
+msgid "6 hours"
+msgstr "6 godzin"
+
+msgctxt "#32818"
+msgid "12 hours"
+msgstr "12 godzin"
+
+msgctxt "#32819"
+msgid "24 hours"
+msgstr "24 godziny"
+
+msgctxt "#32820"
+msgid "Reopening the subtitle window is instant during this time."
+msgstr "W tym czasie ponowne otwarcie okna napisów jest natychmiastowe."
+
+msgctxt "#32830"
+msgid "YIFY Subtitles"
+msgstr "YIFY Subtitles"
+
+msgctxt "#32831"
+msgid "No account. Film subtitles only, not series."
+msgstr "Bez konta. Tylko napisy do filmów, bez seriali."
+
+msgctxt "#32832"
+msgid "films only"
+msgstr "tylko dla filmów"
+
+msgctxt "#32833"
+msgid "video not identified"
+msgstr "wideo nierozpoznane"
+
+msgctxt "#32834"
+msgid "%s: no key in the settings"
+msgstr "%s: brak klucza w ustawieniach"
+
+msgctxt "#32835"
+msgid "Free keys give more results (settings, Sources tab)."
+msgstr "Darmowe klucze dają więcej wyników (ustawienia, karta Źródła)."
+
+
+
+
+msgctxt "#32839"
+msgid "Open the settings now?"
+msgstr "Otworzyć teraz ustawienia?"
+
+msgctxt "#32840"
+msgid "No subtitle found. Free keys give more results (settings, Sources tab)."
+msgstr "Nie znaleziono napisów. Darmowe klucze dają więcej wyników (ustawienia, karta Źródła)."
+
+msgctxt "#32841"
+msgid "Tip: free keys (%s) give more subtitles. See the settings."
+msgstr "Wskazówka: darmowe klucze (%s) dają więcej napisów. Zobacz ustawienia."
+
+msgctxt "#32842"
+msgid "key provided"
+msgstr "klucz dostarczony"
+
+msgctxt "#32843"
+msgid "%s asks for a free account. Add it in the settings, Sources tab."
+msgstr "%s wymaga darmowego konta. Dodaj je w ustawieniach, karta Źródła."
+
+msgctxt "#32850"
+msgid "OpenSubtitles.org"
+msgstr "OpenSubtitles.org"
+
+msgctxt "#32851"
+msgid "No account. May stop working one day; it is then paused by itself."
+msgstr "Bez konta. Może kiedyś przestać działać; wtedy samo się wstrzymuje."
+
+msgctxt "#32852"
+msgid "%s: paused after %s failures (new try on %s)"
+msgstr "%s: wstrzymane po %s błędach (kolejna próba %s)"
+
+msgctxt "#32853"
+msgid "%s does not answer. New try in %s hours."
+msgstr "%s nie odpowiada. Kolejna próba za %s godz."
+
+msgctxt "#32860"
+msgid "Subtitle display updated"
+msgstr "Wyświetlanie napisów zaktualizowane"
+
+msgctxt "#32870"
+msgid "Google is blocking translations for now. Try again later or choose another service."
+msgstr "Google chwilowo blokuje tłumaczenia. Spróbuj później lub wybierz inną usługę."
+
+msgctxt "#32871"
+msgid "Automatic (MyMemory if the main service is Google)"
+msgstr "Automatycznie (MyMemory, jeśli główną usługą jest Google)"
+
+msgctxt "#32872"
+msgid "A short message when a translation is ready. Errors are always shown."
+msgstr "Krótka wiadomość, gdy tłumaczenie jest gotowe. Błędy są zawsze pokazywane."
+
+msgctxt "#32873"
+msgid "Deletes the translations kept on this device."
+msgstr "Usuwa tłumaczenia zapisane na tym urządzeniu."
+
+msgctxt "#32880"
+msgid "Help"
+msgstr "Pomoc"
+
+msgctxt "#32881"
+msgid "Opensubtitles and more help"
+msgstr "Pomoc Opensubtitles and more"
+
+msgctxt "#32882"
+msgid "Your language (target): %s."
+msgstr "Twój język (docelowy): %s."
+
+msgctxt "#32883"
+msgid "The results"
+msgstr "Wyniki"
+
+msgctxt "#32884"
+msgid "» IN YOUR LANGUAGES: subtitles in a language you read, shown as they are.[CR]» IN THE ORIGINAL VERSION: subtitles in the original language, read as they are.[CR]» BILINGUAL: two existing subtitles timed together, or one translated and shown with its original.[CR]» TO TRANSLATE: subtitles in another language, translated when you choose one.[CR]» ON THIS DEVICE: subtitles already there, or a file to choose.[CR]Stars: how close a subtitle is to your video. Sync icon: made for the same version.[CR]Options: single or bilingual, Context Cards, Synchronise by ear, More options."
+msgstr "» W TWOICH JĘZYKACH: napisy w języku, który czytasz, pokazywane bez zmian.[CR]» W WERSJI ORYGINALNEJ: napisy w języku oryginału, czytane bez zmian.[CR]» DWUJĘZYCZNE: dwa istniejące napisy dopasowane do siebie albo jedne przetłumaczone i pokazane z oryginałem.[CR]» DO PRZETŁUMACZENIA: napisy w innym języku, tłumaczone, gdy je wybierzesz.[CR]» NA TYM URZĄDZENIU: napisy, które już są, albo plik do wybrania.[CR]Gwiazdki: jak bardzo napisy pasują do Twojego wideo. Ikona sync: zrobione dla tej samej wersji.[CR]Opcje: pojedyncze lub dwujęzyczne, karty kontekstu, Synchronizuj na słuch, Więcej opcji."
+
+msgctxt "#32885"
+msgid "The main settings"
+msgstr "Główne ustawienia"
+
+msgctxt "#32886"
+msgid "General: your language and the order of the translation services (first now: %s).[CR]Display: bilingual subtitles and their layout.[CR]Sources: the sites searched and their keys."
+msgstr "Ogólne: Twój język i kolejność usług tłumaczenia (teraz pierwsza: %s).[CR]Wyświetlanie: napisy dwujęzyczne i ich układ.[CR]Źródła: przeszukiwane strony i ich klucze."
+
+msgctxt "#32887"
+msgid "API keys for better results"
+msgstr "Klucze API dla lepszych wyników"
+
+msgctxt "#32888"
+msgid "Subtitles: a free key adds these sources (settings > Sources):"
+msgstr "Napisy: darmowy klucz dodaje te źródła (ustawienia > Źródła):"
+
+msgctxt "#32889"
+msgid "Translations: Google Translate works without a key. For more natural translations, add an AI service (free ones: Gemini, Groq...) or DeepL: when one fails, the next one takes over."
+msgstr "Tłumaczenia: Tłumacz Google działa bez klucza. Dla bardziej naturalnych tłumaczeń dodaj usługę AI (darmowe: Gemini, Groq...) lub DeepL: gdy jedna zawiedzie, przejmuje następna."
+
+msgctxt "#32890"
+msgid "not configured"
+msgstr "nieskonfigurowane"
+
+msgctxt "#32891"
+msgid "configured"
+msgstr "skonfigurowane"
+
+msgctxt "#32899"
+msgid "Help"
+msgstr "Pomoc"
+
+msgctxt "#32900"
+msgid "Getting started"
+msgstr "Pierwsze kroki"
+
+msgctxt "#32901"
+msgid "Set up Kodi and translate your first subtitle, step by step."
+msgstr "Ustaw Kodi i przetłumacz pierwsze napisy, krok po kroku."
+
+msgctxt "#32902"
+msgid "[B]1. Set up Kodi[/B][CR]Kodi settings > Player > Language: choose Opensubtitles and more as the default service for movies and TV shows, and choose your subtitle language. Translations are made into it.[CR][CR][B]2. Find a subtitle[/B][CR]During playback, open Subtitles > Download. The results are sorted into sections.[CR][CR][B]3. Choose[/B][CR]- In your language: it shows at once.[CR]- In another language: it is translated. Playback resumes after a few seconds; the rest is translated while you watch.[CR][CR][B]4. Go further[/B][CR]- General: the best subtitle downloaded by itself, with no window.[CR]- Display: the original and the translation together.[CR]- AI services: a free key gives more natural translations.[CR]- Context Cards: explanations of what you hear."
+msgstr "[B]1. Ustaw Kodi[/B][CR]Ustawienia > Odtwarzacz > Język: wybierz Opensubtitles and more jako domyślnego dostawcę dla filmów i seriali i wybierz swój język napisów. Na ten język są tłumaczenia.[CR][CR][B]2. Znajdź napisy[/B][CR]Podczas odtwarzania otwórz Napisy > Pobierz. Wyniki są podzielone na sekcje.[CR][CR][B]3. Wybierz[/B][CR]- W Twoim języku: pojawiają się od razu.[CR]- W innym języku: są tłumaczone. Odtwarzanie wraca po kilku sekundach; reszta tłumaczy się, gdy oglądasz.[CR][CR][B]4. Więcej[/B][CR]- Ogólne: najlepsze napisy pobierane same, bez okna.[CR]- Wyświetlanie: oryginał i tłumaczenie razem.[CR]- Usługi AI: darmowy klucz daje bardziej naturalne tłumaczenia.[CR]- Karty kontekstu: wyjaśnienia tego, co słyszysz."
+
+msgctxt "#32903"
+msgid "The results list"
+msgstr "Lista wyników"
+
+msgctxt "#32904"
+msgid "What each line and section of the subtitle window means."
+msgstr "Co oznacza każda linia i sekcja okna napisów."
+
+msgctxt "#32905"
+msgid "[B]» IN YOUR LANGUAGES[/B][CR]Subtitles already in a language you read. They are shown as they are.[CR][CR][B]» IN THE ORIGINAL VERSION[/B][CR]Subtitles in the original language, read as they are. Handy to learn a language, above all with the Context Cards.[CR][CR][B]» BILINGUAL[/B] (with the bilingual display)[CR]- Without translation: two existing subtitles, yours and the one in the original language, timed on each other.[CR]- Translated: the best subtitle is translated and shown with the original.[CR]- Choose both: you pick each subtitle yourself.[CR][CR][B]» TO TRANSLATE INTO...[/B][CR]Subtitles in another language. The one you choose is translated. Nothing good? \"Search other languages too\".[CR][CR][B]» SUBTITLES OF THE VIDEO[/B][CR]The subtitles inside the video file, to translate.[CR][CR][B]» ON THIS DEVICE[/B][CR]The subtitles already there: next to the video, in Kodi's folders, or downloaded by other add-ons. You can also choose a file.[CR][CR][B]» OPTIONS[/B][CR]Single or bilingual display, Context Cards on or off, synchronise by ear, search again, the help and the settings.[CR][CR][B]The \"Search\" line[/B] (at the very end)[CR]What was searched and what each site found. Select it for more details.[CR][CR][B]On each subtitle[/B][CR]- [Name]: the site it comes from.[CR]- Stars: how close it is to your video.[CR]- Sync icon: made for the same version, it should be well timed.[CR]- HI icon: with notes for the hearing impaired."
+msgstr "[B]» W TWOICH JĘZYKACH[/B][CR]Napisy już w języku, który czytasz. Są pokazywane bez zmian.[CR][CR][B]» W WERSJI ORYGINALNEJ[/B][CR]Napisy w języku oryginału, czytane bez zmian. Przydatne do nauki języka, zwłaszcza z kartami kontekstu.[CR][CR][B]» DWUJĘZYCZNE[/B] (przy wyświetlaniu dwujęzycznym)[CR]- Bez tłumaczenia: dwa istniejące napisy, Twoje i w języku oryginału, dopasowane do siebie.[CR]- Przetłumaczone: najlepsze napisy są tłumaczone i pokazywane z oryginałem.[CR]- Wybierz oba: sam wybierasz każde napisy.[CR][CR][B]» DO PRZETŁUMACZENIA NA...[/B][CR]Napisy w innym języku. Wybrane są tłumaczone. Nic dobrego? \"Szukaj też w innych językach\".[CR][CR][B]» NAPISY Z WIDEO[/B][CR]Napisy zapisane w pliku wideo, do przetłumaczenia.[CR][CR][B]» NA TYM URZĄDZENIU[/B][CR]Napisy, które już są: obok wideo, w folderach Kodi lub pobrane przez inne dodatki. Możesz też wybrać plik.[CR][CR][B]» OPCJE[/B][CR]Wyświetlanie pojedyncze lub dwujęzyczne, karty kontekstu włączone lub nie, synchronizacja na słuch, ponowne wyszukiwanie, pomoc i ustawienia.[CR][CR][B]Wiersz \"Wyszukiwanie\"[/B] (na samym dole)[CR]Czego szukano i co znalazła każda strona. Wybierz go, by zobaczyć szczegóły.[CR][CR][B]Przy każdych napisach[/B][CR]- [Nazwa]: strona, z której pochodzą.[CR]- Gwiazdki: jak bardzo pasują do Twojego wideo.[CR]- Ikona sync: zrobione dla tej samej wersji, powinny być dobrze zsynchronizowane.[CR]- Ikona HI: z opisami dla niesłyszących."
+
+msgctxt "#32906"
+msgid "Languages"
+msgstr "Języki"
+
+msgctxt "#32907"
+msgid "How the target language and the source language are chosen."
+msgstr "Jak wybierany jest język docelowy i język źródłowy."
+
+msgctxt "#32908"
+msgid "[B]Your language[/B][CR]Translations are made into your language (General > Translate into; \"Automatic\" uses Kodi's). Subtitles in the languages you read (Kodi settings > Player > Language) are shown as they are.[CR][CR][B]Languages translated from[/B][CR]First the language you hear, then English when it is unknown, then the additional source languages (General).[CR]With a version dubbed in your language, the original language is searched.[CR]When the audio track gives no language, it is looked up online, or you are asked which language you hear.[CR][CR][B]Other languages[/B][CR]Nothing to translate? \"Search other languages too...\" at the end of the list.[CR][CR][B]Bilingual[/B][CR]The original shown with the translation is the subtitle that was translated."
+msgstr "[B]Twój język[/B][CR]Tłumaczenia są na Twój język (Ogólne > Tłumacz na; \"Automatycznie\" bierze język z Kodi). Napisy w językach, które czytasz (Ustawienia > Odtwarzacz > Język), są pokazywane bez zmian.[CR][CR][B]Z jakich języków[/B][CR]Najpierw język, który słyszysz, potem angielski, gdy jest nieznany, potem dodatkowe języki źródłowe (Ogólne).[CR]Przy wersji z dubbingiem w Twoim języku szukany jest język oryginału.[CR]Gdy ścieżka dźwiękowa nie podaje języka, jest on sprawdzany w internecie albo pada pytanie.[CR][CR][B]Inne języki[/B][CR]Nic do tłumaczenia? \"Szukaj też w innych językach...\" na końcu listy.[CR][CR][B]Dwujęzyczne[/B][CR]Oryginał pokazany z tłumaczeniem to napisy, które zostały przetłumaczone."
+
+msgctxt "#32909"
+msgid "Translation services"
+msgstr "Usługi tłumaczeniowe"
+
+msgctxt "#32910"
+msgid "Which translation service to choose, and where to get a free key."
+msgstr "Którą usługę tłumaczeniową wybrać i gdzie dostać darmowy klucz."
+
+msgctxt "#32911"
+msgid "The translation service and the backup service are chosen in General. The other enabled services follow by priority (1 first). When one fails, the next one takes over, even in the middle of a file, and the failing one is paused for a while. \"Test all services\" checks them and brings back those that work.[CR][CR][B]AI services[/B][CR]- Free with your own key: Gemini, Groq, OpenRouter, GLM, NVIDIA, Cloudflare. OVHcloud works without a key, slowly.[CR]- Paid: Claude, OpenAI, DeepSeek, Mistral, Qwen, Cerebras, SiliconFlow...: the most natural translations.[CR]- At home: Ollama or LM Studio on a computer of your network, free and private.[CR][CR][B]Translation services[/B][CR]- Without a key: Google Translate (on by default), Mozhi, MyMemory.[CR]- With a free key: DeepL (500,000 characters a month), Microsoft Translator (2 million).[CR]- At home: LibreTranslate.[CR][CR][B]Good to know[/B][CR]- Two hours of video are about 50,000 characters. Translations are kept: watching again costs nothing.[CR]- Advanced > Usage shows what each service used.[CR]- Which AI to choose: Help > AI services."
+msgstr "Usługę i zapasową wybierasz w Ogólne. Pozostałe włączone usługi idą według priorytetu (najpierw 1). Gdy jedna zawiedzie, przejmuje następna, nawet w środku pliku, a ta, która zawiodła, jest na chwilę wstrzymywana. \"Testuj wszystkie usługi\" sprawdza je i przywraca działające.[CR][CR][B]Usługi AI[/B][CR]- Darmowe z własnym kluczem: Gemini, Groq, OpenRouter, GLM, NVIDIA, Cloudflare. OVHcloud działa bez klucza, powoli.[CR]- Płatne: Claude, OpenAI, DeepSeek, Mistral, Qwen, Cerebras, SiliconFlow...: najbardziej naturalne tłumaczenia.[CR]- W domu: Ollama lub LM Studio na komputerze w Twojej sieci, darmowe i prywatne.[CR][CR][B]Usługi tłumaczeniowe[/B][CR]- Bez klucza: Tłumacz Google (domyślnie włączony), Mozhi, MyMemory.[CR]- Z darmowym kluczem: DeepL (500 000 znaków miesięcznie), Microsoft Translator (2 miliony).[CR]- W domu: LibreTranslate.[CR][CR][B]Dobrze wiedzieć[/B][CR]- Dwie godziny wideo to około 50 000 znaków. Tłumaczenia są zachowywane: ponowne oglądanie nic nie kosztuje.[CR]- Zaawansowane > Zużycie pokazuje, ile zużyła każda usługa.[CR]- Jaką AI wybrać: Pomoc > Usługi AI."
+
+msgctxt "#32912"
+msgid "Subtitle sources"
+msgstr "Źródła napisów"
+
+msgctxt "#32913"
+msgid "The sites searched, which ones need a key, and the search options."
+msgstr "Przeszukiwane strony, które wymagają klucza i opcje wyszukiwania."
+
+msgctxt "#32914"
+msgid "All sources are searched at the same time. Each one is switched on, off and tested in Sources.[CR][CR][B]Without a key[/B][CR]- OpenSubtitles.com: the largest choice. 5 downloads a day, 20 with a free account.[CR]- OpenSubtitles.org, YIFY (movies), Addic7ed (TV shows), BSPlayer (subtitles made for this very file).[CR][CR][B]With a free key[/B][CR]- SubDL: subdl.com > account > API key.[CR]- SubSource: subsource.net > dashboard, API tab.[CR][CR][B]Good to know[/B][CR]- The search can start with the video, and its results are kept a while: the window opens at once.[CR]- Subtitles downloaded by other add-ons can be offered too.[CR]- A source that keeps failing is paused and tried again every day."
+msgstr "Wszystkie źródła są przeszukiwane jednocześnie. Każde włączasz, wyłączasz i testujesz w Źródła.[CR][CR][B]Bez klucza[/B][CR]- OpenSubtitles.com: największy wybór. 5 pobrań dziennie, 20 z darmowym kontem.[CR]- OpenSubtitles.org, YIFY (filmy), Addic7ed (seriale), BSPlayer (napisy zrobione dla tego konkretnego pliku).[CR][CR][B]Z darmowym kluczem[/B][CR]- SubDL: subdl.com > konto > klucz API.[CR]- SubSource: subsource.net > panel, karta API.[CR][CR][B]Dobrze wiedzieć[/B][CR]- Wyszukiwanie może ruszyć z wideo, a wyniki są chwilę zachowywane: okno otwiera się od razu.[CR]- Mogą być też proponowane napisy pobrane przez inne dodatki.[CR]- Źródło, które ciągle zawodzi, jest wstrzymywane i ponawiane codziennie."
+
+msgctxt "#32915"
+msgid "Bilingual subtitles"
+msgstr "Napisy dwujęzyczne"
+
+msgctxt "#32916"
+msgid "Show the original and the translation together, and choose their layout."
+msgstr "Pokazuj oryginał i tłumaczenie razem i wybierz ich układ."
+
+msgctxt "#32917"
+msgid "Turn it on in Display, or with the \"Display\" line of the results options.[CR][CR][B]Layouts[/B][CR]- Stacked: the original just above the translation.[CR]- Top / bottom: the original at the top, the translation at the bottom.[CR]- Side by side: one language in each half.[CR]Heights, spacing, sizes, colours and background are set in Display.[CR][CR][B]Without translation[/B][CR]Two existing subtitles, yours and the one in the original language, timed on each other.[CR][CR][B]Good to know[/B][CR]- \"Also load the other version\": switch between single and bilingual with the Subtitles button of the player.[CR]- Changes in Display apply at once, during playback.[CR]- If the layout or the colours do not apply, turn off \"Override ASS styles\" in Kodi settings > Player > Subtitles."
+msgstr "Włącz w Wyświetlanie albo wierszem \"Wyświetlanie\" w opcjach wyników.[CR][CR][B]Układy[/B][CR]- Jeden nad drugim: oryginał tuż nad tłumaczeniem.[CR]- Góra / dół: oryginał u góry, tłumaczenie na dole.[CR]- Obok siebie: jeden język w każdej połowie.[CR]Wysokości, odstęp, rozmiary, kolory i tło ustawiasz w Wyświetlanie.[CR][CR][B]Bez tłumaczenia[/B][CR]Dwa istniejące napisy, Twoje i w języku oryginału, dopasowane do siebie.[CR][CR][B]Dobrze wiedzieć[/B][CR]- \"Wczytaj też drugą wersję\": przełączaj między pojedynczymi a dwujęzycznymi przyciskiem Napisy odtwarzacza.[CR]- Zmiany w Wyświetlanie działają od razu, podczas odtwarzania.[CR]- Jeśli układ lub kolory nie działają, wyłącz \"Zastąp style napisów\" w Ustawienia > Odtwarzacz > Napisy."
+
+msgctxt "#32918"
+msgid "If something goes wrong"
+msgstr "W razie problemów"
+
+msgctxt "#32919"
+msgid "What to do when there are no results, a translation fails or the timing is off."
+msgstr "Co zrobić, gdy nie ma wyników, tłumaczenie się nie udaje lub czas się nie zgadza."
+
+msgctxt "#32920"
+msgid "[B]No results[/B][CR]- Select the \"Search\" line at the end of the list: what each site answered.[CR]- Sources > Test all sources.[CR]- Free SubDL and SubSource keys give more results.[CR]- For a stream, only the online search works.[CR][CR][B]The translation fails[/B][CR]- \"Test connection\" on the services you use.[CR]- Turn on a second service: it takes over when the first one fails.[CR][CR][B]The subtitle is out of sync[/B][CR]Prefer the results with the sync icon, or use Synchronise by ear (results, Options).[CR][CR][B]Display[/B][CR]- Bilingual layout ignored: turn off \"Override ASS styles\" (Kodi > Player > Subtitles).[CR]- No help line at the bottom of the settings: some skins do not show it.[CR][CR][B]Report a problem[/B][CR]Turn on Advanced > Detailed log (to report a problem), do it again, then send the kodi.log file. Your keys are never written in it."
+msgstr "[B]Brak wyników[/B][CR]- Wybierz wiersz \"Wyszukiwanie\" na końcu listy: odpowiedź każdej strony.[CR]- Źródła > Testuj wszystkie źródła.[CR]- Darmowe klucze SubDL i SubSource dają więcej wyników.[CR]- Przy streamingu działa tylko wyszukiwanie w internecie.[CR][CR][B]Tłumaczenie się nie udaje[/B][CR]- \"Testuj połączenie\" przy używanych usługach.[CR]- Włącz drugą usługę: przejmie, gdy pierwsza zawiedzie.[CR][CR][B]Napisy są przesunięte[/B][CR]Wybieraj wyniki z ikoną sync albo użyj \"Synchronizuj na słuch\" (wyniki, Opcje).[CR][CR][B]Wyświetlanie[/B][CR]- Układ dwujęzyczny ignorowany: wyłącz \"Zastąp style napisów\" (Kodi > Odtwarzacz > Napisy).[CR]- Brak wiersza pomocy na dole ustawień: niektóre skórki go nie pokazują.[CR][CR][B]Zgłoś problem[/B][CR]Włącz Zaawansowane > Szczegółowy dziennik (do zgłaszania problemów), powtórz problem, potem wyślij plik kodi.log. Twoje klucze nigdy w nim nie są zapisywane."
+
+msgctxt "#32925"
+msgid "%s translated into %s, shown with the original"
+msgstr "%s przetłumaczone na %s, z oryginałem"
+
+msgctxt "#32926"
+msgid "No subtitle to translate. Search again during playback."
+msgstr "Brak napisów do tłumaczenia. Wyszukaj ponownie podczas odtwarzania."
+
+msgctxt "#32927"
+msgid "the original language is unknown"
+msgstr "język oryginału jest nieznany"
+
+msgctxt "#32928"
+msgid "the video is already in %s"
+msgstr "wideo jest już w języku: %s"
+
+msgctxt "#32929"
+msgid "no %s subtitle"
+msgstr "brak napisów %s"
+
+msgctxt "#32930"
+msgid "No pair possible: the best subtitle is translated instead."
+msgstr "Para niemożliwa: zamiast tego tłumaczone są najlepsze napisy."
+
+msgctxt "#32931"
+msgid "No bilingual without translation: %s."
+msgstr "Brak dwujęzycznych bez tłumaczenia: %s."
+
+msgctxt "#32932"
+msgid "Where to put the two languages: one over the other, top and bottom, or side by side."
+msgstr "Gdzie umieścić oba języki: jeden nad drugim, u góry i na dole albo obok siebie."
+
+msgctxt "#32933"
+msgid "100 % = usual size. Smaller, the original takes less of the picture."
+msgstr "100 % = zwykły rozmiar. Mniejszy oryginał mniej zasłania obraz."
+
+msgctxt "#32934"
+msgid "Colour of the translated line in bilingual subtitles."
+msgstr "Kolor przetłumaczonej linii w napisach dwujęzycznych."
+
+msgctxt "#32935"
+msgid "Colour of the original line, to tell the two languages apart at a glance."
+msgstr "Kolor linii oryginału, aby od razu odróżnić oba języki."
+
+msgctxt "#32936"
+msgid "Shows the original line in italics, to tell it from the translation."
+msgstr "Pokazuje linię oryginału kursywą, aby odróżnić ją od tłumaczenia."
+
+msgctxt "#32940"
+msgid "Use Opensubtitles and more as the default subtitle service (movies and TV shows)?[CR]It will open first when you download subtitles. You can change this in Kodi settings > Player > Language."
+msgstr "Używać Opensubtitles and more jako domyślnej usługi napisów (filmy i seriale)?[CR]Będzie otwierany jako pierwszy przy pobieraniu napisów. Możesz to zmienić w Ustawienia > Odtwarzacz > Język."
+
+msgctxt "#32941"
+msgid "Opensubtitles and more is now your subtitle service."
+msgstr "Opensubtitles and more jest teraz Twoją usługą napisów."
+
+msgctxt "#32942"
+msgid "This could not be set. Choose Opensubtitles and more in Settings > Player > Language."
+msgstr "Nie udało się tego ustawić. Wybierz Opensubtitles and more w Ustawienia > Odtwarzacz > Język."
+
+msgctxt "#32943"
+msgid "Make Opensubtitles and more the default subtitle service"
+msgstr "Ustaw Opensubtitles and more jako domyślną usługę napisów"
+
+msgctxt "#32944"
+msgid "Kodi opens Opensubtitles and more first when you look for subtitles."
+msgstr "Kodi otwiera Opensubtitles and more jako pierwszy, gdy szukasz napisów."
+
+msgctxt "#32950"
+msgid "Search other languages too..."
+msgstr "Szukaj też w innych językach..."
+
+msgctxt "#32951"
+msgid "Other languages (%d)"
+msgstr "Inne języki (%d)"
+
+msgctxt "#32952"
+msgid "Nothing in the other languages either."
+msgstr "W innych językach też nic."
+
+msgctxt "#32953"
+msgid "Other languages to translate"
+msgstr "Inne języki do tłumaczenia"
+
+msgctxt "#32954"
+msgid "Other subtitle languages to translate, when nothing is found in the original language."
+msgstr "Inne języki napisów do tłumaczenia, gdy nic nie znaleziono w języku oryginału."
+
+msgctxt "#32960"
+msgid "» SUBTITLES OF THE VIDEO (%d)"
+msgstr "» NAPISY Z WIDEO (%d)"
+
+msgctxt "#32961"
+msgid "Track %d"
+msgstr "Ścieżka %d"
+
+msgctxt "#32962"
+msgid "foreign parts only"
+msgstr "tylko obce fragmenty"
+
+msgctxt "#32963"
+msgid "Reading the subtitles of the video..."
+msgstr "Odczyt napisów z wideo..."
+
+msgctxt "#32964"
+msgid "This track takes too long to read. Choose another subtitle."
+msgstr "Odczyt tej ścieżki trwa za długo. Wybierz inne napisy."
+
+msgctxt "#32965"
+msgid "Subtitles of the video, track %d (%s)"
+msgstr "Napisy wideo, ścieżka %d (%s)"
+
+msgctxt "#32966"
+msgid "Unknown language"
+msgstr "Nieznany język"
+
+msgctxt "#32970"
+msgid "No subtitle found automatically. Open the subtitle window to choose one."
+msgstr "Nie znaleziono napisów automatycznie. Otwórz okno napisów, aby je wybrać."
+
+msgctxt "#32972"
+msgid "Subtitle in %s found and shown: %s"
+msgstr "Znaleziono i wyświetlono napisy (%s): %s"
+
+msgctxt "#32973"
+msgid "Found subtitle of the video (%s), being translated to %s"
+msgstr "Znaleziono napisy z wideo (%s), tłumaczenie na %s"
+
+msgctxt "#32974"
+msgid "Found in %s, being translated to %s: %s"
+msgstr "Znalezione w %s, tłumaczenie na %s: %s"
+
+msgctxt "#33000"
+msgid "AI services"
+msgstr "Usługi AI"
+
+msgctxt "#33001"
+msgid "Free AI"
+msgstr "Darmowe AI"
+
+msgctxt "#33002"
+msgid "Paid AI"
+msgstr "Płatne AI"
+
+msgctxt "#33003"
+msgid "Local"
+msgstr "Lokalne"
+
+msgctxt "#33004"
+msgid "Free services"
+msgstr "Usługi darmowe"
+
+msgctxt "#33005"
+msgid "Paid services"
+msgstr "Usługi płatne"
+
+msgctxt "#33006"
+msgid "Server address"
+msgstr "Adres serwera"
+
+msgctxt "#33007"
+msgid "Priority (1 = first)"
+msgstr "Priorytet (1 = pierwsza)"
+
+msgctxt "#33008"
+msgid "Address of the service, filled in by the add-on."
+msgstr "Adres usługi, uzupełniany przez dodatek."
+
+msgctxt "#33009"
+msgid "Address of the server, for example http://192.168.1.10:11434/v1."
+msgstr "Adres serwera, na przykład http://192.168.1.10:11434/v1."
+
+msgctxt "#33010"
+msgid "Claude (Anthropic)"
+msgstr "Claude (Anthropic)"
+
+msgctxt "#33011"
+msgid "OpenAI"
+msgstr "OpenAI"
+
+msgctxt "#33012"
+msgid "Gemini (Google)"
+msgstr "Gemini (Google)"
+
+msgctxt "#33013"
+msgid "DeepSeek"
+msgstr "DeepSeek"
+
+msgctxt "#33014"
+msgid "Mistral"
+msgstr "Mistral"
+
+msgctxt "#33015"
+msgid "xAI (Grok)"
+msgstr "xAI (Grok)"
+
+msgctxt "#33016"
+msgid "Together AI"
+msgstr "Together AI"
+
+msgctxt "#33017"
+msgid "Other OpenAI-compatible service"
+msgstr "Inna usługa zgodna z OpenAI"
+
+msgctxt "#33018"
+msgid "DeepL"
+msgstr "DeepL"
+
+msgctxt "#33019"
+msgid "Microsoft Translator"
+msgstr "Microsoft Translator"
+
+msgctxt "#33020"
+msgid "Ollama"
+msgstr "Ollama"
+
+msgctxt "#33021"
+msgid "LM Studio"
+msgstr "LM Studio"
+
+msgctxt "#33022"
+msgid "Google Translate"
+msgstr "Google Translate"
+
+msgctxt "#33023"
+msgid "Mozhi"
+msgstr "Mozhi"
+
+msgctxt "#33024"
+msgid "Groq"
+msgstr "Groq"
+
+msgctxt "#33025"
+msgid "Cerebras"
+msgstr "Cerebras"
+
+msgctxt "#33026"
+msgid "OpenRouter"
+msgstr "OpenRouter"
+
+msgctxt "#33027"
+msgid "LibreTranslate"
+msgstr "LibreTranslate"
+
+msgctxt "#33028"
+msgid "MyMemory"
+msgstr "MyMemory"
+
+msgctxt "#33030"
+msgid "Excellent translations, paid. Key: platform.claude.com > API keys."
+msgstr "Doskonałe tłumaczenia, płatne. Klucz: platform.claude.com > API keys."
+
+msgctxt "#33031"
+msgid "Very good translations, paid. Key: platform.openai.com > API keys."
+msgstr "Bardzo dobre tłumaczenia, płatne. Klucz: platform.openai.com > API keys."
+
+msgctxt "#33032"
+msgid "Free with your own key (aistudio.google.com/apikey), limited per minute and per day."
+msgstr "Darmowe z własnym kluczem (aistudio.google.com/apikey), z limitem na minutę i dzień."
+
+msgctxt "#33033"
+msgid "Good translations at a low price. Key: platform.deepseek.com."
+msgstr "Dobre tłumaczenia w niskiej cenie. Klucz: platform.deepseek.com."
+
+msgctxt "#33034"
+msgid "Fast and strong in European languages. Key: console.mistral.ai (limited free trial)."
+msgstr "Szybkie i mocne w językach europejskich. Klucz: console.mistral.ai (ograniczony darmowy okres próbny)."
+
+msgctxt "#33035"
+msgid "Key: console.x.ai."
+msgstr "Klucz: console.x.ai."
+
+msgctxt "#33036"
+msgid "Many open models. Key: api.together.ai."
+msgstr "Wiele otwartych modeli. Klucz: api.together.ai."
+
+msgctxt "#33037"
+msgid "Any service with an OpenAI-compatible API: enter its address, key and model."
+msgstr "Dowolna usługa z API zgodnym z OpenAI: wpisz jej adres, klucz i model."
+
+msgctxt "#33038"
+msgid "The best quality for European languages. Free key: 500,000 characters a month (deepl.com > API)."
+msgstr "Najlepsza jakość dla języków europejskich. Darmowy klucz: 500 000 znaków miesięcznie (deepl.com > API)."
+
+msgctxt "#33039"
+msgid "Free F0 plan with your own key: 2 million characters a month (portal.azure.com, Translator resource)."
+msgstr "Darmowy plan F0 z własnym kluczem: 2 miliony znaków miesięcznie (portal.azure.com, zasób Translator)."
+
+msgctxt "#33040"
+msgid "An AI on a computer at home: free and private. See the help to set it up."
+msgstr "AI na komputerze w Twoim domu: darmowa i prywatna. Konfiguracja: zobacz pomoc."
+
+msgctxt "#33041"
+msgid "An AI on a computer at home: free and private. See the help to set it up."
+msgstr "AI na komputerze w Twoim domu: darmowa i prywatna. Konfiguracja: zobacz pomoc."
+
+msgctxt "#33042"
+msgid "Free, no key, good quality."
+msgstr "Darmowe, bez klucza, dobra jakość."
+
+msgctxt "#33043"
+msgid "Free, no key: Google Translate through public Mozhi servers."
+msgstr "Darmowy, bez klucza: Google Translate przez publiczne serwery Mozhi."
+
+msgctxt "#33044"
+msgid "Free with your own key (console.groq.com/keys), very fast, limited per minute and per day."
+msgstr "Darmowe z własnym kluczem (console.groq.com/keys), bardzo szybkie, z limitem na minutę i dzień."
+
+msgctxt "#33045"
+msgid "Paid after a 30-day trial with $5 of credit. Very fast. Key: cloud.cerebras.ai."
+msgstr "Płatne po 30-dniowym okresie próbnym z 5 $ kredytu. Bardzo szybkie. Klucz: cloud.cerebras.ai."
+
+msgctxt "#33046"
+msgid "Free and paid models with your own key (openrouter.ai/keys). Free models are limited per day."
+msgstr "Darmowe i płatne modele z własnym kluczem (openrouter.ai/keys). Darmowe mają limit dzienny."
+
+msgctxt "#33047"
+msgid "Your own translation server: free and unlimited."
+msgstr "Twój własny serwer tłumaczeń: darmowy i bez limitu."
+
+msgctxt "#33048"
+msgid "Free, no key: 5,000 characters per day, 50,000 with an e-mail address. Slow."
+msgstr "Darmowy, bez klucza: 5000 znaków dziennie, 50 000 z adresem e-mail. Wolny."
+
+msgctxt "#33050"
+msgid "Leave empty for the advised model, or pick one with \"Choose the model\"."
+msgstr "Zostaw puste dla zalecanego modelu albo wybierz go przez \"Wybierz model\"."
+
+msgctxt "#33051"
+msgid "The order in which services are tried: 1 first, then 2..."
+msgstr "Kolejność próbowania usług: najpierw 1, potem 2..."
+
+msgctxt "#33052"
+msgid "Settings version"
+msgstr "Wersja ustawień"
+
+msgctxt "#33053"
+msgid "Test all services"
+msgstr "Testuj wszystkie usługi"
+
+msgctxt "#33054"
+msgid "Tests each enabled service. One that works again is brought back at once."
+msgstr "Testuje każdą włączoną usługę. Ta, która znów działa, wraca od razu."
+
+msgctxt "#33055"
+msgid "All services"
+msgstr "Wszystkie usługi"
+
+msgctxt "#33056"
+msgid "%s unavailable (%s): %s takes over"
+msgstr "%s niedostępne (%s): przejmuje %s"
+
+msgctxt "#33059"
+msgid "Enabled services, in the order they are used:"
+msgstr "Włączone usługi, w kolejności użycia:"
+
+msgctxt "#33061"
+msgid "key refused"
+msgstr "klucz odrzucony"
+
+msgctxt "#33062"
+msgid "quota reached"
+msgstr "limit wyczerpany"
+
+msgctxt "#33063"
+msgid "too many requests"
+msgstr "zbyt wiele zapytań"
+
+msgctxt "#33064"
+msgid "no answer"
+msgstr "brak odpowiedzi"
+
+msgctxt "#33065"
+msgid "check its settings"
+msgstr "sprawdź jej ustawienia"
+
+msgctxt "#33066"
+msgid "error"
+msgstr "błąd"
+
+msgctxt "#33067"
+msgid "No translation service is enabled: Google Translate is used."
+msgstr "Żadna usługa tłumaczeniowa nie jest włączona: używany jest Google Translate."
+
+msgctxt "#33070"
+msgid "Qwen (Alibaba)"
+msgstr "Qwen (Alibaba)"
+
+msgctxt "#33071"
+msgid "Kimi (Moonshot)"
+msgstr "Kimi (Moonshot)"
+
+msgctxt "#33072"
+msgid "GLM (Z.ai)"
+msgstr "GLM (Z.ai)"
+
+msgctxt "#33073"
+msgid "Very good in Asian languages. Free credits when you open the account. Key: Alibaba Cloud Model Studio (international)."
+msgstr "Bardzo dobre w językach azjatyckich. Darmowe kredyty po założeniu konta. Klucz: Alibaba Cloud Model Studio (międzynarodowe)."
+
+msgctxt "#33074"
+msgid "Good translations at low prices. Key: platform.moonshot.ai."
+msgstr "Dobre tłumaczenia w niskiej cenie. Klucz: platform.moonshot.ai."
+
+msgctxt "#33075"
+msgid "Free Flash model with your own key (z.ai > API keys), limited per minute."
+msgstr "Darmowy model Flash z własnym kluczem (z.ai > API keys), z limitem na minutę."
+
+msgctxt "#33080"
+msgid "Translation service"
+msgstr "Usługa tłumaczenia"
+
+msgctxt "#33081"
+msgid "The service used first to translate."
+msgstr "Usługa używana jako pierwsza do tłumaczenia."
+
+msgctxt "#33082"
+msgid "Backup service"
+msgstr "Usługa zapasowa"
+
+msgctxt "#33083"
+msgid "Takes over when the translation service fails."
+msgstr "Przejmuje, gdy usługa tłumaczenia zawiedzie."
+
+msgctxt "#33084"
+msgid "By priority"
+msgstr "Według priorytetu"
+
+msgctxt "#33085"
+msgid "Only if your server asks for one (LM Studio: Require authentication)."
+msgstr "Tylko jeśli Twój serwer go wymaga (LM Studio: Require authentication)."
+
+msgctxt "#33086"
+msgid "The computer running the AI does not answer. Check its address and that it accepts the local network (see the help)."
+msgstr "Komputer z AI nie odpowiada. Sprawdź jego adres i czy przyjmuje sieć lokalną (zobacz pomoc)."
+
+msgctxt "#33087"
+msgid "If both fail, try the other services"
+msgstr "Gdy obie zawiodą, próbuj pozostałych usług"
+
+msgctxt "#33088"
+msgid "When the translation service and the backup service fail, the other enabled services take over."
+msgstr "Gdy usługa i zapasowa zawiodą, przejmują pozostałe włączone usługi."
+
+msgctxt "#33089"
+msgid "Choose the model"
+msgstr "Wybierz model"
+
+msgctxt "#33090"
+msgid "Lists the models of the service so you can pick one."
+msgstr "Pokazuje modele usługi do wyboru."
+
+msgctxt "#33091"
+msgid "The service did not list its models: type the name of the model."
+msgstr "Usługa nie podała listy modeli: wpisz nazwę modelu."
+
+msgctxt "#33092"
+msgid "Model chosen: %s"
+msgstr "Wybrany model: %s"
+
+msgctxt "#33093"
+msgid "%s - free"
+msgstr "%s - darmowy"
+
+msgctxt "#33094"
+msgid "Suggested model (%s)"
+msgstr "Proponowany model (%s)"
+
+msgctxt "#33095"
+msgid "the model loaded on the server"
+msgstr "model wczytany na serwerze"
+
+msgctxt "#33100"
+msgid "AI services: setup and models"
+msgstr "Usługi AI: konfiguracja i modele"
+
+msgctxt "#33101"
+msgid "Setting up an AI service"
+msgstr "Konfiguracja usługi AI"
+
+msgctxt "#33102"
+msgid "The four steps, and how to keep translating when a service reaches its limit."
+msgstr "Cztery kroki i jak dalej tłumaczyć, gdy usługa osiągnie limit."
+
+msgctxt "#33103"
+msgid "[B]In four steps[/B][CR]1. AI services: turn the service on and paste your key.[CR]2. Test connection.[CR]3. Choose the model (the first one is the advised one).[CR]4. General: choose it as translation service, or give it a priority.[CR][CR][B]Good choices[/B][CR]- Fast models without reasoning: an hour of video is translated in a few minutes.[CR]- Turn on two or three free services: when one reaches its limit, the next one takes over.[CR]- Two hours of video are about 50,000 characters, about 20 requests.[CR]- Translations are kept: watching again costs nothing."
+msgstr "[B]W czterech krokach[/B][CR]1. Usługi AI: włącz usługę i wklej swój klucz.[CR]2. Testuj połączenie.[CR]3. Wybierz model (pierwszy jest zalecany).[CR]4. Ogólne: wybierz go jako usługę tłumaczenia albo nadaj mu priorytet.[CR][CR][B]Dobre wybory[/B][CR]- Szybkie modele bez rozumowania: godzina wideo tłumaczy się w kilka minut.[CR]- Włącz dwie lub trzy darmowe usługi: gdy jedna osiągnie limit, przejmuje następna.[CR]- Dwie godziny wideo to około 50 000 znaków, około 20 zapytań.[CR]- Tłumaczenia są zachowywane: ponowne oglądanie nic nie kosztuje."
+
+msgctxt "#33104"
+msgid "Gemini (free)"
+msgstr "Gemini (darmowy)"
+
+msgctxt "#33105"
+msgid "Which Gemini model to choose with a free key."
+msgstr "Który model Gemini wybrać z darmowym kluczem."
+
+msgctxt "#33106"
+msgid "[B]Key[/B]: aistudio.google.com/apikey (a Google account, no card).[CR][CR][B]Model[/B]: gemini-flash-lite-latest (advised): fast, with the largest free quota.[CR][CR]The Flash models translate a little better, but they are often busy for free accounts: Flash-Lite then takes over by itself. The Pro models are not free.[CR][CR]With the free offer, Google may use the texts sent to improve its products."
+msgstr "[B]Klucz[/B]: aistudio.google.com/apikey (konto Google, bez karty).[CR][CR][B]Model[/B]: gemini-flash-lite-latest (zalecany): szybki, z największym darmowym limitem.[CR][CR]Modele Flash tłumaczą trochę lepiej, ale dla darmowych kont są często zajęte: wtedy sam przejmuje Flash-Lite. Modele Pro nie są darmowe.[CR][CR]W darmowej ofercie Google może używać wysłanych tekstów do ulepszania swoich produktów."
+
+msgctxt "#33107"
+msgid "Groq (free)"
+msgstr "Groq (darmowy)"
+
+msgctxt "#33108"
+msgid "Fast models and their daily limits."
+msgstr "Szybkie modele i ich dzienne limity."
+
+msgctxt "#33109"
+msgid "[B]Key[/B]: console.groq.com/keys.[CR][CR][B]Models[/B][CR]- openai/gpt-oss-120b (advised): good and fast.[CR]- openai/gpt-oss-20b: faster, a little less natural.[CR]- Avoid allam-2-7b: it does not answer in the language asked.[CR]\"Choose the model\" lists those of your account.[CR][CR]Groq is limited per minute and per day: add a second service."
+msgstr "[B]Klucz[/B]: console.groq.com/keys.[CR][CR][B]Modele[/B][CR]- openai/gpt-oss-120b (zalecany): dobry i szybki.[CR]- openai/gpt-oss-20b: szybszy, trochę mniej naturalny.[CR]- Unikaj allam-2-7b: nie odpowiada w żądanym języku.[CR]\"Wybierz model\" pokazuje te z Twojego konta.[CR][CR]Groq ma limit na minutę i dzień: dodaj drugą usługę."
+
+msgctxt "#33110"
+msgid "OpenRouter (free models)"
+msgstr "OpenRouter (darmowe modele)"
+
+msgctxt "#33111"
+msgid "Free models first, and what to do when one disappears."
+msgstr "Najpierw darmowe modele i co zrobić, gdy któryś zniknie."
+
+msgctxt "#33112"
+msgid "[B]Key[/B]: openrouter.ai/keys.[CR][CR][B]Models[/B]: \"Choose the model\" lists the free ones first.[CR]- google/gemma-4-31b-it:free (advised): good in many languages.[CR]- openrouter/free: a free model picked each time; always available, the quality varies.[CR][CR][B]Limits[/B]: free models are limited per day and can disappear. If the test does not find the model, choose another one."
+msgstr "[B]Klucz[/B]: openrouter.ai/keys.[CR][CR][B]Modele[/B]: \"Wybierz model\" pokazuje najpierw darmowe.[CR]- google/gemma-4-31b-it:free (zalecany): dobry w wielu językach.[CR]- openrouter/free: darmowy model losowany za każdym razem; zawsze dostępny, jakość bywa różna.[CR][CR][B]Limity[/B]: darmowe modele mają limit dzienny i mogą zniknąć. Jeśli test nie znajdzie modelu, wybierz inny."
+
+msgctxt "#33113"
+msgid "GLM (free)"
+msgstr "GLM (darmowy)"
+
+msgctxt "#33114"
+msgid "The free GLM models, listed first in \"Choose the model\"."
+msgstr "Darmowe modele GLM, pokazywane najpierw w \"Wybierz model\"."
+
+msgctxt "#33115"
+msgid "[B]Key[/B]: z.ai > API keys.[CR][CR][B]Models[/B]: glm-4.5-flash (advised, the fastest) and glm-4.7-flash are free. Limited per minute."
+msgstr "[B]Klucz[/B]: z.ai > API keys.[CR][CR][B]Modele[/B]: glm-4.5-flash (zalecany, najszybszy) i glm-4.7-flash są darmowe. Limit na minutę."
+
+msgctxt "#33116"
+msgid "Paid AI"
+msgstr "Płatne AI"
+
+msgctxt "#33117"
+msgid "The best quality for the price."
+msgstr "Najlepsza jakość za swoją cenę."
+
+msgctxt "#33118"
+msgid "- Claude: Haiku costs very little and translates well; Opus (advised) gives the most natural translations.[CR]- OpenAI: a \"mini\" model is enough.[CR]- Mistral: mistral-small-latest, fast and excellent in French.[CR]- DeepSeek: deepseek-chat, low prices.[CR]- Qwen and Kimi: good at low prices; Qwen is very good with Asian languages.[CR]- Cerebras: very fast, 30-day trial.[CR][CR]Two hours of video cost less than a cent with a small model, about half a dollar with the largest ones."
+msgstr "- Claude: Haiku kosztuje bardzo mało i dobrze tłumaczy; Opus (zalecany) daje najbardziej naturalne tłumaczenia.[CR]- OpenAI: wystarczy model \"mini\".[CR]- Mistral: mistral-small-latest, szybki i świetny po francusku.[CR]- DeepSeek: deepseek-chat, niskie ceny.[CR]- Qwen i Kimi: dobre w niskich cenach; Qwen jest bardzo dobry w językach azjatyckich.[CR]- Cerebras: bardzo szybki, 30 dni próbnych.[CR][CR]Dwie godziny wideo kosztują mniej niż cent z małym modelem, około pół dolara z największymi."
+
+msgctxt "#33119"
+msgid "AI on your network"
+msgstr "AI w Twojej sieci"
+
+msgctxt "#33120"
+msgid "LM Studio or Ollama on a computer: setup and models by graphics card."
+msgstr "LM Studio lub Ollama na komputerze: konfiguracja i modele według karty graficznej."
+
+msgctxt "#33121"
+msgid "[B]LM Studio[/B]: Developer > start the server and turn on \"Serve on Local Network\". Address: http://IP-of-the-computer:1234.[CR][B]Ollama[/B]: start it with OLLAMA_HOST=0.0.0.0. Address: http://IP-of-the-computer:11434.[CR][CR][B]Models[/B] (memory of the graphics card):[CR]- 8 GB: Qwen 2.5 7B or Gemma 3 4B[CR]- 12 to 16 GB: Gemma 3 12B or Mistral Nemo 12B[CR]- 24 GB: Gemma 3 27B or Qwen 2.5 32B[CR][CR]Models without reasoning are faster."
+msgstr "[B]LM Studio[/B]: Developer > uruchom serwer i włącz \"Serve on Local Network\". Adres: http://IP-komputera:1234.[CR][B]Ollama[/B]: uruchom z OLLAMA_HOST=0.0.0.0. Adres: http://IP-komputera:11434.[CR][CR][B]Modele[/B] (pamięć karty graficznej):[CR]- 8 GB: Qwen 2.5 7B lub Gemma 3 4B[CR]- 12 do 16 GB: Gemma 3 12B lub Mistral Nemo 12B[CR]- 24 GB: Gemma 3 27B lub Qwen 2.5 32B[CR][CR]Modele bez rozumowania są szybsze."
+
+msgctxt "#33122"
+msgid "How to set up the AI services, and which models are the fastest and the least limited."
+msgstr "Jak skonfigurować usługi AI i które modele są najszybsze i najmniej ograniczone."
+
+msgctxt "#33130"
+msgid "NVIDIA NIM"
+msgstr "NVIDIA NIM"
+
+msgctxt "#33131"
+msgid "Cloudflare Workers AI"
+msgstr "Cloudflare Workers AI"
+
+msgctxt "#33132"
+msgid "OVHcloud AI Endpoints"
+msgstr "OVHcloud AI Endpoints"
+
+msgctxt "#33133"
+msgid "Free with your own key (build.nvidia.com > Get API key), about 40 requests a minute."
+msgstr "Darmowe z własnym kluczem (build.nvidia.com > Get API key), ok. 40 zapytań na minutę."
+
+msgctxt "#33134"
+msgid "Free each day, about 10 hours of video. Token and account ID: dash.cloudflare.com > AI > Workers AI."
+msgstr "Darmowe codziennie, ok. 10 godzin wideo. Token i ID konta: dash.cloudflare.com > AI > Workers AI."
+
+msgctxt "#33135"
+msgid "Free, no key, but slow: an hour of video takes several minutes. A good backup. Hosted in Europe."
+msgstr "Darmowe, bez klucza, ale wolne: godzina wideo trwa kilka minut. Dobra rezerwa. Hosting w Europie."
+
+msgctxt "#33136"
+msgid "Account ID"
+msgstr "ID konta"
+
+msgctxt "#33137"
+msgid "Your Cloudflare account ID, shown on your account page at dash.cloudflare.com."
+msgstr "ID Twojego konta Cloudflare, widoczne na stronie konta w dash.cloudflare.com."
+
+msgctxt "#33138"
+msgid "Optional. With a key (paid Public Cloud project), it is much faster."
+msgstr "Opcjonalny. Z kluczem (płatny projekt Public Cloud) dużo szybciej."
+
+msgctxt "#33139"
+msgid "NVIDIA, Cloudflare and OVH (free)"
+msgstr "NVIDIA, Cloudflare i OVH (darmowe)"
+
+msgctxt "#33140"
+msgid "Three more free AI services and their limits."
+msgstr "Trzy kolejne darmowe usługi AI i ich limity."
+
+msgctxt "#33141"
+msgid "[B]NVIDIA NIM[/B] (build.nvidia.com > Get API key): free, about 40 requests a minute. Advised model: nvidia/nemotron-3.5-super-vl-120b-a12b, the fastest free one. \"Choose the model\" lists first the free ones that work.[CR][CR][B]Cloudflare Workers AI[/B] (dash.cloudflare.com > AI > Workers AI): an API token and your account ID. Free each day: about 10 hours of video with the advised model, less with bigger ones.[CR][CR][B]OVHcloud AI Endpoints[/B]: free without a key, but 2 requests a minute: an hour of video takes several minutes. A good backup, hosted in Europe. A key (paid Public Cloud project) gives 400 a minute.[CR][CR]Requests are spaced out to stay within each free offer."
+msgstr "[B]NVIDIA NIM[/B] (build.nvidia.com > Get API key): darmowe, ok. 40 zapytań na minutę. Zalecany model: nvidia/nemotron-3.5-super-vl-120b-a12b, najszybszy z darmowych. \"Wybierz model\" pokazuje najpierw działające darmowe.[CR][CR][B]Cloudflare Workers AI[/B] (dash.cloudflare.com > AI > Workers AI): token API i ID Twojego konta. Darmowe codziennie: ok. 10 godzin wideo z zalecanym modelem, mniej z większymi.[CR][CR][B]OVHcloud AI Endpoints[/B]: darmowe bez klucza, ale 2 zapytania na minutę: godzina wideo trwa kilka minut. Dobra rezerwa, hosting w Europie. Klucz (płatny projekt Public Cloud) daje 400 na minutę.[CR][CR]Zapytania są rozkładane w czasie, by mieścić się w każdej darmowej ofercie."
+
+msgctxt "#33150"
+msgid "First translation in progress, please wait a few seconds... %d s"
+msgstr "Pierwsze tłumaczenie w toku, poczekaj kilka sekund... %d s"
+
+msgctxt "#33151"
+msgid "%s: %d lines sent"
+msgstr "%s: wysłane linie: %d"
+
+msgctxt "#33152"
+msgid "Free offer limit: next request in %d s"
+msgstr "Limit darmowej oferty: następne zapytanie za %d s"
+
+msgctxt "#33153"
+msgid "Service busy, new try in %d s"
+msgstr "Usługa zajęta, ponowna próba za %d s"
+
+msgctxt "#33154"
+msgid "%s unavailable (%s): trying the next service"
+msgstr "%s niedostępne (%s): próba następnej usługi"
+
+msgctxt "#33159"
+msgid "Enable"
+msgstr "Włącz"
+
+msgctxt "#33160"
+msgid "Claude (Anthropic) · paid"
+msgstr "Claude (Anthropic) · płatne"
+
+msgctxt "#33161"
+msgid "OpenAI · paid"
+msgstr "OpenAI · płatne"
+
+msgctxt "#33162"
+msgid "Gemini (Google) · free"
+msgstr "Gemini (Google) · darmowe"
+
+msgctxt "#33163"
+msgid "DeepSeek · paid"
+msgstr "DeepSeek · płatne"
+
+msgctxt "#33164"
+msgid "Mistral · paid"
+msgstr "Mistral · płatne"
+
+msgctxt "#33165"
+msgid "xAI (Grok) · paid"
+msgstr "xAI (Grok) · płatne"
+
+msgctxt "#33166"
+msgid "Together AI · paid"
+msgstr "Together AI · płatne"
+
+msgctxt "#33167"
+msgid "Other OpenAI-compatible service · paid"
+msgstr "Inna usługa zgodna z OpenAI · płatne"
+
+msgctxt "#33168"
+msgid "DeepL · paid"
+msgstr "DeepL · płatne"
+
+msgctxt "#33169"
+msgid "Microsoft Translator · paid"
+msgstr "Microsoft Translator · płatne"
+
+msgctxt "#33170"
+msgid "Ollama · local"
+msgstr "Ollama · lokalne"
+
+msgctxt "#33171"
+msgid "LM Studio · local"
+msgstr "LM Studio · lokalne"
+
+msgctxt "#33172"
+msgid "Google Translate · free"
+msgstr "Google Translate · darmowe"
+
+msgctxt "#33173"
+msgid "Mozhi · free"
+msgstr "Mozhi · darmowe"
+
+msgctxt "#33174"
+msgid "Groq · free"
+msgstr "Groq · darmowe"
+
+msgctxt "#33175"
+msgid "Cerebras · paid"
+msgstr "Cerebras · płatne"
+
+msgctxt "#33176"
+msgid "OpenRouter · free"
+msgstr "OpenRouter · darmowe"
+
+msgctxt "#33177"
+msgid "LibreTranslate · local"
+msgstr "LibreTranslate · lokalne"
+
+msgctxt "#33178"
+msgid "MyMemory · free"
+msgstr "MyMemory · darmowe"
+
+msgctxt "#33179"
+msgid "Qwen (Alibaba) · paid"
+msgstr "Qwen (Alibaba) · płatne"
+
+msgctxt "#33180"
+msgid "Kimi (Moonshot) · paid"
+msgstr "Kimi (Moonshot) · płatne"
+
+msgctxt "#33181"
+msgid "GLM (Z.ai) · free"
+msgstr "GLM (Z.ai) · darmowe"
+
+msgctxt "#33182"
+msgid "NVIDIA NIM · free"
+msgstr "NVIDIA NIM · darmowe"
+
+msgctxt "#33183"
+msgid "Cloudflare Workers AI · free"
+msgstr "Cloudflare Workers AI · darmowe"
+
+msgctxt "#33184"
+msgid "OVHcloud AI Endpoints · free"
+msgstr "OVHcloud AI Endpoints · darmowe"
+
+msgctxt "#33185"
+msgid "SiliconFlow · paid"
+msgstr "SiliconFlow · płatne"
+
+msgctxt "#33186"
+msgid "SiliconFlow"
+msgstr "SiliconFlow"
+
+msgctxt "#33187"
+msgid "Many open models at a low price; $1 offered. Key: cloud.siliconflow.com."
+msgstr "Wiele otwartych modeli w niskiej cenie; 1 $ w prezencie. Klucz: cloud.siliconflow.com."
+
+msgctxt "#33190"
+msgid "Errors before moving to the next service"
+msgstr "Błędy przed przejściem do następnej usługi"
+
+msgctxt "#33191"
+msgid "After how many errors a service gives way to the next one."
+msgstr "Po ilu błędach usługa ustępuje następnej."
+
+msgctxt "#33192"
+msgid "Errors before a source is paused"
+msgstr "Błędy przed wstrzymaniem źródła"
+
+msgctxt "#33193"
+msgid "After how many errors a source is paused. It is tried again every day."
+msgstr "Po ilu błędach źródło jest wstrzymywane. Jest ponawiane codziennie."
+
+msgctxt "#33200"
+msgid "Paused services"
+msgstr "Wstrzymane usługi"
+
+msgctxt "#33201"
+msgid "Services paused after errors: test them again or bring them back now."
+msgstr "Usługi wstrzymane po błędach: przetestuj ponownie lub przywróć od razu."
+
+msgctxt "#33202"
+msgid "Test these services (those that answer are put back)"
+msgstr "Testuj te usługi (odpowiadające są przywracane)"
+
+msgctxt "#33203"
+msgid "Put them all back"
+msgstr "Przywróć wszystkie"
+
+msgctxt "#33204"
+msgid "%s - %s, %s"
+msgstr "%s - %s, %s"
+
+msgctxt "#33205"
+msgid "until its settings change"
+msgstr "do zmiany ustawień"
+
+msgctxt "#33206"
+msgid "No service paused."
+msgstr "Żadna usługa nie jest wstrzymana."
+
+msgctxt "#33207"
+msgid "%d service(s) paused: bring back..."
+msgstr "Wstrzymane usługi: %d - przywróć..."
+
+msgctxt "#33208"
+msgid "%s is used again."
+msgstr "%s jest znowu używana."
+
+msgctxt "#33209"
+msgid "until %s"
+msgstr "do %s"
+
+msgctxt "#33210"
+msgid "Paused sources"
+msgstr "Wstrzymane źródła"
+
+msgctxt "#33211"
+msgid "until tomorrow %s"
+msgstr "do jutra %s"
+
+msgctxt "#33212"
+msgid "Sources paused after errors: test them again or bring them back now."
+msgstr "Źródła wstrzymane po błędach: przetestuj ponownie lub przywróć od razu."
+
+msgctxt "#33213"
+msgid "%d source(s) paused: bring back..."
+msgstr "Wstrzymane źródła: %d - przywróć..."
+
+msgctxt "#33214"
+msgid "No source paused."
+msgstr "Żadne źródło nie jest wstrzymane."
+
+msgctxt "#33215"
+msgid "Test these sources (those that answer are put back)"
+msgstr "Testuj te źródła (odpowiadające są przywracane)"
+
+msgctxt "#33216"
+msgid "%d failures in a row"
+msgstr "kolejne błędy: %d"
+
+msgctxt "#33217"
+msgid "%s is used again."
+msgstr "%s jest znowu używane."
+
+msgctxt "#33220"
+msgid "Automatic (recommended)"
+msgstr "Automatycznie (zalecane)"
+
+msgctxt "#33221"
+msgid "%s: the model %s no longer exists, %s is used instead."
+msgstr "%s: model %s już nie istnieje, zamiast niego używany jest %s."
+
+msgctxt "#33222"
+msgid "auto (%s)"
+msgstr "auto (%s)"
+
+msgctxt "#33223"
+msgid "Free services: limits"
+msgstr "Darmowe usługi: limity"
+
+msgctxt "#33224"
+msgid "What each free service allows, and what it requires (account, card)."
+msgstr "Co pozwala każda darmowa usługa i czego wymaga (konto, karta)."
+
+msgctxt "#33225"
+msgid "Service           Requires         Free limit                  ~ Hours[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  nothing          none announced (*)          many[CR]Mozhi             nothing          like Google (*)             many[CR]OVHcloud AI       nothing          2 requests/minute           slow[CR]MyMemory          nothing          5,000 characters/day        0.2/day[CR]                  an e-mail        50,000 characters/day       2/day[CR]Gemini            Google account   per minute and per day      varies[CR]Groq              account          per minute and per day      varies[CR]OpenRouter free   account          20/minute, 50/day           4/day[CR]GLM flash         account          per minute                  varies[CR]NVIDIA NIM        NVIDIA account   per minute                  varies[CR]Cloudflare AI     account          10,000 neurons/day          10/day[CR]DeepL Free        account + card   500,000 characters/month    20/month[CR]Microsoft F0      account + card   2 million characters/month  80/month[CR]LibreTranslate    your own server  unlimited                   -[CR](*) Google may slow your connection down for a while.[CR]2 hours of video: about 50,000 characters, 20 AI requests.[CR]OpenRouter: 1,000 requests/day once 10 credits are bought.[CR]OVHcloud with a key (paid project): 400 requests/minute."
+msgstr "Usługa              Wymaga           Darmowy limit           ~ Godziny[CR]------------------  ---------------  ----------------------  ----------[CR]Google Translate    nic              brak podanego (*)       wiele[CR]Mozhi               nic              jak Google (*)          wiele[CR]OVHcloud AI         nic              2 zapytania/minutę      wolno[CR]MyMemory            nic              5000 znaków/dzień       0,2/dzień[CR]                    e-mail           50 000 znaków/dzień     2/dzień[CR]Gemini              konto Google     na minutę i dzień       różnie[CR]Groq                konto            na minutę i dzień       różnie[CR]OpenRouter free     konto            20/minutę, 50/dzień     4/dzień[CR]GLM flash           konto            na minutę               różnie[CR]NVIDIA NIM          konto NVIDIA     na minutę               różnie[CR]Cloudflare AI       konto            10 000 neuronów/dzień   10/dzień[CR]DeepL Free          konto + karta    500 000 znaków/miesiąc  20/miesiąc[CR]Microsoft F0        konto + karta    2 mln znaków/miesiąc    80/miesiąc[CR]LibreTranslate      własny serwer    bez limitu              -[CR](*) Google może na jakiś czas spowolnić Twoje połączenie.[CR]2 godziny wideo: około 50 000 znaków, 20 zapytań AI.[CR]OpenRouter: 1000 zapytań/dzień po zakupie 10 kredytów.[CR]OVHcloud z kluczem (płatny projekt): 400 zapytań/minutę."
+
+msgctxt "#33226"
+msgid "OpenSubtitles: %d download left today without an account. A free account gives 20 a day (Settings > Sources)."
+msgstr "OpenSubtitles: bez konta zostało dziś pobrań: %d. Darmowe konto daje 20 dziennie (Ustawienia > Źródła)."
+
+msgctxt "#33227"
+msgid "OpenSubtitles: the 5 downloads of the day are used (back at %s). A free account gives 20."
+msgstr "OpenSubtitles: wykorzystano 5 pobrań na dziś (ponownie od %s). Darmowe konto daje 20."
+
+msgctxt "#33228"
+msgid "OpenSubtitles: the downloads of the day are used (back at %s)."
+msgstr "OpenSubtitles: wykorzystano dzisiejsze pobrania (ponownie od %s)."
+
+msgctxt "#33229"
+msgid "OpenSubtitles: no more downloads before %s"
+msgstr "OpenSubtitles: brak pobrań do %s"
+
+msgctxt "#33230"
+msgid "Subtitles provided by OpenSubtitles.com"
+msgstr "Napisy dostarczane przez OpenSubtitles.com"
+
+msgctxt "#33231"
+msgid "tomorrow %s"
+msgstr "jutro %s"
+
+msgctxt "#33232"
+msgid "account %s: %s downloads a day"
+msgstr "konto %s: %s pobrań dziennie"
+
+msgctxt "#33233"
+msgid "without an account: 5 downloads a day"
+msgstr "bez konta: 5 pobrań dziennie"
+
+msgctxt "#33234"
+msgid "Without an account: 5 downloads a day, with an account: 20"
+msgstr "Bez konta: 5 pobrań dziennie, z kontem: 20"
+
+msgctxt "#33235"
+msgid "Without an account, 5 downloads a day. With a free account on opensubtitles.com, 20."
+msgstr "Bez konta 5 pobrań dziennie. Z darmowym kontem na opensubtitles.com 20."
+
+msgctxt "#33236"
+msgid "%s account: %d more downloads out of %s today"
+msgstr "konto %s: jeszcze %d z %s pobrań dziś"
+
+msgctxt "#33237"
+msgid "no account: %d more downloads out of %d"
+msgstr "bez konta: jeszcze %d z %d pobrań"
+
+msgctxt "#33238"
+msgid "new downloads at %s"
+msgstr "nowe pobrania o %s"
+
+msgctxt "#33300"
+msgid "Context Cards"
+msgstr "Karty kontekstu"
+
+msgctxt "#33303"
+msgid "Turn on Context Cards"
+msgstr "Włącz karty kontekstu"
+
+msgctxt "#33304"
+msgid "An AI explains in your language the idioms, slang and references you hear, while you watch."
+msgstr "AI wyjaśnia w Twoim języku wyrażenia, slang i nawiązania, które słyszysz, gdy oglądasz."
+
+msgctxt "#33305"
+msgid "AI service for the cards"
+msgstr "Usługa AI dla kart"
+
+msgctxt "#33306"
+msgid "OVHcloud is free but slow. Gemini or Groq, with a free key, are much faster."
+msgstr "OVHcloud jest darmowy, ale wolny. Gemini lub Groq z darmowym kluczem są dużo szybsze."
+
+msgctxt "#33308"
+msgid "Your level"
+msgstr "Twój poziom"
+
+msgctxt "#33309"
+msgid "Beginners get more cards and simpler words; advanced learners only the subtle parts."
+msgstr "Początkujący dostają więcej kart i prostsze słowa; zaawansowani tylko subtelne fragmenty."
+
+msgctxt "#33310"
+msgid "Beginner"
+msgstr "Początkujący"
+
+msgctxt "#33311"
+msgid "Intermediate"
+msgstr "Średniozaawansowany"
+
+msgctxt "#33312"
+msgid "Advanced"
+msgstr "Zaawansowany"
+
+msgctxt "#33313"
+msgid "Number of cards"
+msgstr "Liczba kart"
+
+msgctxt "#33314"
+msgid "About 15, 40, 80 or 120 cards for two hours of video."
+msgstr "Około 15, 40, 80 lub 120 kart na dwie godziny wideo."
+
+msgctxt "#33315"
+msgid "Few"
+msgstr "Mało"
+
+msgctxt "#33316"
+msgid "Normal"
+msgstr "Normalnie"
+
+msgctxt "#33317"
+msgid "Many"
+msgstr "Dużo"
+
+msgctxt "#33318"
+msgid "Idioms and slang"
+msgstr "Idiomy i slang"
+
+msgctxt "#33319"
+msgid "Cultural references"
+msgstr "Odniesienia kulturowe"
+
+msgctxt "#33320"
+msgid "Wordplay and double meanings"
+msgstr "Gry słów i dwuznaczności"
+
+msgctxt "#33321"
+msgid "Register and politeness"
+msgstr "Rejestr i grzeczność"
+
+msgctxt "#33322"
+msgid "Kinds of passages the cards explain."
+msgstr "Rodzaje fragmentów wyjaśnianych przez karty."
+
+msgctxt "#33323"
+msgid "Also subtitles shown without translation"
+msgstr "Także napisy pokazywane bez tłumaczenia"
+
+msgctxt "#33324"
+msgid "Cards also for subtitles shown without translation."
+msgstr "Karty także dla napisów pokazywanych bez tłumaczenia."
+
+msgctxt "#33325"
+msgid "Display time (seconds)"
+msgstr "Czas wyświetlania (sekundy)"
+
+msgctxt "#33326"
+msgid "How long a card stays on screen (longer if its line lasts longer)."
+msgstr "Jak długo karta jest na ekranie (dłużej, jeśli kwestia trwa dłużej)."
+
+msgctxt "#33327"
+msgid "Position"
+msgstr "Pozycja"
+
+msgctxt "#33328"
+msgid "Top right"
+msgstr "U góry po prawej"
+
+msgctxt "#33329"
+msgid "Top left"
+msgstr "U góry po lewej"
+
+msgctxt "#33330"
+msgid "Corner of the picture where the cards appear."
+msgstr "Róg obrazu, w którym pojawiają się karty."
+
+msgctxt "#33331"
+msgid "Size (%)"
+msgstr "Rozmiar (%)"
+
+msgctxt "#33332"
+msgid "100 % = usual size of the cards."
+msgstr "100 % = zwykły rozmiar kart."
+
+msgctxt "#33333"
+msgid "Background opacity (%)"
+msgstr "Krycie tła (%)"
+
+msgctxt "#33334"
+msgid "0 % = clear background, 100 % = solid."
+msgstr "0 % = przezroczyste tło, 100 % = pełne."
+
+msgctxt "#33335"
+msgid "Prepare the cards now"
+msgstr "Przygotuj karty teraz"
+
+msgctxt "#33336"
+msgid "Makes the cards for the subtitle being played. It is usually automatic."
+msgstr "Tworzy karty dla bieżących napisów. Zwykle dzieje się to samo."
+
+msgctxt "#33337"
+msgid "Help: Context Cards"
+msgstr "Pomoc: karty kontekstu"
+
+msgctxt "#33338"
+msgid "What the cards are, and how to get them."
+msgstr "Czym są karty i jak je uzyskać."
+
+msgctxt "#33339"
+msgid "[B]What it is[/B][CR]An AI spots what is hard to understand in what you hear (idioms, slang, wordplay, references) and explains it in your language. A small card appears in a corner of the picture when the line is said. Pause to read a longer explanation; left and right browse the other cards.[CR][CR][B]How to get them[/B][CR]1. Turn them on: settings, Context Cards tab, or Options in the results.[CR]2. Translate a subtitle, or choose one in the section \"In the original version\": the cards are made while you watch.[CR]3. The subtitle comes back with the cards; its name contains \"Ctx\".[CR][CR][B]Faster[/B][CR]The free service offered (OVHcloud) is slow. With a free Gemini or Groq key (AI services tab), chosen in \"AI service for the cards\", the cards come much faster. Keep OVHcloud as backup.[CR][CR][B]Good to know[/B][CR]- The cards are kept: watching again costs nothing.[CR]- An AI can be wrong; the cards quote the exact words so that you can check.[CR]- If the layout does not apply, turn off \"Override ASS styles\" in Kodi (Player > Subtitles)."
+msgstr "[B]Co to jest[/B][CR]AI wyszukuje to, co trudno zrozumieć w tym, co słyszysz (wyrażenia, slang, gry słów, nawiązania), i wyjaśnia to w Twoim języku. Mała karta pojawia się w rogu obrazu, gdy pada kwestia. Zatrzymaj, by przeczytać dłuższe wyjaśnienie; lewo i prawo przeglądają inne karty.[CR][CR][B]Jak je dostać[/B][CR]1. Włącz je: ustawienia, karta Karty kontekstu, albo Opcje w wynikach.[CR]2. Przetłumacz napisy albo wybierz je w sekcji \"W wersji oryginalnej\": karty powstają, gdy oglądasz.[CR]3. Napisy wracają z kartami; ich nazwa zawiera \"Ctx\".[CR][CR][B]Szybciej[/B][CR]Proponowana darmowa usługa (OVHcloud) jest wolna. Z darmowym kluczem Gemini lub Groq (karta Usługi AI), wybranym w \"Usługa AI dla kart\", karty przychodzą dużo szybciej. Zostaw OVHcloud jako zapasową.[CR][CR][B]Dobrze wiedzieć[/B][CR]- Karty są zachowywane: ponowne oglądanie nic nie kosztuje.[CR]- AI może się mylić; karty cytują dokładne słowa, żebyś mógł sprawdzić.[CR]- Jeśli wygląd nie działa, wyłącz \"Zastąp style napisów\" w Kodi (Odtwarzacz > Napisy)."
+
+msgctxt "#33340"
+msgid "%d cards ready."
+msgstr "Gotowe karty: %d."
+
+msgctxt "#33341"
+msgid "The cards need an AI service. Add one in the settings."
+msgstr "Karty wymagają usługi AI. Dodaj ją w ustawieniach."
+
+msgctxt "#33343"
+msgid "Nothing to explain in this subtitle."
+msgstr "W tych napisach nie ma nic do objaśnienia."
+
+msgctxt "#33344"
+msgid "The cards could not be prepared (%s)."
+msgstr "Nie udało się przygotować kart (%s)."
+
+msgctxt "#33345"
+msgid "First play a video with a subtitle chosen in Opensubtitles and more."
+msgstr "Najpierw odtwórz wideo z napisami wybranymi w Opensubtitles and more."
+
+msgctxt "#33346"
+msgid "Cards being prepared. They will appear by themselves."
+msgstr "Karty są przygotowywane. Pojawią się same."
+
+msgctxt "#33347"
+msgid "Kinds of cards"
+msgstr "Rodzaje kart"
+
+msgctxt "#33348"
+msgid "Show the progress"
+msgstr "Pokazuj postęp"
+
+msgctxt "#33349"
+msgid "How often you see how far the cards have got."
+msgstr "Jak często widzisz postęp przygotowania kart."
+
+msgctxt "#33350"
+msgid "At each part"
+msgstr "Przy każdej części"
+
+msgctxt "#33351"
+msgid "Every 2 minutes"
+msgstr "Co 2 minuty"
+
+msgctxt "#33352"
+msgid "Nothing"
+msgstr "Nic"
+
+msgctxt "#33353"
+msgid "Context Cards: being made"
+msgstr "Karty kontekstu: w przygotowaniu"
+
+msgctxt "#33354"
+msgid "Part %d of %d with %s"
+msgstr "Część %d z %d przez %s"
+
+msgctxt "#33355"
+msgid "about %d min left"
+msgstr "zostało ok. %d min"
+
+msgctxt "#33356"
+msgid "%s is busy: new try in %d s"
+msgstr "%s jest zajęte: ponowna próba za %d s"
+
+msgctxt "#33357"
+msgid "%s is slow for the cards (%d s per part). A faster AI can be chosen in the settings."
+msgstr "%s działa wolno przy kartach (%d s na część). Szybszą AI można wybrać w ustawieniach."
+
+msgctxt "#33358"
+msgid "Context Cards: %s"
+msgstr "Karty kontekstu: %s"
+
+msgctxt "#33359"
+msgid "Prepare the cards automatically"
+msgstr "Przygotowuj karty automatycznie"
+
+msgctxt "#33360"
+msgid "The cards are made by themselves. Otherwise, only when you ask."
+msgstr "Karty powstają same. W przeciwnym razie tylko na Twoje życzenie."
+
+msgctxt "#33361"
+msgid "At the start only"
+msgstr "Tylko na początku"
+
+msgctxt "#33362"
+msgid "Detailed card during the pause"
+msgstr "Szczegółowa karta podczas pauzy"
+
+msgctxt "#33363"
+msgid "Cards of the scene"
+msgstr "Karty sceny"
+
+msgctxt "#33364"
+msgid "When paused, the last card with more details. Left and right to browse the others."
+msgstr "Po pauzie ostatnia karta z większą ilością szczegółów. Lewo i prawo, by przeglądać inne."
+
+msgctxt "#33365"
+msgid "Cards %d/%d"
+msgstr "Karty %d/%d"
+
+msgctxt "#33366"
+msgid "Cards being prepared..."
+msgstr "Przygotowywanie kart..."
+
+msgctxt "#33367"
+msgid "%s, the service is busy (about %d s)"
+msgstr "%s, usługa jest zajęta (około %d s)"
+
+msgctxt "#33368"
+msgid "Last card, %d min ago"
+msgstr "Ostatnia karta, %d min temu"
+
+msgctxt "#33369"
+msgid "Next card at %s"
+msgstr "Następna karta o %s"
+
+msgctxt "#33370"
+msgid "%d cards ready. The first one comes at %s."
+msgstr "Gotowe karty: %d. Pierwsza pojawi się o %s."
+
+msgctxt "#33371"
+msgid "Also the subtitles of the video (Kodi's menu)"
+msgstr "Także napisy wideo (menu Kodi)"
+
+msgctxt "#33372"
+msgid "Cards also for the subtitles of the video chosen in Kodi's menu."
+msgstr "Karty także dla napisów wideo wybranych w menu Kodi."
+
+msgctxt "#33373"
+msgid "For this track, turn on \"Also the subtitles of the video (Kodi's menu)\" in the cards settings."
+msgstr "Dla tej ścieżki włącz \"Także napisy wideo (menu Kodi)\" w ustawieniach kart."
+
+msgctxt "#33374"
+msgid "Card %d/%d - %s"
+msgstr "Karta %d/%d - %s"
+
+msgctxt "#33375"
+msgid "Left / right: other cards - OK: resume - Back: close"
+msgstr "Lewo / prawo: inne karty - OK: wznów - Wstecz: zamknij"
+
+msgctxt "#33376"
+msgid "Phrasal verbs"
+msgstr "Czasowniki frazowe"
+
+msgctxt "#33377"
+msgid "Rare or literary words"
+msgstr "Rzadkie lub literackie słowa"
+
+msgctxt "#33378"
+msgid "False friends"
+msgstr "Fałszywi przyjaciele"
+
+msgctxt "#33379"
+msgid "Spoken language and contractions"
+msgstr "Język mówiony i skróty"
+
+msgctxt "#33380"
+msgid "Crude words and swearing"
+msgstr "Wulgaryzmy i przekleństwa"
+
+msgctxt "#33381"
+msgid "Notable grammar"
+msgstr "Ciekawa gramatyka"
+
+msgctxt "#33382"
+msgid "Humour, irony and sarcasm"
+msgstr "Humor, ironia i sarkazm"
+
+msgctxt "#33383"
+msgid "Old-fashioned or formal language"
+msgstr "Język dawny lub wyszukany"
+
+msgctxt "#33384"
+msgid "Names and titles of the story"
+msgstr "Nazwy i tytuły świata opowieści"
+
+msgctxt "#33385"
+msgid "Regional variants and accents"
+msgstr "Odmiany regionalne i akcenty"
+
+msgctxt "#33386"
+msgid "Proverbs and famous quotes"
+msgstr "Przysłowia i cytaty"
+
+msgctxt "#33387"
+msgid "Maximum"
+msgstr "Maksymalnie"
+
+msgctxt "#33388"
+msgid "(to come)"
+msgstr "(nadchodzi)"
+
+msgctxt "#33389"
+msgid "Messages during playback"
+msgstr "Komunikaty podczas odtwarzania"
+
+msgctxt "#33390"
+msgid "A small box at the top of the picture, seen with every skin, or Kodi's notifications."
+msgstr "Małe okienko u góry obrazu, widoczne w każdej skórce, albo powiadomienia Kodi."
+
+msgctxt "#33391"
+msgid "Opensubtitles and more box (every skin)"
+msgstr "Ramka Opensubtitles and more (każda skórka)"
+
+msgctxt "#33392"
+msgid "Kodi notifications"
+msgstr "Powiadomienia Kodi"
+
+msgctxt "#33393"
+msgid "Show the first cards early"
+msgstr "Pokazuj pierwsze karty od razu"
+
+msgctxt "#33394"
+msgid "The first cards show as soon as they are ready; the rest comes along the way."
+msgstr "Pierwsze karty pojawiają się, gdy są gotowe; reszta dochodzi po drodze."
+
+msgctxt "#33395"
+msgid "%d first cards ready, the others follow."
+msgstr "Gotowe pierwsze karty: %d, kolejne w drodze."
+
+msgctxt "#33396"
+msgid "Make the Context Cards now"
+msgstr "Utwórz karty kontekstu teraz"
+
+msgctxt "#33397"
+msgid "Backup AI service"
+msgstr "Zapasowa usługa AI"
+
+msgctxt "#33398"
+msgid "Takes over when the first service does not answer."
+msgstr "Przejmuje, gdy pierwsza usługa nie odpowiada."
+
+msgctxt "#33399"
+msgid "%s explains in the original language. Choose another model or a backup service."
+msgstr "%s objaśnia w języku oryginału. Wybierz inny model lub usługę zapasową."
+
+msgctxt "#33400"
+msgid "Read the original version with cards"
+msgstr "Czytaj wersję oryginalną z kartami"
+
+msgctxt "#33401"
+msgid "To read the subtitles in the language of the audio, without translation, with cards in your language. In the results, those subtitles are offered as they are, and the tracks of the video in that language get a line \"read as is + Context Cards\". Off: those subtitles are offered to translate only."
+msgstr "Aby czytać napisy w języku ścieżki dźwiękowej, bez tłumaczenia, z kartami w Twoim języku. W wynikach te napisy są proponowane bez zmian, a ścieżki wideo w tym języku dostają wiersz \"czytaj bez zmian + karty kontekstu\". Wyłączone: te napisy są proponowane tylko do tłumaczenia."
+
+msgctxt "#33402"
+msgid "Language of the explanations"
+msgstr "Język wyjaśnień"
+
+msgctxt "#33403"
+msgid "The language the cards are written in. \"Like the translation\": the target language."
+msgstr "Język, w którym pisane są karty. \"Jak tłumaczenie\": język docelowy."
+
+msgctxt "#33404"
+msgid "Same as the translation"
+msgstr "Jak tłumaczenie"
+
+msgctxt "#33405"
+msgid "Only if a card or a star is on screen"
+msgstr "Tylko gdy na ekranie jest karta lub gwiazdka"
+
+msgctxt "#33406"
+msgid "The detailed card opens only when a card or a star is on screen as you pause."
+msgstr "Szczegółowa karta otwiera się tylko, gdy przy pauzie na ekranie jest karta lub gwiazdka."
+
+msgctxt "#33407"
+msgid "read as is + Context Cards"
+msgstr "czytaj bez zmian + karty kontekstu"
+
+msgctxt "#33408"
+msgid "Subtitles concerned"
+msgstr "Których napisów dotyczy"
+
+msgctxt "#33409"
+msgid "AI service"
+msgstr "Usługa AI"
+
+msgctxt "#33410"
+msgid "Content of the cards"
+msgstr "Treść kart"
+
+msgctxt "#33411"
+msgid "During playback"
+msgstr "Podczas odtwarzania"
+
+msgctxt "#33412"
+msgid "During the pause"
+msgstr "Podczas pauzy"
+
+msgctxt "#33413"
+msgid "Appearance"
+msgstr "Wygląd"
+
+msgctxt "#33414"
+msgid "Always: translations and section \"In the original version\""
+msgstr "Zawsze: tłumaczenia i sekcja \"W wersji oryginalnej\""
+
+msgctxt "#33415"
+msgid "The cards always come with translations and subtitles in the original version."
+msgstr "Karty zawsze towarzyszą tłumaczeniom i napisom w wersji oryginalnej."
+
+msgctxt "#33416"
+msgid "Cards during playback"
+msgstr "Karty podczas odtwarzania"
+
+msgctxt "#33417"
+msgid "Small card"
+msgstr "Mała karta"
+
+msgctxt "#33418"
+msgid "Star at the end of the line"
+msgstr "Gwiazdka na końcu kwestii"
+
+msgctxt "#33419"
+msgid "Both"
+msgstr "Oba"
+
+msgctxt "#33420"
+msgid "A small card in a corner of the picture, or a discreet star at the end of the line (pause to read)."
+msgstr "Mała karta w rogu obrazu albo dyskretna gwiazdka na końcu kwestii (zatrzymaj, by przeczytać)."
+
+msgctxt "#33421"
+msgid "» IN THE ORIGINAL VERSION - %s (%d)"
+msgstr "» W WERSJI ORYGINALNEJ - %s (%d)"
+
+msgctxt "#33422"
+msgid "» IN THE ORIGINAL VERSION - %s (%d) - with Context Cards"
+msgstr "» W WERSJI ORYGINALNEJ - %s (%d) - z kartami kontekstu"
+
+msgctxt "#33423"
+msgid "Context Cards off - turn them on"
+msgstr "Karty kontekstu wyłączone - włącz"
+
+msgctxt "#33424"
+msgid "Context Cards on - turn them off"
+msgstr "Karty kontekstu włączone - wyłącz"
+
+msgctxt "#33425"
+msgid "Track %d of the video"
+msgstr "Ścieżka %d wideo"
+
+msgctxt "#33426"
+msgid "More options..."
+msgstr "Więcej opcji..."
+
+msgctxt "#33427"
+msgid "Context Cards on"
+msgstr "Karty kontekstu włączone"
+
+msgctxt "#33428"
+msgid "Context Cards off"
+msgstr "Karty kontekstu wyłączone"
+
+msgctxt "#33429"
+msgid "No cards: no subtitle in %s matches this one."
+msgstr "Brak kart: żadne napisy (%s) nie pasują do tych."
+
+msgctxt "#33430"
+msgid "Cards hidden: the audio is now in %s."
+msgstr "Karty ukryte: dźwięk jest teraz w języku: %s."
+
+msgctxt "#33431"
+msgid "Context Cards in %s being prepared"
+msgstr "Przygotowywanie kart kontekstu (%s)"
+
+msgctxt "#33432"
+msgid "Which language do you hear?"
+msgstr "Jaki język słyszysz?"
+
+msgctxt "#33433"
+msgid "%s (original language)"
+msgstr "%s (język oryginału)"
+
+msgctxt "#33434"
+msgid "Other language..."
+msgstr "Inny język..."
+
+msgctxt "#33435"
+msgid "I don't know"
+msgstr "Nie wiem"
+
+msgctxt "#33436"
+msgid "Language heard: %s (change)"
+msgstr "Słyszany język: %s (zmień)"
+
+msgctxt "#33437"
+msgid "unknown"
+msgstr "nieznany"
+
+msgctxt "#33438"
+msgid "Also when you hear your own language"
+msgstr "Także gdy słyszysz swój język"
+
+msgctxt "#33439"
+msgid "Cards also when you hear your own language: slang, regional words, references."
+msgstr "Karty także, gdy słyszysz swój język: slang, regionalizmy, nawiązania."
+
+msgctxt "#33440"
+msgid "The language of this audio track is unknown. Say it in More options."
+msgstr "Język tej ścieżki dźwiękowej jest nieznany. Podaj go w Więcej opcji."
+
+msgctxt "#33441"
+msgid "Align on the subtitles of the video"
+msgstr "Dopasuj do napisów wideo"
+
+msgctxt "#33442"
+msgid "When the video already has subtitles, they are used to time the ones you download. \"Always\" also does it for streams, more slowly."
+msgstr "Jeśli wideo ma już napisy, służą do dopasowania pobranych. \"Zawsze\" robi to też przy streamingu, wolniej."
+
+msgctxt "#33443"
+msgid "Off"
+msgstr "Wyłączone"
+
+msgctxt "#33444"
+msgid "Local files"
+msgstr "Pliki lokalne"
+
+msgctxt "#33445"
+msgid "Always (streams too)"
+msgstr "Zawsze (także strumienie)"
+
+msgctxt "#33446"
+msgid "Matching with the subtitles of the video..."
+msgstr "Dopasowywanie do napisów wideo..."
+
+msgctxt "#33447"
+msgid "Subtitle matched to track %d of the video%s"
+msgstr "Napisy dopasowane do ścieżki %d wideo%s"
+
+msgctxt "#33448"
+msgid "Synchronise by ear"
+msgstr "Synchronizuj na słuch"
+
+msgctxt "#33449"
+msgid "Press OK as soon as you hear: \"%s\""
+msgstr "Naciśnij OK, gdy usłyszysz: \"%s\""
+
+msgctxt "#33450"
+msgid "Subtitles moved (%+.1f s)."
+msgstr "Napisy przesunięte (%+.1f s)."
+
+msgctxt "#33451"
+msgid "Subtitles moved (%+.1f s) and speed corrected."
+msgstr "Napisy przesunięte (%+.1f s), prędkość poprawiona."
+
+msgctxt "#33452"
+msgid "This subtitle cannot be synchronised by ear."
+msgstr "Tych napisów nie można zsynchronizować na słuch."
+
+msgctxt "#33453"
+msgid "No line in the next minutes. Move on a little and try again."
+msgstr "Brak kwestii w najbliższych minutach. Przewiń trochę i spróbuj ponownie."
+
+msgctxt "#33454"
+msgid "Synchronise by ear: no OK pressed, nothing changed"
+msgstr "Synchronizacja na słuch: nie naciśnięto OK, bez zmian"
+
+msgctxt "#33455"
+msgid "Shifted by %+.1f s - a 2nd point 5 min or more later also corrects the speed"
+msgstr "Przesunięto o %+.1f s - 2. punkt po 5 min lub później poprawi też prędkość"
+
+msgctxt "#33456"
+msgid "Synchronise by ear (2nd point: speed)"
+msgstr "Synchronizuj na słuch (2. punkt: prędkość)"
+
+msgctxt "#33457"
+msgid "Synchronise by ear: 2nd point after (minutes)"
+msgstr "Synchronizacja na słuch: 2. punkt po (minuty)"
+
+msgctxt "#33458"
+msgid "After the first point, the box asks whether a 2nd one is wanted (OK: yes, Back: no). Yes: this many minutes later, the next line is shown; OK when you hear it corrects the speed too."
+msgstr "Po pierwszym punkcie okienko pyta, czy potrzebny jest 2. (OK: tak, Wstecz: nie). Tak: po tylu minutach pojawi się następna kwestia; OK, gdy ją usłyszysz, poprawi też prędkość."
+
+msgctxt "#33459"
+msgid "Your reaction time (ms)"
+msgstr "Twój czas reakcji (ms)"
+
+msgctxt "#33460"
+msgid "The time you need to press OK. Measure it in the results, More options."
+msgstr "Czas, którego potrzebujesz na naciśnięcie OK. Zmierz go w wynikach, Więcej opcji."
+
+msgctxt "#33461"
+msgid "Measure my reaction time"
+msgstr "Zmierz mój czas reakcji"
+
+msgctxt "#33462"
+msgid "Press OK on each beep (%d/%d) - Back to stop"
+msgstr "Naciśnij OK przy każdym sygnale (%d/%d) - Wstecz, aby zakończyć"
+
+msgctxt "#33463"
+msgid "Your reaction time: %d ms. It is saved."
+msgstr "Twój czas reakcji: %d ms. Zapisano go."
+
+msgctxt "#33464"
+msgid "Measure incomplete. Try again whenever you like."
+msgstr "Pomiar niepełny. Spróbuj ponownie, kiedy chcesz."
+
+msgctxt "#33465"
+msgid "2nd point (speed) - press OK as soon as you hear: \"%s\""
+msgstr "2. punkt (prędkość) - naciśnij OK, gdy usłyszysz: \"%s\""
+
+msgctxt "#33466"
+msgid "Press OK as soon as NOW appears (%d of %d)"
+msgstr "Naciśnij OK, gdy tylko pojawi się TERAZ (%d z %d)"
+
+msgctxt "#33467"
+msgid "[COLOR FF66FF66]>>>  NOW  <<<[/COLOR]"
+msgstr "[COLOR FF66FF66]>>>  TERAZ  <<<[/COLOR]"
+
+msgctxt "#33468"
+msgid "Shifted by %+.1f s - a 2nd point in %d min to correct the speed? OK: yes - Back: no"
+msgstr "Przesunięto o %+.1f s - 2. punkt za %d min, by poprawić prędkość? OK: tak - Wstecz: nie"
+
+msgctxt "#33469"
+msgid "The translation into %s goes on where it stopped."
+msgstr "Tłumaczenie na %s jest kontynuowane od miejsca przerwania."
+
+msgctxt "#33470"
+msgid "Synchronisation cancelled."
+msgstr "Synchronizacja anulowana."
+
+msgctxt "#33471"
+msgid "This subtitle comes from the video: it is already in sync."
+msgstr "Te napisy pochodzą z wideo: są już zsynchronizowane."
+
+msgctxt "#33472"
+msgid "The file of this subtitle is not found: adjust Kodi's subtitle delay (left / right)"
+msgstr "Nie znaleziono pliku tych napisów: ustaw opóźnienie napisów w Kodi (lewo / prawo)"
+
+msgctxt "#33473"
+msgid "Find this line, near %s: \"%s\". OK to choose it."
+msgstr "Znajdź tę kwestię, około %s: \"%s\". OK, aby wybrać."
+
+msgctxt "#33474"
+msgid "Point %d: press OK when you hear \"%s\" (near %s)"
+msgstr "Punkt %d: naciśnij OK, gdy usłyszysz \"%s\" (około %s)"
+
+msgctxt "#33475"
+msgid "The shift is kept, without speed correction."
+msgstr "Przesunięcie zostaje, bez korekty prędkości."
+
+msgctxt "#33476"
+msgid "For the speed, a line further on, near %s: \"%s\". OK or Back."
+msgstr "Dla prędkości kwestia dalej, około %s: \"%s\". OK lub Wstecz."
+
+msgctxt "#33477"
+msgid "Press OK when a subtitle line appears, and remember it."
+msgstr "Naciśnij OK, gdy pojawi się linia napisów, i zapamiętaj ją."
+
+msgctxt "#33478"
+msgid "Go back if needed, then OK when you hear that line."
+msgstr "Cofnij w razie potrzeby, potem OK, gdy usłyszysz tę kwestię."
+
+msgctxt "#33479"
+msgid "Subtitles moved (%+.1f s)."
+msgstr "Napisy przesunięte (%+.1f s)."
+
+msgctxt "#33480"
+msgid "Language of the line to find"
+msgstr "Język kwestii do odnalezienia"
+
+msgctxt "#33481"
+msgid "The language of the line to find while synchronising. \"Automatic\" picks a language you can read."
+msgstr "Język kwestii do odnalezienia podczas synchronizacji. \"Automatycznie\" wybiera język, który umiesz czytać."
+
+msgctxt "#33482"
+msgid "Automatic"
+msgstr "Automatycznie"
+
+msgctxt "#33483"
+msgid "Language heard"
+msgstr "Słyszany język"
+
+msgctxt "#33484"
+msgid "My language"
+msgstr "Mój język"
+
+msgctxt "#33486"
+msgid "Help on synchronising by ear"
+msgstr "Pomoc do synchronizacji na słuch"
+
+msgctxt "#33488"
+msgid "How to put a subtitle in sync by listening to two lines."
+msgstr "Jak zsynchronizować napisy, słuchając dwóch kwestii."
+
+msgctxt "#33487"
+msgid "[B]What for[/B][CR]A subtitle that comes too early or too late, or drifts little by little.[CR][CR][B]How[/B][CR]Results > Options > Synchronise by ear. The windows close and a box appears on the picture.[CR]1. The box offers a line close to where you are. Move anywhere in the video: the offer follows. OK keeps it.[CR]2. Go back or forward with the remote, as far as you like. Press OK the moment you hear the line.[CR]3. The subtitle moves at once. For a perfect result, do it a second time far away, towards the end: the speed is corrected too. Back if one point is enough.[CR][CR][B]Keys[/B][CR]OK: choose, then mark. Back: cancel. The other keys work as usual; the box comes back.[CR][CR][B]Which subtitles[/B][CR]Those of the results and any other subtitle file, even from another add-on. The subtitles inside the video are already in sync. The Context Cards follow the new timing.[CR][CR][B]Settings[/B] (General)[CR]- Language of the line: by default one you can read.[CR]- Reaction time: measure yours: results, More options... > Measure my reaction time.[CR][CR][B]Tips[/B][CR]Choose a line after a silence. Missed it? Go back a little."
+msgstr "[B]Do czego[/B][CR]Napisy, które pojawiają się za wcześnie lub za późno albo stopniowo się przesuwają.[CR][CR][B]Jak[/B][CR]Wyniki > Opcje > Synchronizuj na słuch. Okna się zamykają, a na obrazie pojawia się okienko.[CR]1. Okienko proponuje kwestię blisko miejsca, w którym jesteś. Przejdź dokądkolwiek w wideo: propozycja podąża. OK ją zatrzymuje.[CR]2. Cofaj lub przewijaj pilotem, jak daleko chcesz. Naciśnij OK, gdy tylko usłyszysz kwestię.[CR]3. Napisy od razu się przesuwają. Dla idealnego wyniku zrób to drugi raz daleko od pierwszego, pod koniec: poprawiana jest też prędkość. Wstecz, jeśli jeden punkt wystarczy.[CR][CR][B]Klawisze[/B][CR]OK: wybierz, potem zaznacz. Wstecz: anuluj. Inne klawisze działają jak zwykle; okienko wraca.[CR][CR][B]Które napisy[/B][CR]Te z wyników i każdy inny plik napisów, nawet z innego dodatku. Napisy zapisane w wideo są już zsynchronizowane. Karty kontekstu podążają za nowym czasem.[CR][CR][B]Ustawienia[/B] (Ogólne)[CR]- Język kwestii: domyślnie taki, który umiesz czytać.[CR]- Czas reakcji: zmierz swój: wyniki, Więcej opcji... > Zmierz mój czas reakcji.[CR][CR][B]Wskazówki[/B][CR]Wybierz kwestię po ciszy. Przegapiona? Cofnij trochę."
+
+msgctxt "#33489"
+msgid "Default service"
+msgstr "Usługa domyślna"
+
+msgctxt "#33490"
+msgid "Speed corrected by %+.1f %%: the subtitle was getting ahead."
+msgstr "Prędkość poprawiona o %+.1f %%: napisy wyprzedzały."
+
+msgctxt "#33491"
+msgid "Speed corrected by %+.1f %%: the subtitle was falling behind."
+msgstr "Prędkość poprawiona o %+.1f %%: napisy się opóźniały."
+
+msgctxt "#33492"
+msgid "Both points keep the same pace: speed unchanged."
+msgstr "Oba punkty idą w tym samym tempie: prędkość bez zmian."
+
+msgctxt "#33493"
+msgid "Speed not corrected: the two points are too close. Take the second one further on."
+msgstr "Prędkość nie poprawiona: punkty są zbyt blisko. Wybierz drugi dalej."
+
+msgctxt "#33494"
+msgid "Speed not corrected: a different edit of the video (scenes cut or added) or a misplaced point."
+msgstr "Prędkość nie poprawiona: inny montaż wideo (sceny wycięte lub dodane) albo źle zaznaczony punkt."
