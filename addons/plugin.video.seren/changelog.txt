@@ -1,3 +1,142 @@
+[B]3.9.228[/B]
+[FIX] Changelog wording only: the 3.9.227 entry no longer names TMDb Helper's version number. No code change.
+
+[B]3.9.227[/B]
+[FIX] Cross-Service Sync: the order added in 3.9.225, which uses Simkl last as the source when an item is on more than one service, now applies to watched episodes only (it exists because Simkl can number episodes differently). Movies, the watchlist and the collection use the same order as before that version.
+
+[B]3.9.226[/B]
+[FIX] Cross-Service Sync: fixes the Simkl season numbering check. The earlier check only compared how many episodes a season has (2 apart or less passed), so the versions before this one overstated what it protected: where Simkl splits a two-part episode, the season passed although every later episode number was shifted. Each episode is now checked on its own, by title and air date, before it is copied to or from Simkl, before an un-watch is carried to or from Simkl, before a single episode watched or un-watched mark is sent to Simkl, and before a resume point is copied between MDBList and Simkl. A number that does not match, or cannot be checked, is not synced. Removing a whole season on Simkl still compares episode counts, and season watched marks are sent unchecked, as before. Marks and removals made by earlier versions are not changed or repaired. The resume points Seren reads from Simkl for its own use are not checked.
+
+[B]3.9.225[/B]
+[FIX] Cross-Service Sync: the Simkl season numbering check now also covers what comes FROM Simkl. An episode watched on Simkl is copied to the other services, and an episode un-watched on Simkl is removed from them, only when Simkl numbers that season the same way. Otherwise the watch stays on Simkl only, or the other services keep the episode (it is not copied back to Simkl). Anime episodes already converted to TMDb numbers are not affected, and for un-watches only episodes another service holds are looked up. If the check cannot be made, it waits for a later run; after 7 days of failed checks the copy is not sent and the un-watch is not carried over. All checks share the limit of 40 shows per run, so a large backlog takes several runs.
+
+[B]3.9.224[/B]
+[FIX] Cross-Service Sync: an episode removal is sent to Simkl by the background sync only when Simkl numbers that season the same way. Otherwise the episode stays watched on Simkl (the other services still get the removal, and it is not copied back). If the check cannot be made, the removal from Simkl waits (given up after 7 days of failed checks, and the episode then stays on Simkl).
+
+[B]3.9.223[/B]
+[FIX] Cross-Service Sync: an episode is copied to Simkl by the background sync only when Simkl numbers that season the same way. Specials and shows Simkl cannot match are not sent. If the check cannot be made, the episode waits for a later run (given up after 7 days without a successful check). At most 40 shows are looked up per run. Episodes copied by earlier versions are not checked.
+
+[B]3.9.222[/B]
+[FIX] Cross-Service Sync: an episode marked watched from a menu is copied to Simkl only when Simkl numbers that season the same way. Specials, shows Simkl cannot match and a failed check are not copied to Simkl; the other services still get the mark.
+
+[B]3.9.221[/B]
+[FIX] Cross-Service Sync: removing an episode, or items picked in the unwatched lists, is copied to Simkl only when Simkl numbers those seasons the same way (seasons were already checked).
+
+[B]3.9.220[/B]
+[CHANGE] WeTrakr: fewer requests while nothing happens (its daily limit is shared by all users). Seren's background WeTrakr sync runs every second cycle (about every half hour), the Cross-Service Sync's check for changes made elsewhere every 30 minutes instead of 15, and a sync run reads the activity once.
+[FIX] WeTrakr: after a "too many requests" answer every part of Seren stays quiet until WeTrakr's reset (one request after each Kodi start), not only the process that got it.
+
+[B]3.9.219[/B]
+[FIX] MDBList manager: a loading spinner shows while the watched data is read again after a season is set watched or unwatched.
+
+[B]3.9.218[/B]
+[FIX] MDBList: after a season is set watched or unwatched (in the MDBList manager, or by a copy from another menu) the watched data is read again, so the season's menu offers the right option straight away.
+
+[B]3.9.217[/B]
+[FIX] Cross-Service Sync: removing a season's watched mark is now copied to Simkl only when Simkl numbers that season the same way (Simkl numbers some shows differently, so another season could have been removed there).
+
+[B]3.9.216[/B]
+[NEW] New setting "Simkl ratings" (Off / Log only, the default / On): a movie or show rating you give or remove in the WeTrakr manager is also sent to Simkl. Because a rating can mark a title watched on Simkl, it is sent only for a movie Simkl lists as completed or a show already on a Simkl list (Simkl is asked right before sending). Not season or episode ratings. Needs Cross-Service Sync and "WeTrakr ratings" On.
+
+[B]3.9.215[/B]
+[NEW] New setting "WeTrakr menu actions" (Off / Log only, the default / On): Mark as Watched or Unwatched in the Trakt, MDBList or Simkl manager, and their watchlist and collection changes, are also sent to WeTrakr; Set as Watched or Unwatched in the WeTrakr manager goes to Trakt, MDBList and Simkl. The Unwatched Seasons / Episodes lists include WeTrakr. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr On and Cross-Service Sync On; lists also need the WeTrakr watchlist and collection setting On.
+
+[B]3.9.214[/B]
+[NEW] New setting "WeTrakr ratings" (Off / Log only, the default / On): a rating you give or remove from the add-on menu on Simkl is also sent to WeTrakr, and one given or removed on WeTrakr to Trakt and MDBList (not season ratings, never to Simkl). Existing ratings are not copied. Needs watched marks with WeTrakr On.
+
+[B]3.9.213[/B]
+[FIX] WeTrakr two-way, first run after updating: a watched mark the old one-way copy had sent to WeTrakr, and that you have since removed on the other services, is no longer copied back to them; it stays on WeTrakr. A copy made before the one-way copy kept a record of what it sent cannot be told apart and is still copied.
+
+[B]3.9.212[/B]
+[FIX] WeTrakr resume points: when Trakt lists the same title twice, the newest point is now the one uploaded.
+
+[B]3.9.211[/B]
+[NEW] New setting "WeTrakr resume points" (Off / Log only, the default / On): uploads the resume points Trakt holds to WeTrakr. No play is logged; WeTrakr keeps a position that is the same or newer and takes none for a watched title. Needs watched marks with WeTrakr On.
+
+[B]3.9.210[/B]
+[FIX] Watchlist and collection sync: a title copied into a Trakt or MDBList collection now keeps the date it was collected (before, it was dated the moment it was copied), and titles copied from the WeTrakr library keep their date too. Entries already copied are not changed.
+
+[B]3.9.209[/B]
+[FIX] With "WeTrakr watchlist and collection" On, a library change made on WeTrakr can now start a sync (it reads WeTrakr's library timestamps).
+
+[B]3.9.208[/B]
+[NEW] New setting "WeTrakr watchlist and collection" (Off / Log only, the default / On; needs watched marks with WeTrakr On): On adds WeTrakr to the watchlist sync (its planning list) and the collection sync (its library). A title WeTrakr already has on another list is never moved to planning, and moving off planning is not treated as a removal. The sync only removes library copies it made itself.
+
+[B]3.9.207[/B]
+[FIX] The log message written when WeTrakr joins the sync (and the Log only preview) no longer counts, as "to be sent to WeTrakr", Simkl placeholder episodes that are never sent. What is synced is unchanged.
+
+[B]3.9.206[/B]
+[FIX] copies made by the sync keep the date you watched the title. MDBList was sent no date, so it recorded the time of the copy, and because the newest date won, titles sent to Trakt in a later run could get that time too. MDBList is now sent the date, and every copy uses the date of the service it is copied from. Dates already written are not changed.
+
+[B]3.9.205[/B]
+[NEW] Cross-Service Sync: with 'Watched marks with WeTrakr' set to On, WeTrakr is now a full part of the watched movie and episode sync, not a one-way copy. What you watch on WeTrakr is copied to the other services (the first run also copies what only WeTrakr has), unwatching works both ways when the removals setting is 'also watched history' (also for marks you made on WeTrakr yourself), and WeTrakr counts as one of the two services the sync needs. Watchlist, collection, ratings and resume points are not part of this yet. If your setting is already On, this starts with the first sync run after the update; choose Log only first to see in the log what would be copied.
+
+[B]3.9.204[/B]
+[FIX] Full scrape fallback - the full scrape that follows a thin normal scrape ran with nothing on screen: its progress window was closed again a fraction of a second after it opened, because the first scrape's window was still being taken down. Seren now waits until the old window is gone, so the full scrape is shown like any other scrape. The "Only N sources found - running a full scrape" notice stays on screen for 8 seconds as a pop-up and, with the default (Fancy) scraper display, as a line in the scrape window.
+
+[B]3.9.203[/B]
+[NEW] Scraping settings - two new switches, both off by default and only one on at a time: "Full Scrape When Few Sources" and "Full Scrape (Max) When Few Sources". When a normal scrape ends with fewer playable sources than the number you choose (new slider "Full Scrape When Fewer Than (Sources)", default 10), Seren runs a full scrape right after it (the first keeps your Timeout setting, the second uses the maximum, 180 seconds) and keeps the larger list; when the full scrape is cancelled or finds fewer, you get the normal list. With no source at all, cache assist and the cancelled playback wait until the full scrape has also found nothing. Not used for background scrapes or the scrape that runs during playback; a scrape that pre-termination ended early counts like any other. [CHG] Source select - the button "Full Scrape (Max Timeout)" is now called "Full Scrape (Max)".
+
+[B]3.9.202[/B]
+[FIX] Source select - Filter Results now sits above the two Full Scrape buttons; the Year/Rating (or Season/Episode) line and the Sources count are centred under each other. The focused button in every Seren window (source select, sort setup, filters, provider packages, downloads, calendars, locale and others) now uses a dark label when your accent colour is light, so the highlighted button no longer blends into its own text.
+
+[B]3.9.201[/B]
+[NEW] Source select - Two new buttons under View Uncached: Full Scrape and Full Scrape (Max Timeout). They ask every enabled scraper of every enabled tier again and replace the list on screen with the result: stored releases are ignored, no tier is skipped for having enough cached sources, nothing ends the scrape early, and scrapers that were switched off for repeated errors are tried again. Full Scrape keeps your Timeout setting (with Scrape All Tiers on, each tier gets an equal share of it); Full Scrape (Max Timeout) uses the maximum, 180 seconds. Cancelling or finding nothing leaves the list as it was. The newer list is also what the window shows if it re-opens after a stream fails.
+
+[B]3.9.200[/B]
+[FIX] The "Check for provider updates" progress window is now always closed when the check ends, including when no provider pack is installed (the code that closed it could never run).
+
+[B]3.9.199[/B]
+[FIX] Your Trakt watched marks, watchlist, favorites, ratings, hidden shows and list contents are no longer lost or half-reset when a Trakt sync request fails or only part of a list arrives (a timed-out, rate-limited or errored request used to clear the watchlist and favorites, empty the hidden list or un-mark watched movies and episodes until the next sync). Seren now reads the whole list first and keeps what it has when that fails; the sync is tried again next time.
+
+[B]3.9.198[/B]
+[FIX] Your MDBList and Trakt resume points are no longer lost when a sync request fails: a request that timed out, was rate-limited or got an error used to empty the saved resume points (so Continue lists lost their items until the next sync). The saved points are kept now and the sync is tried again next time.
+
+[B]3.9.197[/B]
+[FIX] Provider pack updates are safer: a broken or unreachable update file no longer crashes the background update check or stops the other packs from updating, and the automatic background update no longer pops up an error window when an update fails (the manual Provider Update still tells you).
+
+[B]3.9.196[/B]
+[FIX] After a video started from a calendar (Play in the information dialog) ended, the information dialog came back on screen (on the Bingie skin: Video info left open, one Back to leave it). It is closed when the video stops now, so you land where the calendar close leaves you (Home)
+
+[B]3.9.195[/B]
+[FIX] The Restore Dropped Shows entries of Trakt and MDBList are actions now, not folders: refreshing the Dropped Shows list no longer opens the picker again, and a restore (or a cancel) leaves you on the list, refreshed
+
+[B]3.9.194[/B]
+[NEW] WeTrakr options on a show now have Put on hold and Drop Show (one way, like MDBList's Drop Show: the show moves to WeTrakr's On Hold or Dropped list and keeps its watch history), and WeTrakr - On Hold Shows and WeTrakr - Dropped Shows start with Restore Shows on Hold / Restore Dropped Shows (WeTrakr), which put the shows you pick back where their watch history places them
+
+[B]3.9.193[/B]
+[FIX] The Shows Calendars and the Movie Calendar now show the video when you press Play in an episode's or movie's information dialog - the video used to start behind the calendar window and stayed out of sight until the calendar was closed by hand; the calendar now closes when the video starts (backing out of the information dialog or the source pick leaves it open)
+[NEW] The Shows Calendars show how far you got in an unwatched episode that has a resume point - after the air status, e.g. Aired - 23% (the Trakt resume points the other lists show)
+
+[B]3.9.192[/B]
+[NEW] Release Group lists can now update themselves (off by default) - turn on Settings > Sort & Filter > Source Sorting > Update release group lists weekly and, once a week, in the background and only while the Release Group sort level is in use, Seren fetches the newest tiers and low-quality lists from TRaSH Guides, Dictionarry and Dumpstarr (about 5 MB, a few seconds), builds the list on your device and uses it from then on. There is nothing to download or rebuild by hand. If an update fails, looks wrong or the network is down, the previous list (or the TRaSH snapshot that ships with the add-on) stays in use. Until you turn it on or press Update release group lists now (same place), nothing changes: the TRaSH snapshot that ships with the add-on is used as before.
+[NEW] Release Group sort level ranks more groups once the lists have been updated - groups that Dictionarry and Dumpstarr rate well but TRaSH does not tier get one extra tier below all TRaSH tiers, groups their lists ban get a lower score than unknown groups, and Dumpstarr's anime baseline and tier lists add anime groups below TRaSH's anime tiers. Wherever TRaSH rates a group (good or low quality) TRaSH wins, so nothing TRaSH ranks changes. In a test on 150 popular titles (35,000 releases), 3 to 5 more releases in 100 got a rank, and a newly ranked group took the top spot in about 1 of 9 title-and-resolution pairs; less popular titles will see less.
+[FIX] Release Group sort level finds the group in more titles - a group followed by an underscore or dot suffix (-GROUP_suffix) and a group written as the last word of the title (... WEB-DL GROUP) are now read, only for groups that the lists already know, never for everyday words or format tags. SeaDex and AniDB matching are unchanged.
+
+[B]3.9.191[/B]
+[NEW] Release Group sort level now uses AniDB's group ratings for anime - when AniDB's users rate the release group of a source well (or badly) for that show, it breaks ties between releases that the TRaSH tiers and SeaDex rank the same. The effect is tiny (at most 12 points, TRaSH tiers are at least 25 apart) and needs at least 3 votes, it is used only for the season being played when AniDB has its own entry for it (first seasons and films), and it never lifts a group TRaSH lists as low quality. It uses the AniDB group data Seren already fetches in the background, so nothing new is requested.
+
+[B]3.9.190[/B]
+[FIX] Anime lookups now also start when a play is served from stored results - the SeaDex best-release lookup and the AniDB fansub group lookup used to start only once a live scraper ran, so a play that ended early on stored sources never had them. They now start at the very beginning of the scrape, from the offline anime index only (no extra waiting, still only for anime and only when the Release Group sort level is in use for SeaDex).
+
+[B]3.9.189[/B]
+[NEW] Release Group sort level now knows SeaDex - for anime, the Release Group level puts SeaDex's curated best release of a show first: the exact torrent SeaDex lists as best, then any release from a group SeaDex names as best for the season being played, then the TRaSH tiers. With Prefer Dubbed on, only SeaDex's dual-audio picks count. Seren asks SeaDex once per show in the background (kept for 7 days); if SeaDex cannot be reached, sorting is unchanged.
+
+[B]3.9.188[/B]
+[NEW] Release Group sort level - a new choice for any of the eight sort levels (Settings > Sort & Filter > Source Sorting > Choose Sorting...). It ranks releases by their release group using the TRaSH Guides tiers that Radarr and Sonarr users rely on: remux groups first, then BluRay groups, then WEB groups, and groups TRaSH lists as low quality (YIFY and the like) last. Movies, TV and anime each use their own tiers. It is off until you pick it; a good place for it is just below DV/HDR (and above HEVC, Size and Seeders). The tier list is bundled with Seren, so ranking needs no internet. Release groups it does not know rank in the middle.
+
+[B]3.9.187[/B]
+[CHANGE] Anime movies - an anime film now gets its AniDB id the way an episode does (looked up offline from its IMDb id, no network), so the AniDB group data is prepared in the background while its sources are found. This only prepares the data; it does not change the order of the sources yet, and what the scrapers search for is unchanged.
+
+[B]3.9.186[/B]
+[CHANGE] Anime - the AniDB lookups for cast, episode ratings and titles now use Seren's own registered AniDB client name (serenkodihttp) instead of the name of another add-on, matching the AniDB group lookup from 3.9.185.
+
+[B]3.9.185[/B]
+[FIX] Anime - the AniDB group lookup now logs in with Seren's own registered AniDB client name (serenkodi). The name it used before belonged to another add-on and AniDB refused every login with 'client banned', so no AniDB group data could arrive. The AniDB cast and episode-rating lookups (HTTP) still use the old name.
+
+[B]3.9.184[/B]
+[FIX] Anime - the AniDB login in Settings is now used. Seren sent AniDB a command AniDB does not know and never started the lookup, so its AniDB group data was always empty. It now looks the show's groups up in the background while the sources are being found (it never delays playback; the first lookup of a show takes about 8 seconds and is then remembered for 30 days, with each group's AniDB rating). This only prepares the data; it does not change the order of the sources yet. An AniDB error, ban or busy reply is no longer remembered as 'no groups'; a failed lookup is not repeated for 6 hours.
+
 [B]3.9.183[/B]
 [CHANGE] Cross-service bridge - it now also takes a watched title off WeTrakr when you unwatch it everywhere else. Only titles the bridge itself copied to WeTrakr are touched (never what WeTrakr already had or you marked there), and only when it has stayed unwatched on Trakt, MDBList and Simkl for two bridge runs and three minutes. Needs the settings WeTrakr = On and Removals = also watched history. Titles the bridge copied before this version are not remembered and stay on WeTrakr.
 [NEW] WeTrakr now shows the same sync notification as MDBList and Simkl when its sync stored watched marks or resume points ("WeTrakr Sync: N watched, N in-progress synced"; not shown during video playback).

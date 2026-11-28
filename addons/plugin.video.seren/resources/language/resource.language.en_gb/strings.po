@@ -3802,6 +3802,10 @@ msgctxt "#30683"
 msgid "Fifth Priority"
 msgstr "Fifth Priority"
 
+msgctxt "#30684"
+msgid "Release Group"
+msgstr "Release Group"
+
 msgctxt "#30691"
 msgid "Filter Foreign Audio"
 msgstr "Filter Foreign Audio"
@@ -7964,13 +7968,13 @@ msgstr "Shows you've watched episodes of on WeTrakr, newest first"
 
 #: /resources/settings.xml
 msgctxt "#31734"
-msgid "Watched marks to WeTrakr"
-msgstr "Watched marks to WeTrakr"
+msgid "Watched marks with WeTrakr"
+msgstr "Watched marks with WeTrakr"
 
 #: /resources/settings.xml
 msgctxt "#31735"
-msgid "Copies the watched movies and episodes that Trakt, MDBList and Simkl hold to your WeTrakr account, one way only: nothing is read back from WeTrakr into the other services, and a title you unwatch on WeTrakr is not sent again. A title this bridge itself copied is taken off WeTrakr again once it is unwatched on all the other services (needs the removals setting \"also watched history\"); what WeTrakr already had is never removed. Specials (season 0) are left out. Up to 100 movies and 300 episodes are sent per run, so a large library takes several runs. Log only writes what would be sent to the Kodi log and sends nothing. Needs Cross-Service Sync on and a WeTrakr sign-in."
-msgstr "Copies the watched movies and episodes that Trakt, MDBList and Simkl hold to your WeTrakr account, one way only: nothing is read back from WeTrakr into the other services, and a title you unwatch on WeTrakr is not sent again. A title this bridge itself copied is taken off WeTrakr again once it is unwatched on all the other services (needs the removals setting \"also watched history\"); what WeTrakr already had is never removed. Specials (season 0) are left out. Up to 100 movies and 300 episodes are sent per run, so a large library takes several runs. Log only writes what would be sent to the Kodi log and sends nothing. Needs Cross-Service Sync on and a WeTrakr sign-in."
+msgid "On makes WeTrakr a full part of the watched movie and episode sync: what you watch on WeTrakr is copied to the other services and what they hold is copied to WeTrakr, including anything only WeTrakr has the first time. Unwatching works both ways when the removals setting is \"also watched history\", also for marks you made on WeTrakr yourself. It also counts as one of the two services the sync needs. Specials (season 0) are left out. Large libraries take several runs. Log only writes what would be copied to the Kodi log and changes nothing."
+msgstr "On makes WeTrakr a full part of the watched movie and episode sync: what you watch on WeTrakr is copied to the other services and what they hold is copied to WeTrakr, including anything only WeTrakr has the first time. Unwatching works both ways when the removals setting is \"also watched history\", also for marks you made on WeTrakr yourself. It also counts as one of the two services the sync needs. Specials (season 0) are left out. Large libraries take several runs. Log only writes what would be copied to the Kodi log and changes nothing."
 
 #: /resources/lib/gui/wetrakr_manager.py
 msgctxt "#31736"
@@ -8036,3 +8040,149 @@ msgstr "WeTrakr"
 msgctxt "#31748"
 msgid "WeTrakr Sync: {0} watched, {1} in-progress synced"
 msgstr "WeTrakr Sync: {0} watched, {1} in-progress synced"
+
+#: /settings.xml
+msgctxt "#31749"
+msgid "Update release group lists weekly"
+msgstr "Update release group lists weekly"
+
+#: /settings.xml
+msgctxt "#31750"
+msgid "Off by default. When on, once a week, in the background, fetch the newest release group tiers and bans from TRaSH Guides, Dictionarry and Dumpstarr (about 5 MB) and use them for the Release Group sort level. Only runs while that sort level is in use. If an update fails or looks wrong, the previous list stays."
+msgstr "Off by default. When on, once a week, in the background, fetch the newest release group tiers and bans from TRaSH Guides, Dictionarry and Dumpstarr (about 5 MB) and use them for the Release Group sort level. Only runs while that sort level is in use. If an update fails or looks wrong, the previous list stays."
+
+#: /settings.xml
+msgctxt "#31751"
+msgid "Update release group lists now"
+msgstr "Update release group lists now"
+
+#: /settings.xml
+msgctxt "#31752"
+msgid "Fetch the newest release group lists from TRaSH Guides, Dictionarry and Dumpstarr right now, even if they were updated recently. Takes a few seconds to a minute."
+msgstr "Fetch the newest release group lists from TRaSH Guides, Dictionarry and Dumpstarr right now, even if they were updated recently. Takes a few seconds to a minute."
+
+#: /settings.xml
+msgctxt "#31753"
+msgid "Release group lists updated"
+msgstr "Release group lists updated"
+
+#: /settings.xml
+msgctxt "#31754"
+msgid "Release group lists not updated"
+msgstr "Release group lists not updated"
+
+msgctxt "#31755"
+msgid "Put on hold (WeTrakr)"
+msgstr "Put on hold (WeTrakr)"
+
+msgctxt "#31756"
+msgid "Drop Show (WeTrakr)"
+msgstr "Drop Show (WeTrakr)"
+
+msgctxt "#31757"
+msgid "Show put on hold on WeTrakr"
+msgstr "Show put on hold on WeTrakr"
+
+msgctxt "#31758"
+msgid "Show dropped on WeTrakr"
+msgstr "Show dropped on WeTrakr"
+
+msgctxt "#31759"
+msgid "Restore Dropped Shows (WeTrakr)"
+msgstr "Restore Dropped Shows (WeTrakr)"
+
+msgctxt "#31760"
+msgid "Restore Shows on Hold (WeTrakr)"
+msgstr "Restore Shows on Hold (WeTrakr)"
+
+msgctxt "#31761"
+msgid "Select shows on hold to restore"
+msgstr "Select shows on hold to restore"
+
+msgctxt "#31762"
+msgid "No shows on hold to restore"
+msgstr "No shows on hold to restore"
+
+msgctxt "#31764"
+msgid "Full Scrape"
+msgstr "Full Scrape"
+
+msgctxt "#31765"
+msgid "Full scrape found no sources (or was cancelled) - list unchanged"
+msgstr "Full scrape found no sources (or was cancelled) - list unchanged"
+
+msgctxt "#31766"
+msgid "Full scrape done: {} sources"
+msgstr "Full scrape done: {} sources"
+
+msgctxt "#31767"
+msgid "Full Scrape (Max)"
+msgstr "Full Scrape (Max)"
+
+msgctxt "#31768"
+msgid "Only {} sources found - running a full scrape"
+msgstr "Only {} sources found - running a full scrape"
+
+msgctxt "#31769"
+msgid "Full Scrape When Few Sources"
+msgstr "Full Scrape When Few Sources"
+
+msgctxt "#31770"
+msgid "When a normal scrape finds fewer playable sources than the number set below (default 10), run a Full Scrape right after it (every enabled scraper of every tier, keeping your Timeout setting). Only one of the two full scrape settings can be on. Not used for background scrapes or the scrape that runs during playback."
+msgstr "When a normal scrape finds fewer playable sources than the number set below (default 10), run a Full Scrape right after it (every enabled scraper of every tier, keeping your Timeout setting). Only one of the two full scrape settings can be on. Not used for background scrapes or the scrape that runs during playback."
+
+msgctxt "#31771"
+msgid "Full Scrape (Max) When Few Sources"
+msgstr "Full Scrape (Max) When Few Sources"
+
+msgctxt "#31772"
+msgid "When a normal scrape finds fewer playable sources than the number set below (default 10), run a Full Scrape (Max) right after it (every enabled scraper of every tier, with the maximum timeout of 180 seconds). Only one of the two full scrape settings can be on. Not used for background scrapes or the scrape that runs during playback."
+msgstr "When a normal scrape finds fewer playable sources than the number set below (default 10), run a Full Scrape (Max) right after it (every enabled scraper of every tier, with the maximum timeout of 180 seconds). Only one of the two full scrape settings can be on. Not used for background scrapes or the scrape that runs during playback."
+
+msgctxt "#31773"
+msgid "Full Scrape When Fewer Than (Sources)"
+msgstr "Full Scrape When Fewer Than (Sources)"
+
+msgctxt "#31774"
+msgid "How many playable sources a normal scrape has to find to count as enough. When it finds fewer than this, the full scrape switch that is on above runs a full scrape. Default 10. Only used while one of the two switches above is on."
+msgstr "How many playable sources a normal scrape has to find to count as enough. When it finds fewer than this, the full scrape switch that is on above runs a full scrape. Default 10. Only used while one of the two switches above is on."
+
+msgctxt "#31775"
+msgid "WeTrakr watchlist and collection"
+msgstr "WeTrakr watchlist and collection"
+
+msgctxt "#31776"
+msgid "On adds WeTrakr to the watchlist sync (its planning list) and the collection sync (its library). A title WeTrakr already has as watching, watched, on hold or dropped is not moved to planning. The sync only removes library copies it made itself, never copies you added. Needs watched marks with WeTrakr set to On. Log only writes what would be copied to the log and changes nothing."
+msgstr "On adds WeTrakr to the watchlist sync (its planning list) and the collection sync (its library). A title WeTrakr already has as watching, watched, on hold or dropped is not moved to planning. The sync only removes library copies it made itself, never copies you added. Needs watched marks with WeTrakr set to On. Log only writes what would be copied to the log and changes nothing."
+
+msgctxt "#31777"
+msgid "WeTrakr resume points"
+msgstr "WeTrakr resume points"
+
+msgctxt "#31778"
+msgid "On uploads the resume points Trakt holds to WeTrakr. No play is logged, WeTrakr keeps its own position when it is the same or newer, and it takes none for a title already watched. A movie with a resume position leaves your WeTrakr watchlist or Dropped list while it has one; clearing the position puts it back. Each point is sent once, so one you clear on WeTrakr is not put back. Resume points are not copied from WeTrakr to the other services. Needs watched marks with WeTrakr set to On. Log only writes how many would be sent to the log and changes nothing."
+msgstr "On uploads the resume points Trakt holds to WeTrakr. No play is logged, WeTrakr keeps its own position when it is the same or newer, and it takes none for a title already watched. A movie with a resume position leaves your WeTrakr watchlist or Dropped list while it has one; clearing the position puts it back. Each point is sent once, so one you clear on WeTrakr is not put back. Resume points are not copied from WeTrakr to the other services. Needs watched marks with WeTrakr set to On. Log only writes how many would be sent to the log and changes nothing."
+
+msgctxt "#31779"
+msgid "WeTrakr ratings"
+msgstr "WeTrakr ratings"
+
+msgctxt "#31780"
+msgid "On sends a rating you give or remove in Seren on Simkl to WeTrakr, and one you give or remove on WeTrakr to Trakt and MDBList. Season ratings given on WeTrakr stay there. Ratings sent to Simkl have their own setting, Simkl ratings. Ratings you already have are not copied, and ratings made on a website or in another app are not picked up. Needs watched marks with WeTrakr set to On. Log only writes what would be sent to the log and sends nothing to or from WeTrakr."
+msgstr "On sends a rating you give or remove in Seren on Simkl to WeTrakr, and one you give or remove on WeTrakr to Trakt and MDBList. Season ratings given on WeTrakr stay there. Ratings sent to Simkl have their own setting, Simkl ratings. Ratings you already have are not copied, and ratings made on a website or in another app are not picked up. Needs watched marks with WeTrakr set to On. Log only writes what would be sent to the log and sends nothing to or from WeTrakr."
+
+msgctxt "#31781"
+msgid "WeTrakr menu actions"
+msgstr "WeTrakr menu actions"
+
+msgctxt "#31782"
+msgid "On carries Mark as Watched or Unwatched from the Trakt, MDBList or Simkl manager to WeTrakr, and Set as Watched or Unwatched from the WeTrakr manager to those three. Watchlist and collection changes made in the Trakt or Simkl manager also go to WeTrakr, if WeTrakr watchlist and collection is On. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr set to On. Log only writes what the manager would send to the log; it sends nothing, but the background sync still works as set."
+msgstr "On carries Mark as Watched or Unwatched from the Trakt, MDBList or Simkl manager to WeTrakr, and Set as Watched or Unwatched from the WeTrakr manager to those three. Watchlist and collection changes made in the Trakt or Simkl manager also go to WeTrakr, if WeTrakr watchlist and collection is On. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr set to On. Log only writes what the manager would send to the log; it sends nothing, but the background sync still works as set."
+
+msgctxt "#31783"
+msgid "Simkl ratings"
+msgstr "Simkl ratings"
+
+msgctxt "#31784"
+msgid "On copies a movie or show rating you give or remove in the WeTrakr manager to Simkl. A rating can mark a title as watched on Simkl, so it is sent only for a movie Simkl lists as completed, or a show already on one of your Simkl lists. Simkl is asked right before sending. Removing a rating is sent without that check. Season and episode ratings are not sent. Needs WeTrakr ratings set to On. Log only writes what would be sent to the log and sends no rating to Simkl."
+msgstr "On copies a movie or show rating you give or remove in the WeTrakr manager to Simkl. A rating can mark a title as watched on Simkl, so it is sent only for a movie Simkl lists as completed, or a show already on one of your Simkl lists. Simkl is asked right before sending. Removing a rating is sent without that check. Season and episode ratings are not sent. Needs WeTrakr ratings set to On. Log only writes what would be sent to the log and sends no rating to Simkl."

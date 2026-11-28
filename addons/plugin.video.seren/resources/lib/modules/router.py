@@ -230,6 +230,8 @@ _ROUTE_TABLE = {
     "wetrakrPlanToWatchShows":   _menu("resources.lib.gui.wetrakrMenus", "plan_to_watch_shows"),
     "wetrakrHoldShows":          _menu("resources.lib.gui.wetrakrMenus", "hold_shows"),
     "wetrakrDroppedShows":       _menu("resources.lib.gui.wetrakrMenus", "dropped_shows"),
+    "wetrakrDroppedShowsRestore": _menu("resources.lib.gui.wetrakrMenus", "dropped_shows_bulk_restore"),
+    "wetrakrHoldShowsRestore":   _menu("resources.lib.gui.wetrakrMenus", "hold_shows_bulk_restore"),
     "wetrakrRecentEpisodes":     _menu("resources.lib.gui.wetrakrMenus", "recent_episodes"),
     "wetrakrUpcomingEpisodes":   _menu("resources.lib.gui.wetrakrMenus", "upcoming_episodes"),
     "wetrakrWatchedEpisodes":    _menu("resources.lib.gui.wetrakrMenus", "watched_episodes"),
@@ -274,6 +276,7 @@ _ROUTE_TABLE = {
     "runMaintenance":       _func("resources.lib.common.maintenance", "run_maintenance"),
     "startupHousekeeping":  _func("resources.lib.modules.housekeeping", "run_startup"),
     "cycleHousekeeping":    _func("resources.lib.modules.housekeeping", "run_cycle"),
+    "releaseGroupsUpdate":  _func("resources.lib.modules.release_groups_sync", "update_now_action"),
     "cleanInstall":        _func("resources.lib.common.maintenance", "wipe_install"),
     "premiumizeCleanup":    _func("resources.lib.common.maintenance", "premiumize_transfer_cleanup"),
     "toggleLanguageInvoker": _func("resources.lib.common.maintenance", "toggle_reuselanguageinvoker"),
@@ -596,6 +599,9 @@ def dispatch(params):
                 if background:
                     background.set_text("")
                 stream_link = sourceSelect.source_select(uncached, sources, ii)
+                if sourceSelect.last_refresh:
+                    # A Full Scrape ran inside the window: later re-opens must list its results
+                    sources, uncached = sourceSelect.last_refresh
             else:
                 # Clear any previous rescrape flag before resolving
                 g.clear_runtime_setting("content_verify_rescrape")
@@ -852,6 +858,8 @@ def dispatch(params):
                                 uncached=uncached,
                             )
                             new_link = window.doModal()
+                            if window.refreshed:
+                                sources, uncached = window.refreshed
                         except Exception:
                             g.log_stacktrace()
                         finally:

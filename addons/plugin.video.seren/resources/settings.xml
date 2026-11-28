@@ -1661,6 +1661,103 @@
 					</dependencies>
 					<control type="spinner" format="string"/>
 				</setting>
+				<setting id="crosssync.wetrakrLists" type="integer" label="31775" help="31776" parent="crosssync.wetrakr">
+					<level>0</level>
+					<default>1</default>
+					<constraints>
+						<options>
+							<option label="31618">0</option>
+							<option label="31619">1</option>
+							<option label="31627">2</option>
+						</options>
+					</constraints>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="crosssync.wetrakr">2</condition>
+						</dependency>
+						<dependency type="visible">
+							<condition operator="is" setting="crosssync.enabled">true</condition>
+						</dependency>
+					</dependencies>
+					<control type="spinner" format="string"/>
+				</setting>
+				<setting id="crosssync.wetrakrResume" type="integer" label="31777" help="31778" parent="crosssync.wetrakr">
+					<level>0</level>
+					<default>1</default>
+					<constraints>
+						<options>
+							<option label="31618">0</option>
+							<option label="31619">1</option>
+							<option label="31627">2</option>
+						</options>
+					</constraints>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="crosssync.wetrakr">2</condition>
+						</dependency>
+						<dependency type="visible">
+							<condition operator="is" setting="crosssync.enabled">true</condition>
+						</dependency>
+					</dependencies>
+					<control type="spinner" format="string"/>
+				</setting>
+				<setting id="crosssync.wetrakrRatings" type="integer" label="31779" help="31780" parent="crosssync.wetrakr">
+					<level>0</level>
+					<default>1</default>
+					<constraints>
+						<options>
+							<option label="31618">0</option>
+							<option label="31619">1</option>
+							<option label="31627">2</option>
+						</options>
+					</constraints>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="crosssync.wetrakr">2</condition>
+						</dependency>
+						<dependency type="visible">
+							<condition operator="is" setting="crosssync.enabled">true</condition>
+						</dependency>
+					</dependencies>
+					<control type="spinner" format="string"/>
+				</setting>
+				<setting id="crosssync.wetrakrMenu" type="integer" label="31781" help="31782" parent="crosssync.wetrakr">
+					<level>0</level>
+					<default>1</default>
+					<constraints>
+						<options>
+							<option label="31618">0</option>
+							<option label="31619">1</option>
+							<option label="31627">2</option>
+						</options>
+					</constraints>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="crosssync.wetrakr">2</condition>
+						</dependency>
+						<dependency type="visible">
+							<condition operator="is" setting="crosssync.enabled">true</condition>
+						</dependency>
+					</dependencies>
+					<control type="spinner" format="string"/>
+				</setting>
+				<setting id="crosssync.simklRatings" type="integer" label="31783" help="31784" parent="crosssync.enabled">
+					<level>0</level>
+					<default>1</default>
+					<constraints>
+						<options>
+							<option label="31618">0</option>
+							<option label="31619">1</option>
+							<option label="31627">2</option>
+						</options>
+					</constraints>
+					<dependencies>
+						<dependency type="visible">
+							<condition operator="is" setting="crosssync.enabled">true</condition>
+						</dependency>
+					</dependencies>
+					<control type="spinner" format="string"/>
+				</setting>
 			</group>
 			<group id="6" label="31509">
 				<setting id="moviecalendar.enabled" type="boolean" label="31510" help="31511">
@@ -3150,6 +3247,45 @@
 					<default>true</default>
 					<control type="toggle"/>
 				</setting>
+				<setting id="scraping.fullScrapeFallback" type="boolean" label="31769" help="31770">
+					<level>0</level>
+					<default>false</default>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="scraping.fullScrapeFallbackMax">false</condition>
+						</dependency>
+					</dependencies>
+					<control type="toggle"/>
+				</setting>
+				<setting id="scraping.fullScrapeFallbackMax" type="boolean" label="31771" help="31772">
+					<level>0</level>
+					<default>false</default>
+					<dependencies>
+						<dependency type="enable">
+							<condition operator="is" setting="scraping.fullScrapeFallback">false</condition>
+						</dependency>
+					</dependencies>
+					<control type="toggle"/>
+				</setting>
+				<setting id="scraping.fullScrapeFallbackMin" type="integer" label="31773" help="31774">
+					<level>0</level>
+					<default>10</default>
+					<constraints>
+						<minimum>1</minimum>
+						<maximum>100</maximum>
+					</constraints>
+					<dependencies>
+						<dependency type="enable">
+							<or>
+								<condition operator="is" setting="scraping.fullScrapeFallback">true</condition>
+								<condition operator="is" setting="scraping.fullScrapeFallbackMax">true</condition>
+							</or>
+						</dependency>
+					</dependencies>
+					<control type="slider" format="integer">
+						<popup>false</popup>
+					</control>
+				</setting>
 				<setting id="general.providerPerformance" type="boolean" label="30730" help="30731">
 					<level>0</level>
 					<default>true</default>
@@ -3660,6 +3796,21 @@
 					<default>true</default>
 					<control type="toggle"/>
 				</setting>
+				<setting id="releasegroups.autoupdate" type="boolean" label="31749" help="31750">
+					<level>0</level>
+					<default>false</default>
+					<control type="toggle"/>
+				</setting>
+				<setting id="releasegroups.updatenow" type="action" label="31751" help="31752">
+					<level>0</level>
+					<data>RunPlugin(plugin://plugin.video.seren/?action=releaseGroupsUpdate)</data>
+					<constraints>
+						<allowempty>true</allowempty>
+					</constraints>
+					<control type="button" format="action">
+						<close>true</close>
+					</control>
+				</setting>
 				<setting id="general.sortmethod.1" type="integer" label="30582" help="">
 					<level>4</level>
 					<default>2</default>
@@ -3675,6 +3826,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3699,6 +3851,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3723,6 +3876,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3747,6 +3901,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3771,6 +3926,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3795,6 +3951,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3819,6 +3976,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>
@@ -3843,6 +4001,7 @@
 							<option label="30573">7</option>
 							<option label="30575">8</option>
 							<option label="30667">9</option>
+							<option label="30684">10</option>
 						</options>
 					</constraints>
 					<control type="spinner" format="string"/>

@@ -97,6 +97,16 @@ def _sync_configured():
         return True, True, True  # cannot tell: keep running them all
     return trakt, mdblist, simkl
 
+def _bridge_needed():
+    """The cross-service sync needs two members; the same list bridgeSync itself checks (it includes WeTrakr since 3.9.205+)."""
+    try:
+        from resources.lib.modules.bridgeSync import bridge_providers
+
+        return len(bridge_providers()) >= 2
+    except Exception:
+        return True  # cannot tell: let bridgeSync decide
+
+
 monitor = SerenMonitor()
 try:
     # Signal to Account Manager (and any other addon) that Seren's service is ready.
@@ -143,7 +153,7 @@ try:
     # Python, 4.0.8) and not in a thread of this script: a thread left waiting on Seren's shared Monitor when g.deinit()
     # releases it keeps the interpreter from stopping, and Kodi then kills the service ("script didn't stop in 5 seconds").
     anime_due = 0.0
-
+    loop_number = 0
     while not monitor.abortRequested():
         try:
             from resources.lib.common import maintenance as _maint
@@ -162,11 +172,13 @@ try:
         if not g.wait_for_abort(15):  # interpreters are never created all at once (deadlock risk under RLI)
             if simkl:
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncSimklActivities")')
-        if g.wetrakr_active():  # WeTrakr's sync on its own tick too, only when signed in and enabled: no extra wait or interpreter for anyone else
+        # WeTrakr's sync on its own tick too, only when signed in and enabled: no extra wait or interpreter for anyone else. Every second
+        # loop (the first one included): its daily request limit is shared by all users.
+        if loop_number % 2 == 0 and g.wetrakr_active():
             if not g.wait_for_abort(15):
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncWeTrakrActivities")')
         if not g.wait_for_abort(15):  # Sleep to let the provider syncs above actually complete first
-            if trakt + mdblist + simkl >= 2:  # the bridge needs at least two configured services
+            if _bridge_needed():
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=bridgeSync")')
         if not g.wait_for_abort(30):  # Sleep to make sure we don't possibly clobber settings (the timezone check writes one)
             # Orphaned-metadata cleanup (at most once a day) then the local timezone check, in one interpreter.
@@ -183,6 +195,7 @@ try:
             except Exception as e:
                 g.log(f"Anime mappings update error: {e}", "warning")
             anime_due = time.time() + 24 * 60 * 60
+        loop_number += 1
         if g.wait_for_abort(60 * randint(13, 17)):
             break
 finally:

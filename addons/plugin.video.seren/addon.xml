@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.seren" version="4.0.18" name="Seren" provider-name="Nixgates">
+<addon id="plugin.video.seren" version="4.0.19" name="Seren" provider-name="Nixgates">
     <requires>
         <import addon="xbmc.addon" version="17.9.910" />
         <import addon="xbmc.python" version="3.0.0" />
@@ -66,9 +66,8 @@
             <screenshot>resources/screenshots/screenshot-04.jpg</screenshot>
         </assets>
         <news>
-            Changelog 3.9.183
-            [CHANGE] Cross-service bridge - it now also takes a watched title off WeTrakr when you unwatch it everywhere else. Only titles the bridge itself copied to WeTrakr are touched (never what WeTrakr already had or you marked there), and only when it has stayed unwatched on Trakt, MDBList and Simkl for two bridge runs and three minutes. Needs the settings WeTrakr = On and Removals = also watched history. Titles the bridge copied before this version are not remembered and stay on WeTrakr.
-            [NEW] WeTrakr now shows the same sync notification as MDBList and Simkl when its sync stored watched marks or resume points ("WeTrakr Sync: N watched, N in-progress synced"; not shown during video playback).
+            Changelog 3.9.228
+            [FIX] Changelog wording only: the 3.9.227 entry no longer names TMDb Helper's version number. No code change.
         </news>
     </extension>
 </addon>
