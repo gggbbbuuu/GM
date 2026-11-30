@@ -703,13 +703,6 @@
           <control type="toggle"/>
         </setting>
       </group>
-      <group id="2" label="32630">
-        <setting id="remove_sdh" type="boolean" label="32631" help="32632">
-          <level>0</level>
-          <default>false</default>
-          <control type="toggle"/>
-        </setting>
-      </group>
     </category>
     <category id="online" label="32400" help="">
       <group id="1" label="32401">
@@ -788,9 +781,36 @@
             <close>false</close>
           </control>
         </setting>
-        <setting id="prefer_no_hi" type="boolean" label="32404" help="32405">
+      </group>
+      <group id="11" label="33520">
+        <setting id="hi_version" type="integer" label="33515" help="33515">
+          <level>0</level>
+          <default>0</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <visible>false</visible>
+          <control type="edit" format="integer">
+            <heading>33515</heading>
+          </control>
+        </setting>
+        <setting id="hi_mode" type="string" label="33515" help="33516">
           <level>1</level>
-          <default>true</default>
+          <default>avoid</default>
+          <constraints>
+            <options>
+              <option label="33517">avoid</option>
+              <option label="33518">any</option>
+              <option label="33519">prefer</option>
+            </options>
+          </constraints>
+          <control type="list" format="string">
+            <heading>33515</heading>
+          </control>
+        </setting>
+        <setting id="remove_sdh" type="boolean" label="32631" help="32632">
+          <level>0</level>
+          <default>false</default>
           <control type="toggle"/>
         </setting>
       </group>
@@ -3185,40 +3205,7 @@
           </control>
         </setting>
       </group>
-      <group id="2" label="33408">
-        <setting id="cards_sources_info" type="action" label="33414" help="33415">
-          <level>0</level>
-          <enable>false</enable>
-          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,cards)</data>
-          <constraints>
-            <allowempty>true</allowempty>
-          </constraints>
-          <control type="button" format="action">
-            <close>false</close>
-          </control>
-        </setting>
-        <setting id="cards_as_is" type="boolean" label="33323" help="33324">
-          <level>0</level>
-          <default>true</default>
-          <dependencies>
-            <dependency type="enable">
-              <condition operator="is" setting="cards_enabled">true</condition>
-            </dependency>
-          </dependencies>
-          <control type="toggle"/>
-        </setting>
-        <setting id="cards_embedded" type="boolean" label="33371" help="33372">
-          <level>0</level>
-          <default>false</default>
-          <dependencies>
-            <dependency type="enable">
-              <condition operator="is" setting="cards_enabled">true</condition>
-            </dependency>
-          </dependencies>
-          <control type="toggle"/>
-        </setting>
-      </group>
-      <group id="3" label="33409">
+      <group id="2" label="33409">
         <setting id="cards_service" type="string" label="33305" help="33306">
           <level>0</level>
           <default>ovh</default>
@@ -3292,6 +3279,39 @@
           <control type="list" format="string">
             <heading>33397</heading>
           </control>
+        </setting>
+      </group>
+      <group id="3" label="33408">
+        <setting id="cards_sources_info" type="action" label="33414" help="33415">
+          <level>0</level>
+          <enable>false</enable>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,help,cards)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>false</close>
+          </control>
+        </setting>
+        <setting id="cards_as_is" type="boolean" label="33323" help="33324">
+          <level>0</level>
+          <default>true</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
+        </setting>
+        <setting id="cards_embedded" type="boolean" label="33371" help="33372">
+          <level>0</level>
+          <default>false</default>
+          <dependencies>
+            <dependency type="enable">
+              <condition operator="is" setting="cards_enabled">true</condition>
+            </dependency>
+          </dependencies>
+          <control type="toggle"/>
         </setting>
       </group>
       <group id="4" label="33410">

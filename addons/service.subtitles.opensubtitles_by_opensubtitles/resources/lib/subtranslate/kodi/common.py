@@ -308,6 +308,17 @@ def migrate_cards(a):
     _set(a, "Int", "cards_version", CARDS_VERSION)
 
 
+def migrate_hi(a):
+    """0.40.9~beta2 (user request): "Prefer subtitles without hearing-impaired notes" (on / off) became "Subtitles
+    for the hearing impaired" (avoid / no preference / prefer): those who had turned it off keep no preference.
+    Once (``hi_version``)."""
+    if _setting(a, "Int", "hi_version", 0) >= 1:
+        return
+    if _setting(a, "Bool", "prefer_no_hi", True) is False:
+        _set(a, "String", "hi_mode", "any")
+    _set(a, "Int", "hi_version", 1)
+
+
 class Settings(object):
     def __init__(self, addon=None):
         # A new Addon object each time: a long-lived one (the service) would keep
@@ -325,12 +336,17 @@ class Settings(object):
             migrate_cards(a)
         except Exception:
             logging.getLogger("subtranslate").exception("Migration of the Context Cards settings failed")
+        try:
+            migrate_hi(a)
+        except Exception:
+            logging.getLogger("subtranslate").exception("Migration of the hearing-impaired setting failed")
         self.max_line_length = a.getSettingInt("max_line_length") or 42
         self.rewrap = a.getSettingBool("rewrap")
         self.save_next_to_video = a.getSettingBool("save_next_to_video")
         self.notify = a.getSettingBool("notify")
         self.cache_enabled = a.getSettingBool("cache_enabled")
         self.debug = a.getSettingBool("debug")
+        self.usage_stats = False  # Opensubtitles and more: no usage statistics (no such setting)
         self.formality = a.getSettingString("formality") or "default"
         self.progress_mode = a.getSettingString("progress_mode") or "ask"
         self.first_window_minutes = a.getSettingInt("first_window_minutes") or 2
@@ -360,7 +376,8 @@ class Settings(object):
         self.online_enabled = a.getSettingBool("online_enabled")
         self.presearch = a.getSettingBool("presearch")
         self.search_memory = a.getSettingInt("search_memory")  # minutes, 0 = never kept
-        self.prefer_no_hi = a.getSettingBool("prefer_no_hi")
+        self.hi_mode = _setting(a, "String", "hi_mode", "avoid") or "avoid"  # 0.40.9~beta2: avoid / any / prefer
+        self.prefer_no_hi = self.hi_mode == "avoid"
         self.provider_configs = {
             "opensubtitles": {"state_dir": PROFILE_DIR,  # token and quota (0.35.0); no user key any more
                               "username": a.getSettingString("os_username"),
@@ -379,7 +396,6 @@ class Settings(object):
         self.cards_enabled = bool(_setting(a, "Bool", "cards_enabled", False))
         self.cards_service = _setting(a, "String", "cards_service", "ovh") or "ovh"  # beta21: OVHcloud by default
         self.cards_backup = _setting(a, "String", "cards_backup", "none") or "none"  # beta15
-        self.cards_learn = bool(_setting(a, "Bool", "cards_learn", False))  # beta18: learn with the original
         self.cards_language = _setting(a, "String", "cards_language", "auto") or "auto"  # beta18
         self.cards_pause_shown_only = bool(_setting(a, "Bool", "cards_pause_shown_only", False))  # beta18
         self.cards_level = _setting(a, "String", "cards_level", "intermediate") or "intermediate"
@@ -1078,6 +1094,15 @@ def add_usage(usage):
 def colored(text, color):
     """Kodi label colour markup."""
     return "[COLOR %s]%s[/COLOR]" % (color, text) if color else text
+
+
+TWIN_SOURCE = ("OS", "FF00FF00")  # lime
+
+
+def source_name(provider, twin=""):
+    """``(name, colour)`` shown for the source of a result: its own, or ``TWIN_SOURCE`` for a subtitle found on
+    OpenSubtitles.org and on OpenSubtitles.com (``twin``: the ref of the copy kept aside)."""
+    return TWIN_SOURCE if twin else (provider.name, provider.color)
 
 
 def finished_message(source_lang, target, origin, engines_used):

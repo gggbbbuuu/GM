@@ -108,6 +108,13 @@ class Worker(threading.Thread):
         self.result = None
         self.error = None
         self.engine_name = ""
+        self.created_at = time.time()  # 0.40.7~beta2: how long the cards took (usage statistics)
+        # 0.40.7~beta4 (user request): messages for the box, shown by the service (the AI asked, the one that takes
+        # over); whether another AI took over; why none could make them
+        self.notices = []
+        self.switched = False
+        self.error_code = None
+        self.failure_text = None
         self.cancelled = False
         # Progress (0.37.0~beta3): parts asked so far, their durations, a wait for a busy service.
         self.part = 0
@@ -237,12 +244,22 @@ class Worker(threading.Thread):
         if not ids:
             self.error = "no_ai"
             return
-        last_error = None
+        from . import engine_health
+        from .common import tr
+
+        # 0.40.7~beta4 (user request): an AI that failed is set aside for a while, as for the translation
+        ids = engine_health.filter_chain(ids, self.settings.engine_configs)
+        last_error = failed_name = None
         for sid in ids:
             if self.cancelled:
                 return
             engine = make_engine(sid, self.settings.engine_configs.get(sid))
             self.engine_name = getattr(engine, "name", sid)
+            if failed_name is None:
+                self.notices.append(tr(33499, self.engine_name))
+            else:
+                self.notices.append(tr(33056, failed_name, engine_health.reason_text(last_error), self.engine_name))
+                self.switched = True
             self.part, self.total, self.part_started, self.part_times = 0, 0, None, []
             self.partial, self.covered = None, None  # another AI service: starts again
             try:
@@ -262,12 +279,22 @@ class Worker(threading.Thread):
                 if self.cancelled:
                     return
                 log.info("Context Cards: %s failed (%s)", sid, err)
-                last_error = err
+                last_error, failed_name = err, getattr(engine, "name", sid)
+                if not isinstance(err, context_cards.WrongLanguageError):
+                    try:
+                        engine_health.record_failure(sid, self.settings.engine_configs.get(sid), err,
+                                                     threshold=getattr(self.settings, "service_failures", 1))
+                    except Exception:
+                        log.exception("Context Cards: %s not set aside", sid)
                 if isinstance(err, context_cards.WrongLanguageError):  # beta16: said even when quiet
                     self.wrong_language.append("%s (%s)" % (engine.name, getattr(engine, "model", "") or "?"))
                 continue
             if self.cancelled:
                 return
+            try:
+                engine_health.record_success(sid)
+            except Exception:
+                pass
             self.engine_name = engine.name
             add_usage({engine.name: sent})
             cards_store.put(key, cards, engine.name)
@@ -276,6 +303,8 @@ class Worker(threading.Thread):
             self.result = cards
             return
         self.error = str(last_error or "?")
+        self.error_code = engine_health.error_code(last_error) if last_error else "failed"
+        self.failure_text = tr(33344, engine_health.reason_text(last_error))
 
 
 SLOW_PART = 40  # seconds per part: the AI is slow (a film has 4 to 8 parts)

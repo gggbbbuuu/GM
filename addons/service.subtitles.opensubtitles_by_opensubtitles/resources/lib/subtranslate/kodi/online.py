@@ -16,6 +16,9 @@ DOWNLOAD_DIR = "special://temp/subtranslate/downloads/"
 MAX_RESULTS = 25
 CACHE_PROPERTY = "%s.searchcache" % ADDON_ID
 CACHE_MINUTES = 30  # default of the "search_memory" setting (minutes; 0 = results never kept)
+# OpenSubtitles.org ref -> OpenSubtitles.com ref of the same release, of the searches of this Kodi session
+TWINS_PROPERTY = "%s.comtwins" % ADDON_ID
+TWINS_KEPT = 500  # the latest ones
 
 
 class SearchOutcome(object):
@@ -61,6 +64,27 @@ class SearchOutcome(object):
             return tr(32840)
         return "%s - %s" % (tr(32506), self.summary(colors=False))
 
+
+def right_title(results):
+    """``results`` without the subtitles of another title (``tier``, set by the ranking), for the automatic
+    choices; all of them when none has the right title."""
+    right = [r for r in results if not (r.get("tier") if isinstance(r, dict) else getattr(r, "tier", 0))]
+    return right or list(results)
+
+
+SUITABLE_MATCH = 4  # match score (title, year or episode) when the version of the video is unknown
+
+
+def suitable(result, media):
+    """Automatic mode and "Best match" of the results (0.40.8~beta1): a subtitle of the same version as the video
+    (sync icon, or same group / source / resolution); when the name of the video tells nothing of its version,
+    one matching its title."""
+    if result.sync:
+        return True
+    video_name = (getattr(media, "filename", "") if media is not None else "") or ""
+    if any(matching.release_signature(video_name)):
+        return matching.same_release(video_name, result.release)
+    return getattr(result, "match", getattr(result, "score", 0)) >= SUITABLE_MATCH
 
 def status_text(status, short=False):
     if status.state == "ok":
@@ -140,7 +164,7 @@ def _save(key, outcome):
     def result(r):
         return {"provider": r.provider, "ref": r.ref, "language": r.language, "release": r.release,
                 "hi": r.hearing_impaired, "downloads": r.downloads, "name": r.name, "score": r.score,
-                "sync": r.sync, "tier": getattr(r, "tier", 0)}
+                "sync": r.sync, "tier": getattr(r, "tier", 0), "com_ref": getattr(r, "com_ref", "")}
 
     data = {"key": key, "time": time.time(), "elapsed": outcome.elapsed,
             "results": [result(r) for r in outcome.all_results],
@@ -163,6 +187,7 @@ def _load(key, media, langs, instances, minutes=CACHE_MINUTES):
                                      item.get("hi"), item.get("downloads"), item.get("name"))
         r.score, r.sync = item.get("score", 0), item.get("sync", False)
         r.tier = item.get("tier", 0)
+        r.com_ref = item.get("com_ref", "")
         results.append(r)
     statuses = [providers.SourceStatus(by_id[s["provider"]], s["state"], s["count"], s["message"], s["elapsed"])
                 for s in data.get("statuses", []) if s["provider"] in by_id]
@@ -246,9 +271,11 @@ def search(settings, media, target, audio=None, progress=None, use_cache=True, l
         if progress is not None:
             progress.close()
     _record_health(statuses, getattr(settings, "source_failures", None))
-    ranked = providers.rank(results, media, target, settings.prefer_no_hi, _provider_order(instances),
+    ranked = providers.rank(results, media, target,
+                            "prefer" if getattr(settings, "hi_mode", "") == "prefer" else settings.prefer_no_hi, _provider_order(instances),
                             language_order=source_languages(settings, target, audio))
     ranked = _com_after_org(ranked)
+    _remember_twins(ranked)
     elapsed = time.time() - started
     log.info("Online search for %s: %d result(s) in %.1f s - %s", media.describe(), len(ranked), elapsed,
              ", ".join("%s %s %.1fs" % (s.provider.name, s.state, s.elapsed or 0) for s in statuses))
@@ -350,8 +377,37 @@ def origin_label(provider_name, release, language):
     return "%s · %s (%s)" % (provider_name, release, lang_name(language))
 
 
+def _twins():
+    try:
+        data = json.loads(home_window().getProperty(TWINS_PROPERTY) or "{}")
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _remember_twins(results):
+    """Keep, for the downloads (separate runs of the add-on), the OpenSubtitles.com copies left out of the list."""
+    found = {r.ref: r.com_ref for r in results if r.provider == "opensubtitles_org" and r.com_ref}
+    if not found:
+        return
+    twins = {ref: twin for ref, twin in _twins().items() if ref not in found}
+    twins.update(found)
+    home_window().setProperty(TWINS_PROPERTY, json.dumps(dict(list(twins.items())[-TWINS_KEPT:])))
+
+
+def _from_com(settings, ref, language, name, media):
+    """The same release from OpenSubtitles.com, after a failed download from OpenSubtitles.org."""
+    log.info("Same release asked from OpenSubtitles.com")
+    path = fetch(settings, "opensubtitles", ref, language, name, media)
+    if path:
+        notify(tr(32858), time_ms=6000, in_box=True)
+    return path
+
+
 def fetch(settings, provider_id, ref, language, name, media=None):
-    """Download a result to a local .srt file; returns its path or None (error notified)."""
+    """Download a result to a local .srt file; returns its path or None (error notified). A failed download from
+    OpenSubtitles.org is replaced at once by the copy of OpenSubtitles.com, when the search found one."""
+    twin = _twins().get(ref) if provider_id == "opensubtitles_org" else None
     provider = settings.provider(provider_id)
     result = providers.SubtitleResult(provider_id, ref, language, name)
     try:
@@ -378,10 +434,15 @@ def fetch(settings, provider_id, ref, language, name, media=None):
         notify("%s: %s" % (provider.name, tr(32210)), error=True, time_ms=8000, in_box=True)
         return None
     except subtitle.SubtitleError:
+        if twin:
+            log.warning("Download from %s failed: not a subtitle", provider_id)
+            return _from_com(settings, twin, language, name, media)
         notify(error_message("invalid_subtitle"), error=True, in_box=True)
         return None
     except Exception as err:
         log.warning("Download from %s failed: %s", provider_id, err)
+        if twin:
+            return _from_com(settings, twin, language, name, media)
         notify(tr(32414, str(err)), error=True, time_ms=8000, in_box=True)
         return None
     if provider_id == "opensubtitles":

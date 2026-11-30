@@ -32,6 +32,7 @@ from .. import encoding, filenames, languages, matching, pipeline
 from ..cache import text_hash
 from . import ADDON_ID, engine_health, finder, online, progress
 from .common import (
+    ADDON_NAME,
     jsonrpc,
     SERVICE_PROPERTY,
     OWNER_PROPERTY,
@@ -144,7 +145,7 @@ class _Player(xbmc.Player):
         self.service.on_playback_stopped()
 
     def onPlayBackEnded(self):
-        self.service.on_playback_stopped()
+        self.service.on_playback_stopped(ended=True)
 
     def onPlayBackPaused(self):
         if self._active():
@@ -159,18 +160,7 @@ class _Player(xbmc.Player):
 
 
 
-def _suitable(result, media):
-    """Automatic mode: a subtitle of the same version as the video (sync icon, or same group / source /
-    resolution); when the name of the video tells nothing of its version, one matching its title."""
-    if result.sync:
-        return True
-    video_name = (media.filename if media is not None else "") or ""
-    if any(matching.release_signature(video_name)):
-        return matching.same_release(video_name, result.release)
-    return getattr(result, "match", getattr(result, "score", 0)) >= SUITABLE_MATCH
-
-
-SUITABLE_MATCH = 4  # match score (title, year or episode) when the version of the video is unknown
+_suitable = online.suitable  # 0.40.8~beta1: shared with the "Best match" of the results window
 
 class Service(xbmc.Monitor):
     def __init__(self):
@@ -195,6 +185,11 @@ class Service(xbmc.Monitor):
         self.shown_cards_key = None  # 0.40.1~beta2: the subtitle those cards belong to (names / file read as is)
         self.cards_applied = None  # the worker whose cards are in the subtitle shown (0.39.2~beta1: restyled)
         self.ear = None  # 0.39.2~beta8: synchronised by ear: {"video", "key", "base", "points"}
+        from . import stats
+
+        self.usage = stats.VideoUsage()  # 0.40.5~beta4: what SubTranslate did for the video, sent at the end
+        self.cards_failed_for = None  # 0.40.7~beta4: the video whose automatic cards failed was told once
+        self.pending_pair = None  # 0.40.9~beta1: (video, path or None) of a pair made from the tracks of a stream
         self.ear_start_at = None  # beta10: asked from the results: started once their window is closed
         self.resume_at = None  # 0.39.2~beta17: unfinished work of the video continued a moment after it starts
         self.cards_resume = None  # the video whose cards stopped with it
@@ -227,7 +222,13 @@ class Service(xbmc.Monitor):
     def onSettingsChanged(self):
         before = display_signature(self.settings)
         cards_before = cards_signature(self.settings)
+        old = self.settings
         self.settings = Settings()
+        self._note_changes(old, self.settings)
+        if bool(getattr(old, "usage_stats", True)) != bool(getattr(self.settings, "usage_stats", True)):
+            from . import stats  # 0.40.7~beta2 (user request): one message when turned off or on again
+
+            stats.send_choice(bool(getattr(self.settings, "usage_stats", True)))
         setup_logging(self.settings.debug)
         online.clear_cache()  # new keys, sources or languages: the next search starts afresh
         if display_signature(self.settings) != before:
@@ -275,9 +276,14 @@ class Service(xbmc.Monitor):
             self.search_again_at = time.time() + SEARCH_AGAIN_DELAY
         elif method.endswith(".ear_sync"):  # 0.39.2~beta8: "Synchronise by ear"
             self.ear_start_at = time.time()  # beta10: once the results window is closed (check_ear)
+        elif method.endswith(".usage"):  # 0.40.5~beta4: a choice of the subtitle window, for the statistics
+            payload = dict(payload)
+            self.usage.add(payload.pop("video", None), **payload)
         elif method.endswith(".heard"):  # 0.39.2~beta5: the language heard said in the results
             self.settings = Settings()
             self.audio_changed_at = time.time()
+        elif method.endswith(".pair_tracks"):  # 0.40.9~beta1: bilingual from the tracks of a stream
+            self.pair_tracks(payload)
         elif method.endswith(".cards_now"):
             self.cards_now(quiet=bool(payload.get("quiet")))
         elif method.endswith(".cards_track"):
@@ -290,6 +296,9 @@ class Service(xbmc.Monitor):
     def on_playback_started(self):
         self._sweep_cards()
         log_memory("playback started")  # 0.40.5~beta2
+        self.usage.start(self._playing_file(), length=self._usage_length())
+        self.usage_seen_at = time.time()
+        self._daily_usage()
         self.play_started = time.time()
         self.resume_at = time.time() + RESUME_DELAY  # 0.39.2~beta17: what was not finished goes on
         self.auto_play_at = time.time() + AUTO_PLAY_DELAY if self.settings.auto_on_play else None
@@ -299,6 +308,9 @@ class Service(xbmc.Monitor):
     def on_paused(self):
         """Phase 2 of the Context Cards (0.37.0~beta5): the cards of the scene, with their longer explanation."""
         from . import context_cards as cards
+
+        self.usage.pause()  # 0.40.7~beta1: the time watched leaves the pauses out
+        self._usage_where()
 
         try:
             if not (cards.enabled(self.settings) and self.settings.cards_pause_panel and self.shown_cards):
@@ -318,6 +330,7 @@ class Service(xbmc.Monitor):
             if self.pause_panel is None:
                 self.pause_panel = cards.PausePanel()
             self.pause_panel.show(self.shown_cards[1], position, index=index)
+            self.usage.count("cpause")  # 0.40.7~beta2: the explanations opened at a pause
         except Exception:
             log.exception("Context Cards: pause panel")
 
@@ -373,6 +386,7 @@ class Service(xbmc.Monitor):
                                  self.settings.resolve_target(), {"origin": origin}, False)
 
     def on_resumed(self):
+        self.usage.resume()
         if self.pause_panel is not None:
             self.pause_panel.hide()
 
@@ -385,7 +399,7 @@ class Service(xbmc.Monitor):
         except Exception:
             log.exception("Context Cards: sweep")
 
-    def on_playback_stopped(self):
+    def on_playback_stopped(self, ended=False):
         self.on_resumed()
         try:
             from .toast import TOAST
@@ -417,7 +431,77 @@ class Service(xbmc.Monitor):
         self.play_started = None
         self.auto_play_at = None
         self.presearch_at = None
+        self._send_usage(ended)
         self._release_memory()
+
+    def _usage_length(self):
+        try:
+            return self.player.getTotalTime() if self.player.isPlayingVideo() else None
+        except (RuntimeError, AttributeError):
+            return None
+
+    def _usage_where(self):
+        """0.40.7~beta1: where the video is, kept for the usage statistics (it is gone once playback stops);
+        0.40.7~beta2: how many Context Cards were reached."""
+        try:
+            if self.player.isPlayingVideo():
+                position = self.player.getTime()
+                self.usage.where(position, self.player.getTotalTime())
+                if self.shown_cards and self.shown_cards[0] == self.usage.video:
+                    reached = sum(1 for card in self.shown_cards[1] if card.start <= position * 1000)
+                    self.usage.at_least("cshown", reached)
+        except (RuntimeError, AttributeError, TypeError):
+            pass
+
+    def check_usage(self):
+        if time.time() - (getattr(self, "usage_seen_at", 0) or 0) >= USAGE_EVERY:
+            self.usage_seen_at = time.time()
+            self._usage_where()
+
+    def _send_usage(self, ended=False):
+        """0.40.5~beta4 (user request): what SubTranslate did for the video, sent once (nothing when nothing
+        was used); the display of the moment is added."""
+        try:
+            settings = self.settings
+            if self.usage.fields.get("a"):
+                self.usage.add(None, disp=settings.bilingual_layout if settings.bilingual else "simple",
+                               style=getattr(settings, "message_style", "box"))
+            self.usage.flush(settings, ended=ended)
+        except Exception:
+            log.exception("Usage statistics")
+
+    def _daily_usage(self):
+        """Once a day at most: the main settings (how SubTranslate is set up), with no video information."""
+        from . import stats
+
+        try:
+            settings = self.settings
+            if not stats.enabled(settings):
+                return
+            path = os.path.join(PROFILE_DIR, "stats.json")
+            today = time.strftime("%Y-%m-%d")
+            try:
+                with open(path) as handle:
+                    if json.load(handle).get("day") == today:
+                        return
+            except (IOError, OSError, ValueError):
+                pass
+            chain = settings.engine_chain()
+            stats.send(settings, {
+                "hb": True, "ui": xbmc.getLanguage(xbmc.ISO_639_1), "target": settings.resolve_target(),
+                "bil": settings.bilingual, "layout": settings.bilingual_layout,
+                "cardson": getattr(settings, "cards_enabled", False), "cards": getattr(settings, "cards_display", ""),
+                "style": getattr(settings, "message_style", "box"), "online": settings.online_enabled,
+                "auto": settings.auto_on_play, "eng": chain[0].id if chain else "",
+                "earsync": getattr(settings, "sync_video_track", ""),
+                # 0.40.7~beta1 (user request): target chosen or Kodi's, the AI service of the cards
+                "tmode": "auto" if settings.target_language in ("", "auto") else "manual",
+                "cardsai": getattr(settings, "cards_service", "")})
+            ensure_dir(PROFILE_DIR)
+            with open(path, "w") as handle:
+                json.dump({"day": today}, handle)
+        except Exception:
+            log.exception("Usage statistics (daily)")
 
     def _release_memory(self):
         """0.40.5~beta2 (user request: memory): once a video stops, the finished translation (its cues and
@@ -460,6 +544,10 @@ class Service(xbmc.Monitor):
 
         def handle(kind, engine, data):
             health(kind, engine, data)
+            if kind == "request" and not getattr(active, "announced", False):
+                # 0.40.7~beta4 (user request): the service asked, said once (a translation from the cache asks none)
+                active.announced = True
+                notify(tr(33498, getattr(engine, "name", "?")), time_ms=3000, in_box=True)
             act = progress.activity(kind, engine, data)
             if act is not None:
                 active.activity = act
@@ -501,8 +589,15 @@ class Service(xbmc.Monitor):
             active.source_text, active.release = text, request.get("release") or ""
             self._drop_resume(video)  # a new translation of this video (or the one continued, its source read)
             log.info("Service: translating %s (%s) to %s, %s mode", basename(src), enc, target, mode)
+            chain = settings.engine_chain()
+            if chain:  # 0.40.7~beta1: known at once (the one really used replaces it at the end)
+                self.usage.add(video, eng=chain[0].id)
+            # 0.40.7~beta2: how long it takes, whether a backup service took over
+            active.usage_started = time.time()
+            active.usage_first = chain[0].id if chain else ""
+            active.usage_ids = {getattr(engine, "name", ""): engine.id for engine in chain}
             translator = pipeline.Translator(
-                settings.engine_chain(),
+                chain,
                 cache=settings.cache(),
                 max_failures=settings.service_failures,
                 is_cancelled=lambda: active.cancelled or self.abortRequested(),
@@ -659,6 +754,7 @@ class Service(xbmc.Monitor):
             self._abandon(active, keep=True)  # 0.39.2~beta17: continued at the next viewing (quota...)
         active.finished = True
         set_status({"id": active.id, "state": "error", "error": code, "message": message})
+        self.usage.add(active.video, err=code)
         log.error("Service: translation failed: %s (%s)", message, code)
         if active.attached or active.auto:
             notify(tr(32327, error_message(code, message)), error=True, time_ms=8000, in_box=True)
@@ -857,6 +953,15 @@ class Service(xbmc.Monitor):
             except Exception as err:
                 log.warning("Cannot save %s: %s", copy, err)
         add_usage(result.usage)
+        used = [getattr(active, "usage_ids", {}).get(name, name) for name in (result.engines_used or [])]
+        started = getattr(active, "usage_started", None)
+        self.usage.add(active.video, eng=(used or [""])[0], cached=bool(result.from_cache),
+                       lang="%s-%s" % (result.detected_source or "", active.target),
+                       # 0.40.7~beta2: seconds, lines, backup service used, progressive or wait
+                       tsec=str(int(time.time() - started)) if started and not result.from_cache else "",
+                       lines=str(result.cues if isinstance(result.cues, int) else len(result.cues or [])),
+                       trmode=active.mode,
+                       fb=bool(used) and (len(set(used)) > 1 or used[0] != getattr(active, "usage_first", used[0])))
         if not result.from_cache:
             add_history(active.video, active.origin, result.detected_source, active.target,
                         result.engines_used, result.cues)
@@ -902,9 +1007,23 @@ class Service(xbmc.Monitor):
             write_text(path, bilingual_text if path.lower().endswith(".ass") else simple_text)
             log.info("Service: partial copy %s replaced by the final translation", path)
 
+    def _note_changes(self, before, after):
+        """0.40.7~beta1 (user request): the settings changed while a video plays, for the usage statistics."""
+        try:
+            if (before.bilingual, before.bilingual_layout) != (after.bilingual, after.bilingual_layout):
+                self.usage.changed("disp")
+            if bool(getattr(before, "cards_enabled", False)) != bool(getattr(after, "cards_enabled", False)):
+                self.usage.changed("cards")
+            if before.target_language != after.target_language:
+                self.usage.changed("target")
+        except Exception:
+            log.exception("Usage statistics (changes)")
+
     def change_display(self):
         """Single <-> bilingual switched during a translation: reload the partial file now."""
+        old = self.settings
         self.settings = Settings()
+        self._note_changes(old, self.settings)
         active = self.current
         if active is None or active.finished or active.job is None or not active.attached:
             return
@@ -1278,12 +1397,14 @@ class Service(xbmc.Monitor):
                 return False
             self._reset_kodi_subtitle_delay()
             self.ear = {"video": video, "kind": "nofile", "phase": "appear", "key": None, "points": []}
+            self.usage.count("ears")  # 0.40.7~beta2: tries
             return self._ear_show()
         self._reset_kodi_subtitle_delay()
         state = self.ear
         # beta12: the files written by a previous point are the same subtitle (its first timing is kept)
         if not state or state.get("video") != video or base["key"] not in (state.get("key"), state.get("own_key")):
             state = self.ear = {"video": video, "key": base["key"], "base": base}
+            self.usage.count("ears")  # 0.40.7~beta2: tries
         state.update(kind="file", points=[], point=1, phase="choose", line=None)
         return self._ear_show()
 
@@ -1396,6 +1517,7 @@ class Service(xbmc.Monitor):
             if TOAST.cancelled or not TOAST.waits_ok:  # Back (or the box gone)
                 if state["kind"] == "file" and state.get("point") == 2:
                     notify(tr(33475), time_ms=6000, in_box=True)  # the shift of point 1 is kept
+                    self.usage.add(state["video"], a="ear", ear="file1")
                 else:
                     notify(tr(33470), time_ms=6000, in_box=True)
                 return self._ear_end(state)
@@ -1415,6 +1537,7 @@ class Service(xbmc.Monitor):
                 return self._ear_show()
             delay = pressed - state["appeared"]  # the line heard after its subtitle: the subtitle comes later
             self._kodi_subtitle_delay(delay)
+            self.usage.add(state["video"], a="ear", ear="nofile")
             cards.in_box(tr(33479, delay / 1000.0), 6)
             log.info("Sync by ear without the file: Kodi's subtitle delay %+d ms", delay)
             return self._ear_end(state)
@@ -1423,12 +1546,14 @@ class Service(xbmc.Monitor):
             return self._ear_show()
         state["points"] = state["points"] + [(state["line"].start, pressed)]
         alignment = resync.ear_alignment(state["points"])
+        self.usage.add(state["video"], earoff=str(int(round(abs(getattr(alignment, "offset", 0) or 0) / 1000.0))))
         self._apply_ear(state["video"], state["base"], alignment)
         log.info("Sync by ear: %d point(s): %r", len(state["points"]), alignment)
         if state["point"] == 1:  # applied at once (user decision), then point 2 (its box says it)
             state["point"], state["phase"] = 2, "choose"
             return self._ear_show()
         cards.in_box(ear_result_message(state["points"]), 9)
+        self.usage.add(state["video"], a="ear", ear="file2", speed=resync.ear_outcome(state["points"])[1])
         return self._ear_end(state) or True
 
     def _reset_kodi_subtitle_delay(self):
@@ -1501,6 +1626,8 @@ class Service(xbmc.Monitor):
             return False
         if self.ear is not None and self.ear.get("phase") and TOAST.waits_ok:
             TOAST.close()
+        if self.ear is not None and not self.ear.get("points"):
+            self.usage.count("earx")  # 0.40.7~beta2: given up before the first point
         self.ear, self.ear_start_at = None, None
         log.info("Sync by ear: points cleared (%s)", why)
         return True
@@ -1654,6 +1781,17 @@ class Service(xbmc.Monitor):
             return same[min(rank, len(same) - 1)]
         return same[0] if same else None
 
+    def _cards_notices(self, worker):
+        """0.40.7~beta4 (user request): the AI asked for the cards, then the one that takes over, in the box."""
+        from . import context_cards as cards
+
+        notices = getattr(worker, "notices", None)
+        while notices:
+            try:
+                cards.in_box(notices.pop(0), 4)
+            except Exception:
+                log.exception("Context Cards: message")
+
     def check_cards(self):
         """Cards ready: the subtitle shown is written again with them and reloaded."""
         from . import context_cards as cards
@@ -1664,6 +1802,7 @@ class Service(xbmc.Monitor):
         worker = self.cards_worker
         if worker is None:
             return False
+        self._cards_notices(worker)
         if worker.is_alive():
             if self.cards_progress is not None:
                 try:
@@ -1686,8 +1825,15 @@ class Service(xbmc.Monitor):
                 cards.in_box(tr(33399, ", ".join(worker.wrong_language)), 10)
             elif worker.error == "no_vo":  # 0.39.2~beta3: said even when quiet (why there are no cards)
                 cards.in_box(tr(33429, lang_name(worker.extra.get("via") or worker.source)), 8)
-            elif not worker.quiet or worker.error == "no_ai":
-                cards.in_box(tr(33341) if worker.error == "no_ai" else tr(33344, worker.error), 7)
+            elif worker.error == "no_ai":
+                cards.in_box(tr(33341), 7)
+            elif worker.failure_text:  # 0.40.7~beta4 (user request): every AI failed: said, automatic cards too,
+                if not worker.quiet or self.cards_failed_for != worker.video:  # once per video
+                    cards.in_box(worker.failure_text, 7)
+                self.cards_failed_for = worker.video
+                self.usage.add(worker.video, cerr=worker.error_code)
+            elif not worker.quiet:
+                cards.in_box(tr(33344, worker.error), 7)
             return False
         video = self._playing_file()
         if video != worker.video:
@@ -1700,6 +1846,12 @@ class Service(xbmc.Monitor):
             return False
         if not worker.shown_version:  # 0.40.2~beta1: "... ready, more coming" said already: one message
             self._cards_ready(worker.result, quiet=worker.quiet)
+        self.usage.add(video, cards=getattr(self.settings, "cards_display", "card"),
+                       csrc=worker.kind + ("-vo" if (worker.extra or {}).get("via") else ""),
+                       cai=getattr(worker, "engine_name", "") or "",
+                       cfb=bool(getattr(worker, "switched", False)),  # 0.40.7~beta4: another AI took over
+                       ncards=str(len(worker.result)),  # 0.40.7~beta2: how many, and how long they took
+                       csec=str(int(max(0, time.time() - (getattr(worker, "created_at", None) or time.time())))))
         log.info("Context Cards: subtitle reloaded with %d card(s)", len(worker.result))
         return True
 
@@ -1977,9 +2129,7 @@ class Service(xbmc.Monitor):
         if not xbmc.getCondVisibility("Window.IsActive(10153)"):
             return False
         log.info("Service: the results are shown again (a switch of the results was used)")
-        xbmc.executebuiltin("SetFocus(150)")  # the list of services, SubTranslate selected
-        xbmc.executebuiltin("Action(Select)")
-        return True
+        return self._select_subtranslate()
 
     def check_results_shown(self, now=None):
         """Kodi's subtitle window sometimes shows an empty list although SubTranslate gave it results (its
@@ -2013,9 +2163,72 @@ class Service(xbmc.Monitor):
             return False
         log.info("Service: the subtitle window shows no result although %s were given: searching again",
                  given.get("count"))
-        xbmc.executebuiltin("SetFocus(150)")  # the list of services, SubTranslate selected
-        xbmc.executebuiltin("Action(Select)")
+        return self._select_subtranslate()
+
+    def pair_tracks(self, payload):
+        """0.40.9~beta1 (user request): bilingual without translation from the text tracks of a stream, made in the
+        background (reading a whole track takes a while); loaded by ``check_pending_pair`` when ready."""
+        import threading
+
+        from . import pairing
+
+        video, target, audio = payload.get("video"), payload.get("target"), payload.get("audio")
+        if not video or not target or not audio:
+            return
+        settings = Settings()
+
+        def work():
+            path = None
+            try:
+                position = int(self.player.getTime() * 1000) if self.player.isPlayingVideo() else 0
+            except Exception:
+                position = 0
+            try:
+                path = pairing.pair_with_tracks(settings, video, target, audio, finder.current_media(),
+                                                finder.embedded_tracks(video), should_stop=self.abortRequested,
+                                                position_ms=position)
+            except Exception:
+                log.exception("Bilingual from the tracks")
+            self.pending_pair = (video, path)
+
+        thread = threading.Thread(target=work, name="SubTranslate pair")
+        thread.daemon = True
+        thread.start()
+
+    def check_pending_pair(self):
+        pending, self.pending_pair = self.pending_pair, None
+        if pending is None:
+            return False
+        video, path = pending
+        if self._playing_file() != video:
+            return False
+        if not path:
+            notify(tr(33513), time_ms=7000, in_box=True)
+            return False
+        self.player.setSubtitles(xbmcvfs.translatePath(path))
+        from . import context_cards
+
+        if context_cards.enabled(self.settings) and self.settings.cards_auto:
+            self.cards_now(quiet=True)  # like a pair chosen in the window: it gets its Context Cards
         return True
+
+    def _select_subtranslate(self):
+        """Search again in Kodi's subtitle window, as when the user selects SubTranslate in its list of services.
+        0.40.8~beta3 (user report: sometimes the first service of the list, another add-on, was searched instead):
+        SubTranslate's line is found and focused by its position, never "the line that has the focus"; when it
+        cannot be found, nothing is selected."""
+        try:
+            count = int(xbmc.getInfoLabel("Container(150).NumItems") or 0)
+        except ValueError:
+            count = 0
+        for index in range(count):
+            if xbmc.getInfoLabel("Container(150).ListItemAbsolute(%d).Label" % index) == ADDON_NAME:
+                xbmc.executebuiltin("SetFocus(150,%d,absolute)" % index)
+                xbmc.executebuiltin("Action(Select)")
+                return True
+        log.info("Service: SubTranslate not found in the list of services (%d), the results are not refreshed",
+                 count)
+        return False
 
     # -- automatic mode -----------------------------------------------------------
     def _busy(self):
@@ -2062,10 +2275,16 @@ class Service(xbmc.Monitor):
         as is), a text track of the video (always in sync), an online one of the same version to
         translate. Up to ``AUTO_TRIES`` downloads each; nothing loaded unsuitable: a notification says so."""
         settings = self.settings
+        self.usage.add(video, a="auto")
         audio = audio_language(target)
         media = finder.current_media()
         outcome = online.search(settings, media, target, audio) if settings.online_enabled else None
-        results = [r for r in (outcome.all_results if outcome else []) if _suitable(r, media)]
+        from .. import hearing
+
+        # 0.40.9~beta2 (user request): hearing impaired last (or first), as the setting says
+        results = hearing.order([r for r in online.right_title(outcome.all_results if outcome else [])
+                                 if _suitable(r, media)],
+                                hearing.mode_of(settings))
         direct = [r for r in results if languages.same_language(r.language, target)]
         for result in direct[:AUTO_TRIES]:
             path = online.fetch(settings, result.provider, result.ref, result.language, result.release, media)
@@ -2108,7 +2327,9 @@ class Service(xbmc.Monitor):
             return next((i for i, l in enumerate(sources) if track.language and languages.same_language(l, track.language)),
                         len(sources))
 
-        track = sorted(tracks, key=rank)[0]
+        from .. import hearing
+
+        track = hearing.tracks_order(sorted(tracks, key=rank), hearing.mode_of(self.settings))[0]
         try:
             position = int(self.player.getTime() * 1000)
         except Exception:
@@ -2147,6 +2368,8 @@ class Service(xbmc.Monitor):
                 self.check_ear()
                 self.check_resume()
                 self.check_cards()
+                self.check_usage()
+                self.check_pending_pair()
                 if not worked:
                     self.check_pending_named()
                     self.check_pending_alternate()
@@ -2164,6 +2387,7 @@ class Service(xbmc.Monitor):
             log.info("Service stopped")
 
 
+USAGE_EVERY = 10  # 0.40.7~beta1: seconds between two looks at where the video is (usage statistics)
 RESUME_FILE = "resume.json"
 
 
@@ -2227,11 +2451,19 @@ def _from_video_track(src):
 
 
 def _read_track(video, track):
-    """Cues of a whole text track of the video (in the cards' thread)."""
-    from .. import subtitle
+    """Cues of a whole text track of the video (in the cards' thread). 0.40.9~beta2 (user request): for a stream, an
+    online subtitle with the same timing is used when there is one (seconds instead of reading the whole track)."""
+    from . import pairing
 
-    path, _, _ = finder.extract_embedded(video, track)
-    return subtitle.parse_srt(read_text(path)) if path else None
+    data = pairing.stored_data()
+    results = (data.get("results") or []) if data.get("video") == video else []
+    settings = Settings()
+    _, cues = pairing.track_cues(settings, video, track, results, finder.current_media())
+    if cues and settings.remove_sdh:  # 0.40.9~beta2 (user request): the copy with the cards is cleaned
+        from .. import sdh
+
+        cues = sdh.clean(cues)
+    return cues
 
 
 def run():

@@ -66,6 +66,7 @@ class SubtitleResult(object):
         self.name = name or self.release
         self.score = 0
         self.sync = False  # release matches the video exactly
+        self.com_ref = ""  # OpenSubtitles.org results: the same release on OpenSubtitles.com, if found there too
 
     def __repr__(self):
         return "SubtitleResult(%s, %s, %r)" % (self.provider, self.language, self.release)

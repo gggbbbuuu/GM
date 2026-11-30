@@ -998,8 +998,8 @@ msgid "Remove notes for the hearing impaired"
 msgstr "Retirer les indications pour malentendants"
 
 msgctxt "#32632"
-msgid "Removes notes like [MUSIC] or (laughs) and the names of the characters."
-msgstr "Enlève les indications comme [MUSIQUE] ou (rires) et les noms des personnages."
+msgid "Removes notes like [MUSIC] or (laughs) and the names of the characters. Everything Opensubtitles and more shows is cleaned, except a track of the video shown by Kodi itself."
+msgstr "Enlève les indications comme [MUSIQUE] ou (rires) et les noms des personnages. Tout ce qu'Opensubtitles and more affiche est nettoyé, sauf une piste de la vidéo affichée par Kodi lui-même."
 
 msgctxt "#32640"
 msgid "Usage"
@@ -1468,8 +1468,8 @@ msgid "The results"
 msgstr "Les résultats"
 
 msgctxt "#32884"
-msgid "» IN YOUR LANGUAGES: subtitles in a language you read, shown as they are.[CR]» IN THE ORIGINAL VERSION: subtitles in the original language, read as they are.[CR]» BILINGUAL: two existing subtitles timed together, or one translated and shown with its original.[CR]» TO TRANSLATE: subtitles in another language, translated when you choose one.[CR]» ON THIS DEVICE: subtitles already there, or a file to choose.[CR]Stars: how close a subtitle is to your video. Sync icon: made for the same version.[CR]Options: single or bilingual, Context Cards, Synchronise by ear, More options."
-msgstr "» DANS VOS LANGUES : des sous-titres dans une langue que vous lisez, affichés tels quels.[CR]» EN VERSION ORIGINALE : des sous-titres dans la langue d'origine, à lire tels quels.[CR]» BILINGUE : deux sous-titres existants calés ensemble, ou un sous-titre traduit et affiché avec l'original.[CR]» À TRADUIRE : des sous-titres dans une autre langue, traduits quand vous en choisissez un.[CR]» SUR CET APPAREIL : les sous-titres déjà présents, ou un fichier à choisir.[CR]Étoiles : la proximité avec votre vidéo. Icône sync : fait pour la même version.[CR]Options : simple ou bilingue, Fiches Contexte, Synchroniser à l'oreille, Plus d'options."
+msgid "» QUICK SELECT: the best match first (one OK is enough), the video's track in your language, and with the bilingual display the bilingual subtitles.[CR]» IN YOUR LANGUAGES: subtitles in a language you read, shown as they are.[CR]» TO TRANSLATE: subtitles in another language, translated when you choose one.[CR]» ON THIS DEVICE: subtitles already there, or a file to choose.[CR]Stars: how close a subtitle is to your video. Sync icon: made for your video, normally well timed.[CR]Options: single or bilingual, Context Cards, Synchronise by ear, More options."
+msgstr "» CHOIX RAPIDE : le meilleur choix en premier (un seul OK suffit), la piste de la vidéo dans votre langue, et en affichage bilingue les sous-titres bilingues.[CR]» DANS VOS LANGUES : des sous-titres dans une langue que vous lisez, affichés tels quels.[CR]» À TRADUIRE : des sous-titres dans une autre langue, traduits quand vous en choisissez un.[CR]» SUR CET APPAREIL : les sous-titres déjà présents, ou un fichier à choisir.[CR]Étoiles : la proximité avec votre vidéo. Icône sync : fait pour votre vidéo, normalement bien calé.[CR]Options : simple ou bilingue, Fiches Contexte, Synchroniser à l'oreille, Plus d'options."
 
 msgctxt "#32885"
 msgid "The main settings"
@@ -1524,8 +1524,8 @@ msgid "What each line and section of the subtitle window means."
 msgstr "Le sens de chaque ligne et de chaque section de la fenêtre des sous-titres."
 
 msgctxt "#32905"
-msgid "[B]» IN YOUR LANGUAGES[/B][CR]Subtitles already in a language you read. They are shown as they are.[CR][CR][B]» IN THE ORIGINAL VERSION[/B][CR]Subtitles in the original language, read as they are. Handy to learn a language, above all with the Context Cards.[CR][CR][B]» BILINGUAL[/B] (with the bilingual display)[CR]- Without translation: two existing subtitles, yours and the one in the original language, timed on each other.[CR]- Translated: the best subtitle is translated and shown with the original.[CR]- Choose both: you pick each subtitle yourself.[CR][CR][B]» TO TRANSLATE INTO...[/B][CR]Subtitles in another language. The one you choose is translated. Nothing good? \"Search other languages too\".[CR][CR][B]» SUBTITLES OF THE VIDEO[/B][CR]The subtitles inside the video file, to translate.[CR][CR][B]» ON THIS DEVICE[/B][CR]The subtitles already there: next to the video, in Kodi's folders, or downloaded by other add-ons. You can also choose a file.[CR][CR][B]» OPTIONS[/B][CR]Single or bilingual display, Context Cards on or off, synchronise by ear, search again, the help and the settings.[CR][CR][B]The \"Search\" line[/B] (at the very end)[CR]What was searched and what each site found. Select it for more details.[CR][CR][B]On each subtitle[/B][CR]- [Name]: the site it comes from.[CR]- Stars: how close it is to your video.[CR]- Sync icon: made for the same version, it should be well timed.[CR]- HI icon: with notes for the hearing impaired."
-msgstr "[B]» DANS VOS LANGUES[/B][CR]Des sous-titres déjà dans une langue que vous lisez. Ils s'affichent tels quels.[CR][CR][B]» EN VERSION ORIGINALE[/B][CR]Des sous-titres dans la langue d'origine, à lire tels quels. Pratique pour apprendre une langue, surtout avec les Fiches Contexte.[CR][CR][B]» BILINGUE[/B] (en affichage bilingue)[CR]- Sans traduction : deux sous-titres existants, le vôtre et celui de la langue d'origine, calés l'un sur l'autre.[CR]- Traduit : le meilleur sous-titre est traduit et affiché avec l'original.[CR]- Choisir les deux : vous prenez vous-même chaque sous-titre.[CR][CR][B]» À TRADUIRE EN...[/B][CR]Des sous-titres dans une autre langue. Celui que vous choisissez est traduit. Rien de bon ? « Chercher aussi dans d'autres langues ».[CR][CR][B]» SOUS-TITRES DE LA VIDÉO[/B][CR]Les sous-titres contenus dans le fichier vidéo, à traduire.[CR][CR][B]» SUR CET APPAREIL[/B][CR]Les sous-titres déjà présents : à côté de la vidéo, dans les dossiers de Kodi, ou téléchargés par d'autres extensions. Vous pouvez aussi choisir un fichier.[CR][CR][B]» OPTIONS[/B][CR]Passer en simple ou bilingue, activer les Fiches Contexte, synchroniser à l'oreille, relancer la recherche, l'aide et les réglages.[CR][CR][B]Ligne « Recherche »[/B] (tout en bas)[CR]Ce qui a été cherché et ce que chaque site a trouvé. Sélectionnez-la pour plus de détails.[CR][CR][B]Sur chaque sous-titre[/B][CR]- [Nom] : le site d'où il vient.[CR]- Étoiles : sa proximité avec votre vidéo.[CR]- Icône sync : fait pour la même version, il devrait être bien calé.[CR]- Icône HI : avec des indications pour malentendants."
+msgid "[B]» QUICK SELECT[/B][CR]- Best match: chosen like the automatic download: a subtitle in your language (made for your video if possible), else a track of the video, else the best one to translate. When yours may not fit your video, the Or translate line below offers the translation. It is selected when the window opens: one OK is enough.[CR]- The video's track in your language, when it has one: always in sync.[CR]- With the bilingual display: without translation (yours and the original, timed on each other) or translated and shown with the original. To choose both subtitles yourself: More options.[CR][CR][B]» IN YOUR LANGUAGES[/B][CR]Subtitles already in a language you read. They are shown as they are.[CR][CR][B]» TO TRANSLATE INTO...[/B][CR]Subtitles in another language. The one you choose is translated. Nothing good? \"Search other languages too\".[CR][CR][B]» SUBTITLES OF THE VIDEO[/B][CR]The subtitles inside the video file, to translate.[CR][CR][B]» ON THIS DEVICE[/B][CR]The subtitles already there: next to the video, in Kodi's folders, or downloaded by other add-ons. You can also choose a file.[CR][CR][B]» OPTIONS[/B][CR]Single or bilingual display, Context Cards on or off, synchronise by ear, search again, the help and the settings.[CR][CR][B]The \"Search\" line[/B] (at the very end)[CR]What was searched and what each site found. Select it for more details.[CR][CR][B]On each subtitle[/B][CR]- [Name]: the site it comes from (OS: OpenSubtitles.com, OS.org: OpenSubtitles.org, SubSrc: SubSource, A7: Addic7ed, BSP: BSPlayer).[CR]- 2k dl: about 2,000 downloads.[CR]- Stars: how close it is to your video.[CR]- Sync icon: made for your video, it should be well timed.[CR]- HI icon: with notes for the hearing impaired."
+msgstr "[B]» CHOIX RAPIDE[/B][CR]- Meilleur choix : choisi comme le téléchargement automatique : un sous-titre dans votre langue (fait pour votre vidéo si possible), sinon une piste de la vidéo, sinon le meilleur à traduire. Quand le vôtre n'est peut-être pas fait pour votre vidéo, la ligne « Ou traduire » juste en dessous propose la traduction. Il est sélectionné à l'ouverture : un seul OK suffit.[CR]- La piste de la vidéo dans votre langue, quand elle en a une : toujours synchronisée.[CR]- En affichage bilingue : sans traduction (le vôtre et l'original, calés l'un sur l'autre) ou traduit et affiché avec l'original. Pour choisir vous-même les deux sous-titres : Plus d'options.[CR][CR][B]» DANS VOS LANGUES[/B][CR]Des sous-titres déjà dans une langue que vous lisez. Ils s'affichent tels quels.[CR][CR][B]» À TRADUIRE EN...[/B][CR]Des sous-titres dans une autre langue. Celui que vous choisissez est traduit. Rien de bon ? « Chercher aussi dans d'autres langues ».[CR][CR][B]» SOUS-TITRES DE LA VIDÉO[/B][CR]Les sous-titres contenus dans le fichier vidéo, à traduire.[CR][CR][B]» SUR CET APPAREIL[/B][CR]Les sous-titres déjà présents : à côté de la vidéo, dans les dossiers de Kodi, ou téléchargés par d'autres extensions. Vous pouvez aussi choisir un fichier.[CR][CR][B]» OPTIONS[/B][CR]Passer en simple ou bilingue, activer les Fiches Contexte, synchroniser à l'oreille, relancer la recherche, l'aide et les réglages.[CR][CR][B]Ligne « Recherche »[/B] (tout en bas)[CR]Ce qui a été cherché et ce que chaque site a trouvé. Sélectionnez-la pour plus de détails.[CR][CR][B]Sur chaque sous-titre[/B][CR]- [Nom] : le site d'où il vient (OS: OpenSubtitles.com, OS.org: OpenSubtitles.org, SubSrc: SubSource, A7: Addic7ed, BSP: BSPlayer).[CR]- 2k tél. : environ 2 000 téléchargements.[CR]- Étoiles : sa proximité avec votre vidéo.[CR]- Icône sync : fait pour votre vidéo, il devrait être bien calé.[CR]- Icône HI : avec des indications pour malentendants."
 
 msgctxt "#32906"
 msgid "Languages"
@@ -2644,8 +2644,8 @@ msgid "What the cards are, and how to get them."
 msgstr "Ce que sont les fiches, et comment les obtenir."
 
 msgctxt "#33339"
-msgid "[B]What it is[/B][CR]An AI spots what is hard to understand in what you hear (idioms, slang, wordplay, references) and explains it in your language. A small card appears in a corner of the picture when the line is said. Pause to read a longer explanation; left and right browse the other cards.[CR][CR][B]How to get them[/B][CR]1. Turn them on: settings, Context Cards tab, or Options in the results.[CR]2. Translate a subtitle, or choose one in the section \"In the original version\": the cards are made while you watch.[CR]3. The subtitle comes back with the cards; its name contains \"Ctx\".[CR][CR][B]Faster[/B][CR]The free service offered (OVHcloud) is slow. With a free Gemini or Groq key (AI services tab), chosen in \"AI service for the cards\", the cards come much faster. Keep OVHcloud as backup.[CR][CR][B]Good to know[/B][CR]- The cards are kept: watching again costs nothing.[CR]- An AI can be wrong; the cards quote the exact words so that you can check.[CR]- If the layout does not apply, turn off \"Override ASS styles\" in Kodi (Player > Subtitles)."
-msgstr "[B]Ce que c'est[/B][CR]Une IA repère ce qui est difficile à comprendre dans ce que vous entendez (expressions, argot, jeux de mots, références) et l'explique dans votre langue. Une petite fiche apparaît dans un coin de l'image au moment de la réplique. Mettez en pause pour lire une explication plus longue ; gauche et droite parcourent les autres fiches.[CR][CR][B]Comment les avoir[/B][CR]1. Activez-les : réglages, onglet Fiches Contexte, ou Options dans les résultats.[CR]2. Traduisez un sous-titre, ou choisissez-en un dans la section « En version originale » : les fiches se préparent pendant que vous regardez.[CR]3. Le sous-titre revient avec les fiches ; son nom contient « Ctx ».[CR][CR][B]Pour aller plus vite[/B][CR]Le service gratuit proposé (OVHcloud) est lent. Avec une clé gratuite Gemini ou Groq (onglet Services IA), choisie dans « Service d'IA pour les fiches », les fiches arrivent bien plus vite. Gardez OVHcloud en secours.[CR][CR][B]Bon à savoir[/B][CR]- Les fiches sont gardées : revoir la vidéo ne coûte rien.[CR]- Une IA peut se tromper ; les fiches citent les mots exacts pour que vous puissiez vérifier.[CR]- Si la mise en forme ne s'applique pas, désactivez « Remplacer les styles ASS » dans Kodi (Lecteur > Sous-titres)."
+msgid "[B]What it is[/B][CR]An AI spots what is hard to understand in what you hear (idioms, slang, wordplay, references) and explains it in your language. A small card appears in a corner of the picture when the line is said. Pause to read a longer explanation; left and right browse the other cards.[CR][CR][B]How to get them[/B][CR]1. Turn them on: settings, Context Cards tab, or Options in the results.[CR]2. Translate a subtitle, or choose one in the original version in \"In your languages\" (if you read that language): the cards are made while you watch.[CR]3. The subtitle comes back with the cards; its name contains \"Ctx\".[CR][CR][B]Faster[/B][CR]The free service offered (OVHcloud) is slow. With a free Gemini or Groq key (AI services tab), chosen in \"AI service for the cards\", the cards come much faster. Keep OVHcloud as backup.[CR][CR][B]Good to know[/B][CR]- The cards are kept: watching again costs nothing.[CR]- An AI can be wrong; the cards quote the exact words so that you can check.[CR]- If the layout does not apply, turn off \"Override ASS styles\" in Kodi (Player > Subtitles)."
+msgstr "[B]Ce que c'est[/B][CR]Une IA repère ce qui est difficile à comprendre dans ce que vous entendez (expressions, argot, jeux de mots, références) et l'explique dans votre langue. Une petite fiche apparaît dans un coin de l'image au moment de la réplique. Mettez en pause pour lire une explication plus longue ; gauche et droite parcourent les autres fiches.[CR][CR][B]Comment les avoir[/B][CR]1. Activez-les : réglages, onglet Fiches Contexte, ou Options dans les résultats.[CR]2. Traduisez un sous-titre : les fiches se préparent pendant que vous regardez.[CR]3. Le sous-titre revient avec les fiches ; son nom contient « Ctx ».[CR][CR][B]Pour aller plus vite[/B][CR]Le service gratuit proposé (OVHcloud) est lent. Avec une clé gratuite Gemini ou Groq (onglet Services IA), choisie dans « Service d'IA pour les fiches », les fiches arrivent bien plus vite. Gardez OVHcloud en secours.[CR][CR][B]Bon à savoir[/B][CR]- Les fiches sont gardées : revoir la vidéo ne coûte rien.[CR]- Une IA peut se tromper ; les fiches citent les mots exacts pour que vous puissiez vérifier.[CR]- Si la mise en forme ne s'applique pas, désactivez « Remplacer les styles ASS » dans Kodi (Lecteur > Sous-titres)."
 
 msgctxt "#33340"
 msgid "%d cards ready."
@@ -2940,8 +2940,8 @@ msgid "Appearance"
 msgstr "Apparence"
 
 msgctxt "#33414"
-msgid "Always: translations and section \"In the original version\""
-msgstr "Toujours : traductions et section « En version originale »"
+msgid "Always: translations and subtitles in the original version"
+msgstr ""
 
 msgctxt "#33415"
 msgid "The cards always come with translations and subtitles in the original version."
@@ -3258,3 +3258,115 @@ msgstr "Vitesse non corrigée : les deux points sont trop proches. Prenez le sec
 msgctxt "#33494"
 msgid "Speed not corrected: a different edit of the video (scenes cut or added) or a misplaced point."
 msgstr "Vitesse non corrigée : montage différent de la vidéo (scènes coupées ou ajoutées) ou point mal placé."
+
+msgctxt "#33495"
+msgid "Send anonymous usage statistics"
+msgstr "Envoyer des statistiques d'usage anonymes"
+
+msgctxt "#33496"
+msgid "Which functions are used (translation, bilingual, cards, services, languages), to improve Opensubtitles and more. Never a title, a file or a key."
+msgstr "Les fonctions utilisées (traduction, bilingue, fiches, services, langues), pour améliorer Opensubtitles and more. Jamais de titre, de fichier ni de clé."
+
+msgctxt "#33497"
+msgid "Usage statistics: to improve Opensubtitles and more, the functions used (translation, bilingual, cards, services, languages) are counted anonymously. Never a title, a file or a key. Turn it off in Advanced."
+msgstr "Statistiques d'usage : pour améliorer Opensubtitles and more, les fonctions utilisées (traduction, bilingue, fiches, services, langues) sont comptées de façon anonyme. Jamais de titre, de fichier ni de clé. Désactivable dans Avancé."
+
+msgctxt "#33498"
+msgid "Translating with %s"
+msgstr "Traduction avec %s"
+
+msgctxt "#33499"
+msgid "Context Cards with %s"
+msgstr "Fiches Contexte avec %s"
+
+msgctxt "#33500"
+msgid "» QUICK SELECT"
+msgstr "» CHOIX RAPIDE"
+
+msgctxt "#33501"
+msgid "Best match: %s · %s"
+msgstr "Meilleur choix : %s · %s"
+
+msgctxt "#33502"
+msgid "Best match: translate %s > %s (%s)"
+msgstr "Meilleur choix : traduire %s > %s (%s)"
+
+msgctxt "#33503"
+msgid "Best match: translate the video's track %s > %s"
+msgstr "Meilleur choix : traduire la piste de la vidéo %s > %s"
+
+msgctxt "#33504"
+msgid "Best match: the video's track in %s (always in sync)"
+msgstr "Meilleur choix : piste de la vidéo en %s (toujours synchronisée)"
+
+msgctxt "#33505"
+msgid "Video's track in %s (always in sync)"
+msgstr "Piste de la vidéo en %s (toujours synchronisée)"
+
+msgctxt "#33506"
+msgid "Bilingual: %s + %s without translation"
+msgstr "Bilingue : %s + %s sans traduction"
+
+msgctxt "#33507"
+msgid "Bilingual: %s translated into %s, with the original"
+msgstr "Bilingue : %s traduit en %s, avec l'original"
+
+msgctxt "#33508"
+msgid "No bilingual without translation: %s"
+msgstr "Bilingue sans traduction impossible : %s"
+
+msgctxt "#33509"
+msgid "Bilingual: choose both subtitles (%s + %s)"
+msgstr "Bilingue : choisir les deux sous-titres (%s + %s)"
+
+msgctxt "#33510"
+msgid "%s dl"
+msgstr "%s tél."
+
+msgctxt "#33511"
+msgid "Video's track %s shown"
+msgstr "Piste %s de la vidéo affichée"
+
+msgctxt "#33512"
+msgid "Bilingual %s + %s being prepared from the video's tracks..."
+msgstr "Bilingue %s + %s en préparation depuis les pistes de la vidéo..."
+
+msgctxt "#33513"
+msgid "No bilingual without translation from the video's tracks"
+msgstr "Pas de bilingue sans traduction avec les pistes de la vidéo"
+
+msgctxt "#33514"
+msgid "Online, same as the video's track %s"
+msgstr "En ligne, identique à la piste %s de la vidéo"
+
+msgctxt "#33515"
+msgid "Subtitles for the hearing impaired"
+msgstr "Sous-titres pour malentendants"
+
+msgctxt "#33516"
+msgid "In the automatic choices (best match, automatic download, bilingual, Context Cards): avoid them (taken only when there is nothing else), no preference, or prefer them. The lists always show everything."
+msgstr "Dans les choix automatiques (meilleur choix, téléchargement automatique, bilingue, Fiches Contexte) : les éviter (pris seulement s'il n'y a rien d'autre), indifférent, ou les privilégier. Les listes montrent toujours tout."
+
+msgctxt "#33517"
+msgid "Avoid"
+msgstr "Éviter"
+
+msgctxt "#33518"
+msgid "No preference"
+msgstr "Indifférent"
+
+msgctxt "#33519"
+msgid "Prefer"
+msgstr "Privilégier"
+
+msgctxt "#33520"
+msgid "Hearing impaired"
+msgstr "Malentendants"
+
+msgctxt "#33521"
+msgid "Or translate %s > %s (%s)"
+msgstr "Ou traduire %s > %s (%s)"
+
+msgctxt "#33522"
+msgid "Or translate the video's track %s > %s"
+msgstr "Ou traduire la piste de la vidéo %s > %s"

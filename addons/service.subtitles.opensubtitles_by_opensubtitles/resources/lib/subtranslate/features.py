@@ -5,3 +5,8 @@
 the zip and removes the "Context Cards" tab from its settings: the add-on then behaves as before.
 """
 CONTEXT_CARDS = True
+# 0.40.5~beta4 (user request): anonymous usage statistics. False here (or ``ST_USAGE_STATS=0`` /
+# ``--without usage-stats`` when building) leaves them out: nothing is ever sent, and the setting and the note
+# of the help are not shown.
+# Opensubtitles and more: off. Nothing is sent to the server of SubTranslate (user decision).
+USAGE_STATS = False

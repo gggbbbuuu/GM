@@ -39,7 +39,7 @@ def remember_results(outcome, target, audio):
     """Keep the results of the search for the "download" call (a separate run of the add-on)."""
     results = [{"provider": r.provider, "ref": r.ref, "language": r.language, "release": r.release,
                 "sync": r.sync, "hi": r.hearing_impaired, "downloads": r.downloads,
-                "tier": getattr(r, "tier", 0)} for r in outcome.all_results]
+                "tier": getattr(r, "tier", 0), "com_ref": getattr(r, "com_ref", "")} for r in outcome.all_results]
     home_window().setProperty(RESULTS_PROPERTY, json.dumps({"target": target, "audio": audio,
                                                             "langs": list(outcome.langs or []),
                                                             "results": results,
@@ -56,6 +56,7 @@ def stored_results():
                                      item.get("hi"), item.get("downloads"))
         r.sync = item.get("sync", False)
         r.tier = item.get("tier", 0)  # same order as the list: the "See more" windows show what it does not
+        r.com_ref = item.get("com_ref", "")  # the source shown for it in those windows
         results.append(r)
     return results
 
@@ -76,16 +77,17 @@ def candidates(data):
     return targets[:MAX_EACH], originals[:MAX_EACH]
 
 
-def missing(target, audio, results):
+def missing(target, audio, results, tracks=None):
     """Why no pair can be made from these results ("" when one can): shown on the "without translation"
     lines, which are always listed in bilingual mode. Only the languages of the results are checked:
-    the timing is compared when the line is selected (downloads)."""
+    the timing is compared when the line is selected (downloads). 0.40.9~beta1: the text tracks of the video
+    count too."""
     if not audio:
         return tr(32927)
     if languages.same_language(audio, target):
         return tr(32928, lang_name(target))
     absent = [_code(lang) for lang in (target, audio)
-              if not any(languages.same_language(r.language, lang) for r in results)]
+              if not any(languages.same_language(r.language, lang) for r in results) and not own_tracks(tracks, lang)]
     return tr(32929, " / ".join(absent)) if absent else ""
 
 
@@ -110,6 +112,8 @@ def _order_originals(originals, reference):
 
 
 def _label(settings, r):
+    if r.get("provider") == "track":  # 0.40.9~beta1: a text track of the video
+        return r["release"]
     return "%s · %s" % (settings.provider(r["provider"]).name, r["release"])
 
 
@@ -132,17 +136,24 @@ def _shift_text(alignment):
     return (" (%s)" % ", ".join(parts)) if parts else ""
 
 
-def _build(settings, video, target, reference, ref_path, ref_cues, original, orig_cues, alignment):
-    """Write the bilingual file (and the single-language one); returns the path to load."""
+def _build(settings, video, target, reference, ref_path, ref_cues, original, orig_cues, alignment, ref_text=None):
+    """Write the bilingual file (and the single-language one); returns the path to load. ``ref_text``: the text of
+    the subtitle in your language when it is not the file ``ref_path`` (0.40.9~beta1: put on a track's timing)."""
     from .common import read_text
 
     from .common import new_output_folder
 
+    if getattr(settings, "remove_sdh", False):  # 0.40.9~beta2 (user request): the pairs are cleaned too
+        from .. import sdh
+        from ..subtitle import compose_srt
+
+        ref_cues, orig_cues = sdh.clean(ref_cues), sdh.clean(orig_cues)
+        ref_text = compose_srt(ref_cues)
     paired = sync.pair(ref_cues, orig_cues, alignment)
     # "Dual EN+FR <release of the reference>": two existing subtitles merged, no translation.
     base = filenames.OutputNames(new_output_folder(), target, original["language"], reference["release"],
                                  merged=True)
-    path, _, _ = write_both_outputs(settings, base, paired, read_text(ref_path))
+    path, _, _ = write_both_outputs(settings, base, paired, ref_text if ref_text is not None else read_text(ref_path))
     remember_output(video, base, target)
     origin = "%s + %s" % (_label(settings, reference), _label(settings, original))
     add_history(video, origin, original["language"], target, [tr(32766)], len(ref_cues))
@@ -158,7 +169,11 @@ def _code(lang):
 
 def automatic(settings, target, video, media):
     """Best synchronised pair. Returns ("load", path), ("translate", path, origin) or None."""
+    from .. import hearing
+
+    mode = hearing.mode_of(settings)  # 0.40.9~beta2 (user request): hearing impaired last (or first)
     targets, originals = candidates(_stored())
+    targets, originals = hearing.order(targets, mode), hearing.order(originals, mode)
     if not targets or not originals:
         notify(tr(32763), time_ms=7000, in_box=True)
         return None
@@ -173,7 +188,8 @@ def automatic(settings, target, video, media):
         if not ref_path:
             return None
         best = None
-        ordered = _preferred_first(_order_originals(originals, reference), CARDS_VO_PROPERTY, video)[:MAX_SOURCES]
+        ordered = _preferred_first(hearing.order(_order_originals(originals, reference), mode), CARDS_VO_PROPERTY,
+                                   video)[:MAX_SOURCES]
         for i, original in enumerate(ordered):
             if dialog.iscanceled():
                 return None
@@ -210,10 +226,6 @@ def original_cues(settings, video, ref_cues, vo, release="", media=None, should_
     search of this video, same release first, sources with a small download quota last, at most
     ``MAX_SOURCES`` downloads), synchronised on ``ref_cues`` (as for bilingual without translation) and
     returned with the times of ``ref_cues``. Raises ``NoOriginal``."""
-    from ..subtitle import parse_srt
-
-    from .common import read_text
-
     stop = should_stop or (lambda: False)
     best = None
 
@@ -227,23 +239,28 @@ def original_cues(settings, video, ref_cues, vo, release="", media=None, should_
             best = (alignment, cues, label, result)
         return alignment.score >= sync.GOOD
 
-    for track in finder.embedded_tracks(video):
+    from .. import hearing
+
+    mode = hearing.mode_of(settings)
+    data = _stored()
+    known = (data.get("results") or []) if data.get("video") == video else []
+    for track in hearing.tracks_order(finder.embedded_tracks(video), mode):
         if stop():
             return None
         if track.forced or not track.language or not languages.same_language(track.language, vo):
             continue
-        try:
-            path, _, _ = finder.extract_embedded(video, track, should_stop=stop)
+        try:  # 0.40.9~beta2 (user request): a stream track's online equivalent first (seconds instead of minutes)
+            _, cues = track_cues(settings, video, track, known, media, should_stop=stop)
         except Exception as err:
             log.info("Context Cards: track %s not read (%s)", track.number, err)
             continue
-        if path and consider(parse_srt(read_text(path)), "track %s" % track.number):
+        if cues and consider(cues, "track %s" % track.number):
             break
     if best is None or best[0].score < sync.GOOD:
         data = _stored()
         if data.get("video") == video:
             online_results = [r for r in data.get("results") or [] if languages.same_language(r["language"], vo)]
-            for r in _order_originals(online_results, {"release": release or ""})[:MAX_SOURCES]:
+            for r in hearing.order(_order_originals(online_results, {"release": release or ""}), mode)[:MAX_SOURCES]:
                 if stop():
                     return None
                 try:
@@ -286,9 +303,8 @@ def _preferred_first(items, name, video):
 def _select(heading, items, settings, reference=None):
     entries = []
     for r in items:
-        details = [colored_provider(settings, r["provider"]), lang_name(r["language"])]
-        if reference is not None and same_release(r["release"], reference["release"]):
-            details.append(tr(32767))
+        details = [colored_provider(settings, r["provider"], r.get("com_ref")), lang_name(r["language"])]
+        # 0.40.9~beta4 (user request: "same version" means little): no mention; the matching ones come first
         if r.get("hi"):
             details.append("HI")
         item = xbmcgui.ListItem(label=r["release"] or "?", label2=" · ".join(details))
@@ -298,11 +314,10 @@ def _select(heading, items, settings, reference=None):
     return items[index] if index >= 0 else None
 
 
-def colored_provider(settings, provider_id):
-    from .common import colored
+def colored_provider(settings, provider_id, twin=""):
+    from .common import colored, source_name
 
-    provider = settings.provider(provider_id)
-    return colored(provider.name, provider.color)
+    return colored(*source_name(settings.provider(provider_id), twin))
 
 
 def choose(settings, target, video, media):
@@ -331,3 +346,189 @@ def choose(settings, target, video, media):
             return "translate", path, online.origin_label(settings.provider(original["provider"]).name,
                                                            original["release"], original["language"])
     return "load", _build(settings, video, target, reference, ref_path, ref_cues, original, cues, alignment)
+
+
+# -- 0.40.9~beta1 (user request): text tracks of the video in the pairs ------------------------------------------
+EQUIV_TRIES = 2  # online subtitles tried as an equivalent of a track (download quotas)
+EQUIV_MAX_OFFSET_MS = 400  # an equivalent starts its lines at the same moments as the track
+PART_SECONDS = 8  # time to read the part of a stream track compared with the online subtitles
+
+
+def video_track_ref(track):
+    """A text track of the video, described like an online result (names of the files, history)."""
+    return {"provider": "track", "ref": str(track.number), "language": track.language,
+            "release": tr(32965, track.number, lang_name(track.language) if track.language else "?")}
+
+
+def own_tracks(tracks, language, settings=None):
+    """Text tracks of ``language`` (not forced: a forced track only has a few lines); with ``settings``, in the order
+    of the hearing-impaired setting (0.40.9~beta2)."""
+    found = [t for t in tracks or [] if t.language and languages.same_language(t.language, language) and not t.forced]
+    if settings is None:
+        return found
+    from .. import hearing
+
+    return hearing.tracks_order(found, hearing.mode_of(settings))
+
+
+def _cues_of(path):
+    from ..subtitle import parse_srt
+
+    text, _ = formats.decode(read_bytes(path))
+    return parse_srt(text)
+
+
+def equivalent_online(settings, track, part_cues, results, media, video_name=""):
+    """``(path, cues)`` of an online subtitle in the track's language whose lines start at the same moments as
+    ``part_cues`` (a part of the track), or ``(None, None)``: downloaded in a second instead of reading the whole
+    track of a stream. Same version first, then the sources without a small download quota; ``EQUIV_TRIES``."""
+    same = [r for r in results or [] if languages.same_language(r["language"], track.language)]
+
+    def key(item):
+        index, r = item
+        return (not (r.get("sync") or (video_name and same_release(r["release"], video_name))),
+                r["provider"] in UNLIMITED_FIRST, index)
+
+    from .. import hearing
+
+    for r in hearing.order([r for _, r in sorted(enumerate(same), key=key)], hearing.mode_of(settings))[:EQUIV_TRIES]:
+        path, cues = _fetch(settings, r, media)
+        if not path or not cues:
+            continue
+        alignment = sync.estimate(part_cues, cues)
+        log.info("Equivalent of track %s: %s %r", track.number, r["release"], alignment)
+        if alignment.score >= sync.GOOD and abs(alignment.ratio - 1.0) < 1e-3 \
+                and abs(alignment.offset) <= EQUIV_MAX_OFFSET_MS:
+            return path, cues
+    return None, None
+
+
+def track_cues(settings, video, track, results, media, position_ms=0, should_stop=None):
+    """``(path, cues)`` of a whole text track of the video. For a stream, an equivalent online subtitle is looked
+    for first (a part of the track is read and compared); else the whole track is read (it can take a while)."""
+    import time
+
+    video_name = media.filename if media is not None and getattr(media, "filename", None) else video
+    if finder.is_stream(video) and any(languages.same_language(r["language"], track.language) for r in results or []):
+        try:
+            path, _, _ = finder.extract_embedded(video, track, position_ms, first_part=True, should_stop=should_stop,
+                                                 deadline=time.time() + PART_SECONDS)
+            part = _cues_of(path) if path else None
+        except Exception as err:
+            log.info("Track %s: part not read (%s)", track.number, err)
+            part = None
+        if part:
+            found = equivalent_online(settings, track, part, results, media, video_name)
+            if found[0]:
+                return found
+    path, _, _ = finder.extract_embedded(video, track, should_stop=should_stop)
+    return (path, _cues_of(path)) if path else (None, None)
+
+
+def _shifted(cues, alignment):
+    from ..subtitle import Cue
+
+    return [Cue(c.index, alignment.apply(c.start), alignment.apply(c.end), c.text) for c in cues]
+
+
+def pair_with_tracks(settings, video, target, audio, media, tracks, should_stop=None, position_ms=0):
+    """Bilingual without translation when the video has a text track in your language and / or in the audio's
+    (user request): both tracks (in sync with the video and with each other), or a track and the best online
+    subtitle of the other language put on its timing. Returns the path to load, or None."""
+    from ..subtitle import compose_srt
+
+    data = _stored()
+    results = data.get("results") or []
+    from .. import hearing
+
+    mode = hearing.mode_of(settings)
+    targets, originals = candidates(dict(data, target=target, audio=audio))
+    targets, originals = hearing.order(targets, mode), hearing.order(originals, mode)
+    mine, theirs = own_tracks(tracks, target, settings), own_tracks(tracks, audio, settings)
+    if not (mine or theirs) or not (mine or targets) or not (theirs or originals):
+        return None
+
+    def read(track):
+        return track_cues(settings, video, track, results, media, position_ms, should_stop)
+
+    if mine:
+        reference = video_track_ref(mine[0])
+        ref_path, ref_cues = read(mine[0])
+        if not ref_cues:
+            return None
+        if theirs:
+            original = video_track_ref(theirs[0])
+            _, orig_cues = read(theirs[0])
+            if not orig_cues:
+                return None
+            return _build(settings, video, target, reference, ref_path, ref_cues, original, orig_cues,
+                          sync.Alignment(1.0, 0, 1.0))
+        best = None
+        for r in hearing.order(_order_originals(originals, reference), mode)[:MAX_SOURCES]:
+            if should_stop and should_stop():
+                return None
+            path, cues = _fetch(settings, r, media)
+            if not cues:
+                continue
+            alignment = sync.estimate(ref_cues, cues)
+            log.info("Pair candidate %s on track %s: %r", r["release"], mine[0].number, alignment)
+            if best is None or alignment.score > best[0].score:
+                best = (alignment, r, cues)
+            if alignment.score >= sync.GOOD:
+                break
+        if best is None or not best[0].usable:
+            return None
+        return _build(settings, video, target, reference, ref_path, ref_cues, best[1], best[2], best[0])
+    # A track in the audio's language only: the best subtitle in your language is put on its timing.
+    original = video_track_ref(theirs[0])
+    _, orig_cues = read(theirs[0])
+    if not orig_cues:
+        return None
+    best = None
+    for r in targets[:MAX_SOURCES]:
+        if should_stop and should_stop():
+            return None
+        path, cues = _fetch(settings, r, media)
+        if not cues:
+            continue
+        alignment = sync.estimate(orig_cues, cues)  # how to put yours on the track's timing
+        log.info("Pair candidate %s on track %s: %r", r["release"], theirs[0].number, alignment)
+        if best is None or alignment.score > best[0].score:
+            best = (alignment, r, path, cues)
+        if alignment.score >= sync.GOOD:
+            break
+    if best is None or not best[0].usable:
+        return None
+    alignment, reference, ref_path, cues = best
+    timed = _shifted(cues, alignment)
+    return _build(settings, video, target, reference, ref_path, timed, original, orig_cues,
+                  sync.Alignment(1.0, 0, alignment.score), ref_text=compose_srt(timed))
+
+
+def equivalent_for_track(settings, video, track, media, position_ms=0, should_stop=None):
+    """Path of an online subtitle equivalent to a track of a stream (a part of the track read and compared), or
+    None (0.40.9~beta1)."""
+    import time
+
+    results = _stored().get("results") or []
+    if not any(languages.same_language(r["language"], track.language) for r in results):
+        return None
+    try:
+        path, _, _ = finder.extract_embedded(video, track, position_ms, first_part=True, should_stop=should_stop,
+                                             deadline=time.time() + PART_SECONDS)
+        part = _cues_of(path) if path else None
+    except Exception as err:
+        log.info("Track %s: part not read (%s)", track.number, err)
+        return None
+    if not part:
+        return None
+    video_name = media.filename if media is not None and getattr(media, "filename", None) else video
+    return equivalent_online(settings, track, part, results, media, video_name)[0]
+
+
+def online_pair_possible(target, audio):
+    """Both languages are in the online results of the last search."""
+    data = _stored()
+    results = data.get("results") or []
+    return bool(target and audio) and all(any(languages.same_language(r["language"], lang) for r in results)
+                                          for lang in (target, audio))

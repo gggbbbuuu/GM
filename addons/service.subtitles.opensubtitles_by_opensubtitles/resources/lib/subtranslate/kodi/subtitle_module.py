@@ -24,6 +24,7 @@ from . import engine_health, finder, online, pairing, progress
 from .common import (
     remember,
     remembered,
+    source_name,
     jsonrpc,
     ADDON_NAME,
     Settings,
@@ -160,6 +161,7 @@ def _embedded_async(video):
 
 EMBEDDED_WAIT = 3  # seconds the list waits for the tracks of the video after the online search
 EMBEDDED_DEADLINE = 20  # seconds an extraction may take (streaming: one request per subtitle line)
+QUICK_TRACK_SECONDS = 5  # 0.40.8~beta4 (user request): a stream track read as is in this time is given as a file
 
 
 def video_tracks(tracks, target):
@@ -205,12 +207,13 @@ def _playback_ms():
         return 0
 
 
-def _extract_embedded(number, video, whole=False):
+def _extract_embedded(number, video, whole=False, seconds=None, quiet=False):
     """Extract the embedded track ``number`` of the video (progress window, Cancel).
 
     Returns ``(path, origin, rest)``: for a stream translated by the service, only the lines around the
     playback position are read here (a few seconds) and ``rest`` asks the service to read the whole
-    track in the background; ``(None, None, None)`` on failure.
+    track in the background; ``(None, None, None)`` on failure. 0.40.8~beta4: ``seconds`` limits the time, ``quiet``
+    says nothing on failure (another way follows).
     """
     from .. import embedded
 
@@ -225,20 +228,22 @@ def _extract_embedded(number, video, whole=False):
         path, rest, _ = finder.extract_embedded(video, track, _playback_ms(),
                                                 first_part=service_running() and not whole,
                                                 should_stop=dialog.iscanceled,
-                                                deadline=time.time() + EMBEDDED_DEADLINE)
+                                                deadline=time.time() + (seconds or EMBEDDED_DEADLINE))
     except embedded.NotQuick as err:
         log.info("Embedded track %s of %s: %s", number, video, err)
-        if str(err) != "stopped":
+        if str(err) != "stopped" and not quiet:
             notify(tr(32964), error=True, time_ms=7000, in_box=True)
         return None, None, None
     except Exception as err:
         log.error("Embedded subtitle track %s of %s: %s", number, video, err)
-        notify(tr(32964), error=True, time_ms=7000, in_box=True)
+        if not quiet:
+            notify(tr(32964), error=True, time_ms=7000, in_box=True)
         return None, None, None
     finally:
         dialog.close()
     if not path:
-        notify(tr(32964), error=True, time_ms=7000, in_box=True)
+        if not quiet:
+            notify(tr(32964), error=True, time_ms=7000, in_box=True)
         return None, None, None
     return path, embedded_origin(track), rest
 
@@ -264,6 +269,78 @@ def kodi_track_index(video, track, tracks=None, streams=None):
     if rank is None or len(internal) != len(mine):  # not the same tracks: the rank could point at another one
         return None
     return internal[rank].get("index")
+
+
+def without_sdh(settings, path):
+    """0.40.9~beta2 (user request): with "Remove hearing-impaired notes", a subtitle shown as is is a cleaned copy
+    (only an SRT file; the original stays as it is). Returns the path to load."""
+    if not path or not getattr(settings, "remove_sdh", False) or not path.lower().endswith(".srt"):
+        return path
+    try:
+        from .. import sdh, subtitle
+
+        text, _ = encoding.decode(read_bytes(path))
+        cues = subtitle.parse_srt(text)
+        cleaned = sdh.clean(cues)
+        if not cleaned or [c.text for c in cleaned] == [c.text for c in cues]:
+            return path
+        folder = TEMP_DIR + "clean/"
+        ensure_dir(folder)
+        out = folder + basename(path)
+        write_text(out, subtitle.compose_srt(cleaned))
+        log.info("Hearing-impaired notes removed: %d line(s) changed", sum(
+            1 for a, b in zip(cues, cleaned) if a.text != b.text) + len(cues) - len(cleaned))
+        return out
+    except Exception as err:
+        log.info("Hearing-impaired notes not removed (%s)", err)
+        return path
+
+
+def _equivalent_of_track(settings, number, video):
+    """0.40.9~beta1: path of an online subtitle equivalent to track ``number`` of a stream, or None."""
+    try:
+        track = next((t for t in finder.embedded_tracks(video) if str(t.number) == str(number)), None)
+        if track is None:
+            return None
+        dialog = xbmcgui.DialogProgress()
+        dialog.create(ADDON_NAME, tr(32963))
+        try:
+            return pairing.equivalent_for_track(settings, video, track, finder.current_media(), _playback_ms(),
+                                                should_stop=dialog.iscanceled)
+        finally:
+            dialog.close()
+    except Exception as err:
+        log.info("Track %s: no equivalent looked for (%s)", number, err)
+        return None
+
+
+def _pair_with_tracks(settings, video, target, audio, params):
+    """0.40.9~beta1 (user request): bilingual without translation from the text tracks of the video (both, or one
+    and the other language online). A video on the device: made now, ``("load", path)``. A stream (reading a
+    whole track takes a while): Kodi shows the track in your language at once, the service makes the pair in the
+    background and loads it when ready; None."""
+    tracks = finder.embedded_tracks(video)
+    if finder.is_browsable(video):
+        dialog = xbmcgui.DialogProgress()
+        dialog.create(ADDON_NAME, tr(32754))
+        try:
+            path = pairing.pair_with_tracks(settings, video, target, audio, finder.current_media(), tracks,
+                                            should_stop=dialog.iscanceled)
+        finally:
+            dialog.close()
+        if not path:
+            notify(tr(33513), time_ms=7000, in_box=True)
+            return None
+        return "load", path
+    mine = pairing.own_tracks(tracks, target, settings)
+    if mine:
+        _show_video_track(mine[0].number, video)
+    if service_running():
+        notify_service("pair_tracks", {"video": video, "target": target, "audio": audio or ""})
+    _usage(video, a="pair", lang="%s-%s" % (audio or "", target), qs=params.get("qs"))
+    xbmc.executebuiltin("Dialog.Close(all,true)")
+    notify(tr(33512, _code(target), _code(audio)), time_ms=5000, in_box=True)
+    return None
 
 
 def _show_video_track(number, video):
@@ -318,38 +395,46 @@ def search(handle, params, settings):
     probing, embedded_box = _embedded_async(finder.playing_video())
     media = _search_media(params)
     outcome = online.search(settings, media, target, audio, progress=SearchProgress(media))
+    probing.join(EMBEDDED_WAIT)
+    all_tracks = embedded_box.get("tracks") or []
     # Why no "without translation" pair can be made ("" when one can): those lines are then hidden and
-    # the reason goes to the details of the search line.
-    why = pairing.missing(target, audio, outcome.all_results) if settings.bilingual else ""
+    # the reason goes to the details of the search line. 0.40.9~beta1: the tracks of the video count too.
+    why = pairing.missing(target, audio, outcome.all_results, all_tracks) if settings.bilingual else ""
     details = online.details_text(outcome)
     if why:
         details += "\n\n" + tr(32931, why)
     home_window().setProperty(LAST_SEARCH_PROPERTY, details)
     pairing.remember_results(outcome, target, audio)
 
-    # 0.39.0~beta1 (user request): in your languages (as is), in the original version (as is, with Context
-    # Cards when they are on), bilingual, then to translate; the tracks of the video go in the section of
-    # their action (no separate section any more).
+    # Quick select (with the bilingual lines), in your languages (as is), to translate; the tracks of the video go
+    # in the section of their action. No section "In the original version" (user decision): a language you read is
+    # in "In your languages" also when it is the audio's.
     from . import context_cards
 
-    direct, vo_rows, others, vo = _split(settings, outcome.all_results, target, audio)
-    probing.join(EMBEDDED_WAIT)
-    tracks = video_tracks(embedded_box.get("tracks") or [], target)
-    vo_track_rows = vo_tracks(tracks, target, vo)
-    if direct:
+    direct, _, others, vo = _split(settings, outcome.all_results, target, audio)
+    tracks = video_tracks(all_tracks, target)
+    _quick_select(handle, settings, outcome, target, audio, why, media, all_tracks)
+    # 0.40.8~beta3 (user request): the video's own tracks in your language, first (read as is, with the cards); then
+    # those of the original version when you read it too
+    as_is = [target] + [l for l in online.target_languages(settings, target)
+                        if vo and languages.same_language(l, vo)]
+    own_tracks = [t for lang in as_is for t in all_tracks
+                  if t.language and languages.same_language(t.language, lang) and not t.forced]
+    if direct or own_tracks:
         names = ", ".join(lang_name(l).upper() for l in online.target_languages(settings, target)
-                          if any(languages.same_language(r.language, l) for r in direct))
-        title = tr(32791, names, len(direct))
+                          if any(languages.same_language(r.language, l) for r in direct)
+                          or any(languages.same_language(t.language, l) for t in own_tracks))
+        title = tr(32791, names, len(direct) + len(own_tracks))
         if vo and context_cards.enabled(settings) and settings.cards_as_is:  # 0.39.2~beta3: cards from the VO
             if cards_follow(settings, target):  # beta4: not while a dub in your language is heard
                 title += CARDS_MARK
-        _section(handle, settings, target, title, direct, "direct")
-    if vo and (vo_rows or vo_track_rows):
-        _header(handle, target, _vo_title(settings, vo, len(vo_rows) + len(vo_track_rows), target))
-        for track in vo_track_rows:
-            _vo_track_item(handle, target, track)
-        _section(handle, settings, target, None, vo_rows, "vo")
-    _bilingual_section(handle, settings, outcome, target, audio, why)
+        if own_tracks:
+            _header(handle, target, title)
+            for track in own_tracks:
+                _vo_track_item(handle, target, track)
+            _section(handle, settings, target, None, direct, "direct")
+        else:
+            _section(handle, settings, target, title, direct, "direct")
     title = tr(32793, target_name.upper(), len(others) + len(tracks))
     if cards_follow(settings, target):
         title += CARDS_MARK
@@ -467,21 +552,38 @@ def _header(handle, target, text):
     xbmcplugin.addDirectoryItem(handle, url, item, isFolder=False)
 
 
-def _result_label(settings, r, target, direct):
-    """``[Source] release · N downloads`` (``[Source] EN > FR · release`` when it will be translated)."""
+# 0.40.8~beta2 (user request: lines of more than two lines in Estuary): short source names in the list (the
+# whole name in the selection window of all the results); the help page gives the legend.
+SHORT_SOURCES = {"opensubtitles": "OS", "opensubtitles_org": "OS.org", "subsource": "SubSrc", "gestdown": "A7",
+                 "bsplayer": "BSP"}
+
+
+def _short_count(count):
+    """2033 -> "2k", 36 -> "36"."""
+    return "%dk" % int(round(count / 1000.0)) if count >= 1000 else str(count)
+
+
+def _result_label(settings, r, target, direct, short=True):
+    """``[Source] release · N downloads`` (``[Source] EN > FR · release`` when it will be translated); ``short``:
+    the short source name and "2k dl" (0.40.8~beta2), the release name is always whole."""
     provider = settings.provider(r.provider)
-    parts = [colored("[%s]" % provider.name, provider.color)]
+    twin = getattr(r, "com_ref", "")
+    name, color = source_name(provider, twin)
+    if short and not twin:  # a subtitle of both sites: ``TWIN_SOURCE``
+        name = SHORT_SOURCES.get(r.provider, name)
+    parts = [colored("[%s]" % name, color)]
     if not direct:
         parts.append(colored("%s > %s" % (_code(r.language), _code(target)), TRANSLATE_COLOR))
     label2 = "%s · %s" % (" ".join(parts), r.release)
     if r.downloads:
-        label2 += " · " + tr(32544, r.downloads)
+        label2 += " · " + (tr(33510, _short_count(r.downloads)) if short else tr(32544, r.downloads))
     return label2
 
 
-def _result_url(r, target, direct, vo=False):
+def _result_url(r, target, direct, vo=False, qs=""):
+    extra = {"qs": qs} if qs else {}  # 0.40.8~beta1: the line of "Quick select"
     return _plugin_url(action="download", provider=r.provider, ref=r.ref, lang=r.language, name=r.release,
-                       target=target, direct="1" if direct else "", vo="1" if vo else "")
+                       target=target, direct="1" if direct else "", vo="1" if vo else "", **extra)
 
 
 def _result_item(handle, settings, r, target, direct, vo=False):
@@ -514,31 +616,119 @@ def _sections(settings, results, target, audio, reads=None):
     return direct, others
 
 
-def _bilingual_section(handle, settings, outcome, target, audio, why):
-    """Bilingual (bilingual mode): without translation (two existing subtitles synchronised), with
-    translation (the best subtitle to translate, shown with its original), or choose both subtitles."""
-    if not settings.bilingual:
+def _quick_source(settings, r):
+    """Source named in the lines of "Quick select" (``TWIN_SOURCE`` in its colour for a subtitle of both sites)."""
+    provider = settings.provider(r.provider)
+    twin = getattr(r, "com_ref", "")
+    return colored(*source_name(provider, twin)) if twin else provider.name
+
+
+def _best_match(settings, outcome, target, audio, media, tracks):
+    """0.40.8~beta1 (user request): ``(qs, url, text, language, result, alternative)`` of the best match, or None.
+    Order: a subtitle in your language made for the video (as is), your language's track of the video (as is),
+    0.40.9~beta5 (user request: your language before a translation, the "same version" test can miss a subtitle in
+    sync) the best subtitle in your language, then a track to translate, the best subtitle made for the video to
+    translate. ``alternative`` (``(url, text)`` or None): with a subtitle in your language not known to be made for
+    the video, the translation offered too."""
+    from .. import hearing
+
+    mode = hearing.mode_of(settings)  # 0.40.9~beta2 (user request): hearing impaired last (or first)
+    results = online.right_title(outcome.all_results)  # never another film because it is in your language
+    same = hearing.order([r for r in results if online.suitable(r, media)], mode)
+    tracks = hearing.tracks_order(tracks, mode)
+    mine = [r for r in same if languages.same_language(r.language, target)]
+    if mine:
+        r = mine[0]
+        return ("best", _result_url(r, target, True, qs="best"),
+                tr(33501, _code(r.language), _quick_source(settings, r)), r.language, r, None)
+    own = [t for t in tracks if t.language and languages.same_language(t.language, target) and not t.forced]
+    if own:
+        url = _plugin_url(action="download", embedded=str(own[0].number), asis="1", lang=own[0].language,
+                          target=target, qs="track")
+        return "track", url, tr(33504, _code(target)), target, None, None
+
+    def translation(qs, alternative=False):
+        others = [t for t in video_tracks(tracks, target) if not t.forced]
+        if others:
+            sources = online.source_languages(settings, target, audio)
+
+            def rank(track):
+                return next((i for i, l in enumerate(sources)
+                             if track.language and languages.same_language(l, track.language)), len(sources))
+            track = hearing.tracks_order(sorted(others, key=rank), mode)[0]
+            url = _plugin_url(action="download", embedded=str(track.number), target=target, qs=qs)
+            return url, tr(33522 if alternative else 33503, _code(track.language), _code(target)), None
+        translate = [r for r in same if not languages.same_language(r.language, target)]
+        if translate:
+            r = translate[0]
+            return (_result_url(r, target, False, qs=qs),
+                    tr(33521 if alternative else 33502, _code(r.language), _code(target),
+                       _quick_source(settings, r)), r)
+        return None
+
+    yours = hearing.order([r for r in results if languages.same_language(r.language, target)], mode)
+    if yours:
+        r = yours[0]
+        alternative = translation("alt", alternative=True)
+        return ("best", _result_url(r, target, True, qs="best"),
+                tr(33501, _code(r.language), _quick_source(settings, r)), r.language, r,
+                alternative[:2] if alternative else None)
+    found = translation("best")
+    if found:
+        url, text, r = found
+        return "best", url, text, target, r, None
+    return None
+
+
+def _quick_select(handle, settings, outcome, target, audio, why, media, tracks):
+    """"Quick select" (0.40.8~beta1, user request), at the top: the best match, the video's own track in your
+    language, and in bilingual mode the bilingual lines (the "Bilingual" section is gone; "choose both subtitles"
+    is in "More options...")."""
+    from .. import hearing
+
+    lines = []
+    best = _best_match(settings, outcome, target, audio, media, tracks)
+    tracks = hearing.tracks_order(tracks, hearing.mode_of(settings))
+    if best:
+        qs, url, text, lang, r, alternative = best
+        lines.append((url, "[B]%s[/B]" % text, lang, r))
+        if alternative:  # 0.40.9~beta5: the translation too, when yours is not known to be made for the video
+            lines.append((alternative[0], alternative[1], target, None))
+    own = [t for t in tracks if t.language and languages.same_language(t.language, target) and not t.forced]
+    online_mine = bool(best and best[4] is not None and languages.same_language(best[4].language, target))
+    # 0.40.8~beta4 (user request): not offered when a subtitle in your language of the same version is online (quick)
+    if own and not online_mine and not (best and best[0] == "track"):
+        url = _plugin_url(action="download", embedded=str(own[0].number), asis="1", lang=own[0].language,
+                          target=target, qs="track")
+        lines.append((url, tr(33505, _code(target)), target, None))
+    if settings.bilingual:
+        if not why:
+            url = _plugin_url(action="download", target=target, pair="auto", qs="pair")
+            lines.append((url, colored(tr(33506, _code(target), _code(audio)), PAIR_COLOR), target, None))
+        source = _best_to_translate(outcome.all_results, target, audio, settings)
+        url = _plugin_url(action="download", target=target, bilingual_translate="1", qs="bitrans")
+        text = tr(33507, _code(source.language if source else audio), _code(target))
+        lines.append((url, colored(text, PAIR_COLOR), target, None))
+        if why:  # selecting it shows the details of the search
+            url = _plugin_url(action="download", info="1", target=target)
+            lines.append((url, tr(33508, why), target, None))
+    if not lines:
         return
-    from . import context_cards
-
-    _header(handle, target, tr(32790) + (CARDS_MARK if cards_follow(settings, target) else ""))
-    best = _best_to_translate(outcome.all_results, target, audio)
-    translated = ({"bilingual_translate": "1"}, tr(32925, _code(best.language if best else audio), _code(target)))
-    if why:  # no pair possible: only "with translation" (the reason is in the details)
-        lines = [translated]
-    else:
-        lines = [({"pair": "auto"}, tr(32799, _code(target), _code(audio))), translated,
-                 ({"pair": "choose"}, tr(32800, _code(target), _code(audio)))]
-    for extra, text in lines:
-        url = _plugin_url(action="download", target=target, **extra)
-        xbmcplugin.addDirectoryItem(handle, url, _language_item(target, colored(text, PAIR_COLOR), url, "5"),
-                                    isFolder=False)
+    _header(handle, target, tr(33500) + (CARDS_MARK if cards_follow(settings, target) else ""))
+    for url, text, lang, r in lines:
+        xbmcplugin.addDirectoryItem(handle, url, _language_item(
+            lang, text, url, providers.stars(r) if r else "5", bool(r and r.sync),
+            bool(r and r.hearing_impaired)), isFolder=False)
 
 
-def _best_to_translate(results, target, audio):
+def _best_to_translate(results, target, audio, settings=None):
     """Best result to translate for "bilingual with translation": in the audio language if any (the
-    original then matches what is heard), otherwise the best ranked one in another language."""
-    others = [r for r in results if not languages.same_language(r.language, target)]
+    original then matches what is heard), otherwise the best ranked one in another language. 0.40.9~beta2: the
+    hearing-impaired setting."""
+    from .. import hearing
+
+    others = hearing.order(online.right_title([r for r in results if not languages.same_language(r.language, target)]),
+                           hearing.mode_of(settings))
     in_audio = [r for r in others if audio and languages.same_language(r.language, audio)]
     return (in_audio or others or [None])[0]
 
@@ -551,7 +741,7 @@ def _pick(rows, heading, settings, target, direct):
         flag = _flag(r.language)
         if not flag:  # no flag image found: the language is written
             label = "%s · %s" % (lang_name(r.language), label)
-        item = xbmcgui.ListItem(label=label, label2=_result_label(settings, r, target, direct))
+        item = xbmcgui.ListItem(label=label, label2=_result_label(settings, r, target, direct, short=False))
         item.setArt({"icon": flag or "DefaultSubtitles.png"})
         items.append(item)
     index = xbmcgui.Dialog().select(heading, items, useDetails=True)
@@ -626,14 +816,10 @@ def original_language(audio, target):
 
 
 def _split(settings, results, target, audio):
-    """``(direct, vo, to_translate, vo_language)``: 0.39.0~beta1 (user request), the original version gets its own
-    section, always offered (read as is, with Context Cards when they are on); it leaves "In your languages"."""
-    vo = original_language(audio, target)
-    reads = [l for l in online.target_languages(settings, target)
-             if not (vo and languages.same_language(l, vo))]
-    direct, others = _sections(settings, results, target, audio, reads)
-    vo_rows = [r for r in results if vo and languages.same_language(r.language, vo)]
-    return direct, vo_rows, others, vo
+    """``(direct, vo, to_translate, vo_language)``. The section "In the original version" (0.39.0~beta1) is not
+    shown (user decision): ``vo`` stays empty and the audio's language stays in "In your languages" if you read it."""
+    direct, others = _sections(settings, results, target, audio)
+    return direct, [], others, original_language(audio, target)
 
 
 # A yellow star in the headers of the sections whose subtitles get Context Cards: "*" because the GUI fonts
@@ -940,27 +1126,40 @@ def download(handle, params, settings):
         notify_service("subtitle_chosen", {})  # 0.39.2~beta18: sync by ear starts again for this subtitle
     if params.get("pair"):
         stored = pairing.stored_data()
-        if pairing.missing(target, stored.get("audio"), pairing.stored_results()):
+        if pairing.missing(target, stored.get("audio"), pairing.stored_results(), finder.embedded_tracks(video)):
             # No pair possible any more (lists made before the results changed): translate instead.
             notify(tr(32930), time_ms=6000, in_box=True)
             params = dict(params, pair="", bilingual_translate="1")
     if params.get("bilingual_translate"):
         stored = pairing.stored_data()
-        best = _best_to_translate(pairing.stored_results(), target, stored.get("audio"))
-        if best is None:
-            notify(tr(32926), time_ms=7000)
-            return
-        params = dict(params, provider=best.provider, ref=best.ref, lang=best.language, name=best.release,
-                      direct="")
+        # 0.40.9~beta1 (user request): the video's track in the audio's language first (always in sync)
+        theirs = pairing.own_tracks(finder.embedded_tracks(video), stored.get("audio"), settings) \
+            if stored.get("audio") else []
+        if theirs:
+            params = dict(params, embedded=str(theirs[0].number), asis="")
+        else:
+            best = _best_to_translate(pairing.stored_results(), target, stored.get("audio"), settings)
+            if best is None:
+                notify(tr(32926), time_ms=7000)
+                return
+            params = dict(params, provider=best.provider, ref=best.ref, lang=best.language, name=best.release,
+                          direct="")
     src = origin = rest = None
     if params.get("pair"):
-        chosen = (pairing.choose if params["pair"] == "choose" else pairing.automatic)(
-            settings, target, video, finder.current_media())
+        audio = pairing.stored_data().get("audio")
+        if params["pair"] != "choose" and not pairing.online_pair_possible(target, audio):
+            # 0.40.9~beta1 (user request): the text tracks of the video make the pair (with the other language online)
+            chosen = _pair_with_tracks(settings, video, target, audio, params)
+        else:
+            chosen = (pairing.choose if params["pair"] == "choose" else pairing.automatic)(
+                settings, target, video, finder.current_media())
         if not chosen:
             return
         if chosen[0] == "load":
             xbmcplugin.addDirectoryItem(handle, chosen[1], xbmcgui.ListItem(label=chosen[1]), isFolder=False)
             _load_named(settings, video, chosen[1])
+            _usage(video, a="pair", lang="%s-%s" % (pairing.stored_data().get("audio") or "", target),
+                   qs=params.get("qs"))
             from . import context_cards
 
             if context_cards.enabled(settings) and settings.cards_auto and service_running():
@@ -973,11 +1172,30 @@ def download(handle, params, settings):
         # beta19 (user's log: a track of a debrid stream was "too slow" to extract in 20 s): Kodi shows its own
         # track at once, the service reads it in the background for the cards. Extracted only when Kodi's
         # list cannot be matched.
-        if _show_video_track(params["embedded"], video):
-            if service_running():
-                notify_service("cards_track", {"video": video, "number": str(params["embedded"])})
-            return
-        src, origin, rest = _extract_embedded(params["embedded"], video, whole=True)
+        # 0.40.8~beta3 (user report: "the download failed", Kodi says so whenever an add-on gives no file): a video
+        # on the device is extracted (a few seconds) and given as a file; a stream keeps Kodi's own track, the
+        # subtitle window is closed and the box says it is shown (Kodi's "Download failed" may still pass by).
+        # 0.40.8~beta4 (user request): a stream is first read for QUICK_TRACK_SECONDS; quick enough, it is given as a
+        # file too (no error); else Kodi's own track at once, and the reading goes on in the background for the cards.
+        if not finder.is_browsable(video):
+            # 0.40.9~beta1 (user request): an online subtitle equivalent to the track (same moments) is downloaded
+            # in a second instead
+            started = time.time()
+            src = _equivalent_of_track(settings, params["embedded"], video)
+            if src:
+                origin = tr(33514, _code(params.get("lang") or target))
+            elif time.time() - started < 3:
+                src, origin, rest = _extract_embedded(params["embedded"], video, whole=True,
+                                                      seconds=QUICK_TRACK_SECONDS, quiet=True)
+            if not src and _show_video_track(params["embedded"], video):
+                _usage(video, a="asis", src="track", lang=params.get("lang"), qs=params.get("qs"))  # 0.40.6~beta2
+                if service_running():
+                    notify_service("cards_track", {"video": video, "number": str(params["embedded"])})
+                xbmc.executebuiltin("Dialog.Close(all,true)")
+                notify(tr(33511, _code(params.get("lang") or target)), time_ms=4000, in_box=True)
+                return
+        if not src:
+            src, origin, rest = _extract_embedded(params["embedded"], video, whole=True)
         action = "load" if src else None
     elif params.get("embedded"):
         src, origin, rest = _extract_embedded(params["embedded"], video)
@@ -1005,12 +1223,21 @@ def download(handle, params, settings):
         action = "translate"
     if not src or not action:
         return
+    _usage(video, a=("asis" if action == "load" else
+                     "bitrans" if params.get("bilingual_translate") or params.get("pair") else
+                     "track" if params.get("embedded") else "translate"),
+           src=(params.get("provider") or ("track" if params.get("embedded") else
+                                            "device" if params.get("local") else "file" if params.get("browse") else "")),
+           lang=params.get("lang") if action == "load" else "%s-%s" % (params.get("lang") or "", target),
+           qs=params.get("qs"))  # 0.40.8~beta1: the line of "Quick select" used
     if action == "load":
         # In a language read without translation (the target, or one of Kodi's languages).
         # 0.40.2~beta1 (user request: fewer messages): no "Subtitle loaded": it is shown
+        src = without_sdh(settings, src)  # 0.40.9~beta2 (user request): "Remove hearing-impaired notes" here too
         xbmcplugin.addDirectoryItem(handle, src, xbmcgui.ListItem(label=src), isFolder=False)
         _cards_as_is(settings, video, src, params.get("lang"), target, origin,
-                     vo=params.get("vo") or params.get("asis"))
+                     vo=params.get("vo") or params.get("asis")
+                     or (params.get("provider") and _in_original_version(params.get("lang"), target)))
         return
     release = params.get("name") or os.path.splitext(basename(src))[0]
     paused = _pause(settings)
@@ -1029,6 +1256,13 @@ def download(handle, params, settings):
         _load_named(settings, video, path)
 
 
+def _usage(video, **fields):
+    """0.40.5~beta4 (user request): a choice made here, told to the service for the usage statistics of this
+    video (sent once when it stops, if the setting allows it). Never a title, a file name or a key."""
+    if video and service_running():
+        notify_service("usage", dict(fields, video=video))
+
+
 def _toggle_cards(settings):
     """Turn the Context Cards on or off; turned on during playback, the cards of the subtitle shown are made at
     once (what "Make the Context Cards now" did)."""
@@ -1043,19 +1277,28 @@ def _toggle_cards(settings):
 
 
 def _more_options(handle, settings, target, params):
-    """"More options...": help, search again (results from memory). "Make the Context Cards now" stays in the
-    Context Cards tab (0.39.1~beta1, user decision: the switch of the results makes them when turned on)."""
+    """"More options...": help, search again (results from memory). 0.40.7~beta4 (user request, replaces the
+    0.39.1~beta1 decision): "Make the Context Cards now" too, during playback when the cards are on."""
+    from . import context_cards
+
     entries = [("help", tr(32880))]
     if params.get("cached"):
         entries.append(("refresh", tr(32779, int(params.get("age") or 0))))
     entries.append(("help_ear", tr(33486)))  # 0.40.3~beta1: the help of the sync by ear
     entries.append(("calibrate", tr(33461)))  # 0.39.2~beta12: reaction time for sync by ear
+    if settings.bilingual:  # 0.40.8~beta1 (user request): from the former "Bilingual" section
+        entries.append(("pair_choose", tr(33509, _code(target), _code(audio_language(target)))))
     video = finder.playing_video()  # "Synchronise by ear": in the options directly (0.39.2~beta11)
+    if video and context_cards.enabled(settings):
+        entries.append(("cards_now", tr(33335)))
     if video and audio_without_language():  # 0.39.2~beta5: the language heard, said by the user
         said = chosen_heard(video)
         entries.append(("heard", tr(33436, lang_name(said) if said and said != UNKNOWN else tr(33437))))
     index = xbmcgui.Dialog().select(tr(33426), [label for _, label in entries])
     if index < 0:
+        return
+    if entries[index][0] == "pair_choose":
+        download(handle, {"pair": "choose", "target": target}, settings)
         return
     download(handle, {entries[index][0]: "1", "target": target}, settings)
 
@@ -1181,6 +1424,12 @@ def _sync_on_video(settings, video, src):
     notify(tr(33447, int(number), pairing._shift_text(alignment)), time_ms=7000, in_box=True)
     log.info("Sync on the video: %s moved on track %s (%r)", basename(src), number, alignment)
     return path
+
+
+def _in_original_version(lang, target):
+    """A subtitle in the language of the audio of the last search (read as is: its Context Cards are always made)."""
+    vo = original_language(pairing.stored_data().get("audio"), target)
+    return bool(vo and lang and languages.same_language(lang, vo))
 
 
 def _cards_as_is(settings, video, src, lang, target, origin, vo=False):

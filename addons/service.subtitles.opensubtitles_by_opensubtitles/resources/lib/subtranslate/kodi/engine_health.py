@@ -165,6 +165,13 @@ REASONS = {"auth_error": 33061, "quota_error": 33062, "rate_limit": 33063, "goog
            "network": 33064, "local_unreachable": 33064, "config_error": 33065}
 
 
+def error_code(err):
+    """0.40.7~beta4: the short code of an error ("quota_error", "network"...), for the usage statistics."""
+    if isinstance(err, NetworkError):
+        return "network"
+    return getattr(err, "code", None) or "failed"
+
+
 def reason_text(err_or_code):
     """Short localized reason: "key refused", "quota reached"..."""
     code = err_or_code if isinstance(err_or_code, str) or err_or_code is None else (
@@ -175,10 +182,13 @@ def reason_text(err_or_code):
 def notifier(settings):
     """Notification "Groq unavailable (quota reached): Google takes over" (when notifications are on)."""
     def show(failed_name, error, new_name):
-        # 0.40.2~beta1 (user request: fewer messages): nothing to do for the user, the log keeps it
+        # 0.40.7~beta4 (user request, replaces 0.40.2~beta1's log only): the service that takes over is said, in
+        # the box during playback
         import logging
 
-        logging.getLogger("subtranslate").info(common.tr(33056, failed_name, reason_text(error), new_name))
+        text = common.tr(33056, failed_name, reason_text(error), new_name)
+        logging.getLogger("subtranslate").info(text)
+        common.notify(text, time_ms=6000, in_box=True)
     return show
 
 

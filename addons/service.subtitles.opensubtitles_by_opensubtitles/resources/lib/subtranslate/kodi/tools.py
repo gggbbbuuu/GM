@@ -400,7 +400,12 @@ def show_help(topic):
     if topic == "limits":  # columns aligned with spaces: fixed-width font
         xbmcgui.Dialog().textviewer("%s - %s" % (ADDON_NAME, tr(title_id)), tr(text_id), usemono=True)
         return
-    xbmcgui.Dialog().textviewer("%s - %s" % (ADDON_NAME, tr(title_id)), tr(text_id))
+    text = tr(text_id)
+    from .. import features
+
+    if topic == "start" and features.USAGE_STATS:  # 0.40.5~beta4: the note on the usage statistics, at the end
+        text += "[CR][CR][I]%s[/I]" % tr(33497)
+    xbmcgui.Dialog().textviewer("%s - %s" % (ADDON_NAME, tr(title_id)), text)
 
 
 def run(argv=None):

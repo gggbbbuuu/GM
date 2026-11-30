@@ -177,8 +177,11 @@ def rank(results, media, target, prefer_no_hi=True, provider_order=None, languag
         # one because it is in the target language (Greek) and the right one is in another language read (English).
         similarity = matching.title_similarity(result.release, media) if media is not None else None
         result.tier = 1 if similarity is not None and similarity < TITLE_SAME else 0
-        result.hi = 1 if prefer_no_hi and result.hearing_impaired else 0
-        score -= 2 * result.hi
+        # 0.40.9~beta2: True (avoid), False (no preference) or "prefer"
+        prefer = prefer_no_hi == "prefer"
+        result.hi = 1 if prefer_no_hi and bool(result.hearing_impaired) != prefer else 0
+        if prefer_no_hi and result.hearing_impaired:
+            score += 2 if prefer else -2
         score += min(3.0, math.log10(1 + result.downloads))
         result.score = score
         kept.append(result)
@@ -199,8 +202,13 @@ def rank(results, media, target, prefer_no_hi=True, provider_order=None, languag
             # The same release from several sources: the downloads of OpenSubtitles.com are counted per day, so a
             # source without that limit (SubzTV, OpenSubtitles.org...) takes its place in the list.
             place = seen[signature]
+            other = result
             if unique[place].provider in COUNTED_DOWNLOADS and result.provider not in COUNTED_DOWNLOADS:
-                unique[place] = result
+                other, unique[place] = unique[place], result
+            # The OpenSubtitles.com copy left out of the list is kept aside: downloaded if OpenSubtitles.org fails.
+            kept_one = unique[place]
+            if kept_one.provider == "opensubtitles_org" and other.provider == "opensubtitles":
+                kept_one.com_ref = kept_one.com_ref or other.ref
             continue
         seen[signature] = len(unique)
         unique.append(result)

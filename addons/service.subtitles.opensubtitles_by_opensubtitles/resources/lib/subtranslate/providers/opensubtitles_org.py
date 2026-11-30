@@ -16,6 +16,8 @@ from .base import Provider, ProviderError, SubtitleResult, check_server, extract
 
 SEARCH_URL = "https://rest.opensubtitles.org/search/"
 HEADERS = {"X-User-Agent": "TemporaryUserAgent", "Accept": "application/json"}
+# Languages the site knows under another code than ISO 639-2/B: a search for "gre" finds nothing.
+SITE_CODES = {"el": "ell"}
 
 # Lines added by the site to the subtitles (advertising, credits of the site).
 AD_RE = re.compile(r"opensubtitles|osdb\.|advertise your product|become (a )?vip member|"
@@ -77,8 +79,9 @@ class OpenSubtitlesOrgProvider(Provider):
         codes = []
         for lang in langs:
             entry = languages.get(lang)
-            if entry and entry.iso639_2 not in codes:
-                codes.append(entry.iso639_2)
+            code = SITE_CODES.get(entry.code, entry.iso639_2) if entry else None
+            if code and code not in codes:
+                codes.append(code)
         answers = {}
 
         def fetch(code):  # one language per request (the server refuses several)
