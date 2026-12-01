@@ -311,6 +311,16 @@ def aliases_to_array(aliases, filter=None):
         return []
 
 
+def _titled(name, marker, t, titles):
+    """Whether the release name starts with one of the titles. The name is cut at its first year, episode or season
+    tag; when that misses, at each later one too, for titles that hold such a number themselves (Blade Runner 2099,
+    1923, 2001 A Space Odyssey...)."""
+    if t in titles: return True
+    for m in re.finditer(marker, name):
+        if m.start() and cleantitle.get(name[:m.start()]) in titles: return True
+    return False
+
+
 def is_match(name, title, hdlr=None, aliases=None):
     try:
         name = name.lower()
@@ -325,9 +335,10 @@ def is_match(name, title, hdlr=None, aliases=None):
             try: titles.extend([cleantitle.get(i['title']) for i in aliases])
             except: pass
 
+        found = _titled(name, r'(\+|\.|\(|\[|\s)(?=\d{4}|s\d+e\d+|s\d+|season\s\d|3d)', t, titles)
         if hdlr:
-            return (t in titles and hdlr.lower() in name)
-        return t in titles
+            return (found and hdlr.lower() in name)
+        return found
     except:
         log_utils.log('is_match exc', 1)
         return True
@@ -347,7 +358,7 @@ def is_season_match(name, title, season, aliases=None):
         try: titles.extend([cleantitle.get(i['title']) for i in aliases])
         except: pass
 
-    if t in titles:
+    if _titled(name, r'(\+|\.|\(|\[|\s)(?=\d{4}|s\d+e\d+|s\d+|season\s*\d+|complete\s+s|the\s+complete\s+s)', t, titles):
         season_match = False
 
         name += ' '
