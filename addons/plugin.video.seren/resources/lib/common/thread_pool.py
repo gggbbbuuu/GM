@@ -2,6 +2,7 @@ import concurrent.futures
 from functools import reduce
 
 from resources.lib.common import tools
+from resources.lib.modules.exceptions import ActivitySyncFailure
 from resources.lib.modules.globals import g
 
 
@@ -60,6 +61,7 @@ class ThreadPool:
         self.max_workers = 1 if self.limiter else self.workers
         self.executor = ThreadPoolExecutor(max_workers=self.max_workers)
         self.tasks = []
+        self.logged_errors = ()  # error types this pool's owner logs itself: wait_completion writes no report for them
 
     def __del__(self):
         self.executor.shutdown(wait=False, cancel_futures=True)
@@ -135,7 +137,12 @@ class ThreadPool:
             results = self._handle_results(task.result() for task in self.tasks if task)
             self.tasks.clear()
             return results
+        except (ActivitySyncFailure, *self.logged_errors):
+            self.tasks.clear()  # or the next use of this pool raises this failure again
+            self.executor.shutdown(wait=False, cancel_futures=True)
+            raise  # ActivitySyncFailure logged itself when built (with a report if it wraps an unexpected error)
         except Exception:
+            self.tasks.clear()
             g.log_stacktrace()
             self.executor.shutdown(wait=False, cancel_futures=True)
             raise

@@ -121,3 +121,32 @@ def season_lists(tmdb_id, seasons, simkl_get, tmdb_get):
             ours = tmdb_rows(answer)
         lists[season] = (ours, theirs)
     return lists
+
+
+# --- Simkl id of a TMDb show without /search/id (3.9.278 / 7.5.96) --------------------------------------------------------------------
+# /search/id costs one request of the user's daily Simkl allowance per call (measured 2026-12-01 on both V2 logins: 500 a day on the free plan,
+# shared by every app of the account) and a pause holds it. /redirect, the movie / TV / anime detail pages and the episode lists cost nothing
+# (the same measurement), so the numbering check asks /redirect for the id: a 301 whose Location is the show's Simkl page.
+_PAGE = re.compile(r'^https?://(?:www\.)?simkl\.com/(?:tv|anime)/(\d+)(?:[/?#]|$)')
+_HOME = re.compile(r'^https?://(?:www\.)?simkl\.com/?(?:[?#].*)?$')
+
+
+def redirect_search(tmdb_id, client_id, user_agent, get=None):
+    """What simkl_get('search', tmdb_id) of season_lists needs: [{'ids': {'simkl': id}}] for a show Simkl knows, [] for one it does not (it
+    answers with its home page), None when the question could not be asked or answered (no 301, a network error, an unexpected page).
+    The 301 is read, never followed: the page behind it is HTML and costs bandwidth. `get` is requests.get unless a test passes its own."""
+    try:
+        if get is None:
+            import requests
+            get = requests.get
+        response = get('https://api.simkl.com/redirect', params={'to': 'simkl', 'tmdb': int(tmdb_id), 'type': 'show', 'client_id': client_id},
+                       headers={'User-Agent': user_agent}, timeout=10, allow_redirects=False)
+        if getattr(response, 'status_code', 0) not in (301, 302, 303, 307, 308):
+            return None
+        where = (response.headers.get('Location') or '').strip()
+        page = _PAGE.match(where)
+        if page:
+            return [{'ids': {'simkl': int(page.group(1))}}]
+        return [] if _HOME.match(where) else None
+    except Exception:
+        return None

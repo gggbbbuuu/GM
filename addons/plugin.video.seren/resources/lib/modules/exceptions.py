@@ -1,3 +1,4 @@
+import sys
 import traceback
 
 import xbmcgui
@@ -30,7 +31,17 @@ class CannotGenerateRegexFilterException(StackTraceException):
 
 
 class ActivitySyncFailure(StackTraceException):
-    pass
+    """A sync step that failed. Built while a failed or refused REQUEST is being handled it logs one line: nothing is wrong in the code
+    (3.9.271). Built while any other error is being handled it keeps the full report."""
+
+    def __init__(self, msg):
+        import requests
+
+        handled = sys.exc_info()[1]
+        if isinstance(handled, (requests.exceptions.RequestException, UnexpectedResponse)):
+            g.log(str(msg), "error")
+            return
+        super().__init__(msg)
 
 
 class PreemptiveCancellation(Exception):

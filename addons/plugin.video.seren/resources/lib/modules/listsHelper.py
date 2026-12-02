@@ -21,6 +21,7 @@ class ListsHelper:
             if not g.get_bool_runtime_setting(widget_loaded_setting):
                 ignore_cache = False
                 g.set_runtime_setting(widget_loaded_setting, True)
+        hide_watched = g.get_bool_setting("general.hideWatched")
         list_items = self.lists_database.get_list_content(
             arguments['username'],
             arguments['trakt_id'],
@@ -28,6 +29,9 @@ class ListsHelper:
             ignore_cache=ignore_cache,
             page=g.PAGE,
             no_paging=self.no_paging,
+            # Hide Watched has to be applied while the list is cut into pages, not after: a page of 20 that lost its watched titles
+            # afterwards was shown short and without Next Page, so the rest of the list could not be opened (3.9.237).
+            hide_watched=hide_watched,
         )
 
         if not list_items:
@@ -35,10 +39,24 @@ class ListsHelper:
             g.cancel_directory()
             return
 
+        # Next Page only when a title is left after this page: a last page that is exactly full used to offer an empty next page.
+        # The look-ahead reads the copy this page just saved (3.9.237).
+        force_next_page = None
+        if not self.no_paging:
+            force_next_page = bool(self.lists_database.get_list_content(
+                arguments['username'],
+                arguments['trakt_id'],
+                self._backwards_compatibility(media_type),
+                ignore_cache=False,
+                page=g.PAGE + 1,
+                no_paging=False,
+                hide_watched=hide_watched,
+            ))
+
         if media_type in ['tvshow', 'shows']:
-            self.builder.show_list_builder(list_items, no_paging=self.no_paging)
+            self.builder.show_list_builder(list_items, no_paging=self.no_paging, force_next_page=force_next_page)
         elif media_type in ['movie', 'movies']:
-            self.builder.movie_menu_builder(list_items, no_paging=self.no_paging)
+            self.builder.movie_menu_builder(list_items, no_paging=self.no_paging, force_next_page=force_next_page)
 
     def my_trakt_lists(self, media_type):
         self._create_list_menu(

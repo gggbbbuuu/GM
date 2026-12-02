@@ -159,7 +159,7 @@ class AllDebrid:
         auth_check = None
         tools.copy2clip(resp["pin"])
 
-        qr_image = tools.make_qr(resp["base_url"], "all_debrid_qr.png")
+        qr_image = tools.make_code_qr(resp.get("user_url") or resp["base_url"], "all_debrid_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 

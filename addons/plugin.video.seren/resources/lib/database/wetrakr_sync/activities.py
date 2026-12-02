@@ -9,6 +9,11 @@ NO_ACTIVITY = "2000-01-01T00:00:00.000Z"  # the stamp of an account with nothing
 WATCHED_KEYS = ("last_tracking_watched_at", "last_tracking_removed_at")  # a play added / a play removed (the only stamp an unwatch moves)
 PLAYBACK_KEYS = ("last_playback_at",)  # a resume point started, moved or finished
 RATINGS_KEYS = ("last_updated_at", "last_removed_at")  # a rating added / changed, a rating removed: the account-level `ratings` object
+# Plan to Watch membership (3.9.235): an add moves last_tracking_planning_at, but a removal, or a title leaving the list because it was watched, moves
+# only the watched / removed stamps (live-probed 2026-11-28), and a move to another list takes it off too
+PLANNING_KEYS = tuple(
+    f"last_tracking_{name}_at" for name in ("planning", "removed", "watched", "watching", "waiting", "dropped", "hold")
+)
 KINDS = ("movies", "shows", "episodes")
 PLAY_TIME_TIMEOUT = 4  # seconds for the one request made at play start (like Simkl's)
 OVERLAP = 1  # seconds an incremental read starts before the saved mark: an entry read twice is harmless (every write is idempotent), a gap is not
@@ -207,6 +212,13 @@ class WeTrakrSyncDatabase(wetrakr_sync.WeTrakrSyncDatabase):
                     self._update_activity_record("playback_at", playback_stamp)
                 except ActivitySyncFailure as e:
                     g.log(f"Failed to sync WeTrakr resume points: {e}", "error")
+            planning_stamp = newest_stamp(remote, PLANNING_KEYS)
+            if planning_stamp is not None and planning_stamp != self.activities.get("planning_at"):
+                try:
+                    self._sync_planning()
+                    self._update_activity_record("planning_at", planning_stamp)  # the stamp read BEFORE the lists were read
+                except ActivitySyncFailure as e:
+                    g.log(f"Failed to sync the WeTrakr Plan to Watch list: {e}", "error")
             if ratings_now is not None and ratings_now != self.activities.get("ratings_at"):
                 try:
                     ratings_count = self._sync_ratings(self.activities.get("ratings_at"))
@@ -226,6 +238,14 @@ class WeTrakrSyncDatabase(wetrakr_sync.WeTrakrSyncDatabase):
         return rows
 
     def _sync_watched(self, stamp):
+        """The read of the service (_sync_watched_remote), then the marks still waiting to be sent are shown as watched again (3.9.247)."""
+        result = self._sync_watched_remote(stamp)
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("wetrakr", self)
+        return result
+
+    def _sync_watched_remote(self, stamp):
         """Brings the watched marks up to date and returns (rows touched, the stamp to save). Incremental when a journal mark is saved (see
         _sync_watched_incremental); otherwise, or when that could not be done safely, the two lists are read in full (_sync_watched_full) and the
         stamp that read started from becomes the journal mark.
@@ -359,6 +379,14 @@ class WeTrakrSyncDatabase(wetrakr_sync.WeTrakrSyncDatabase):
             raise ActivitySyncFailure(e) from e
 
     def _sync_ratings(self, stored):
+        """The read of the ratings (_sync_ratings_remote), then the ratings still waiting to be sent are shown again (3.9.249)."""
+        result = self._sync_ratings_remote(stored)
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("wetrakr", self)
+        return result
+
+    def _sync_ratings_remote(self, stored):
         """GET /sync/ratings/all (compact, every page): movies, shows, seasons and episodes in one list. With a stored stamp only the ratings
         changed since it are read (from_date = the stored stamp - 1 s; a removed one comes back with status 'removed' and no rating); with none
         (first read, force sync, clear, rebuild) the whole list replaces the table, only once every page was read. A failed read keeps the rows
@@ -390,6 +418,31 @@ class WeTrakrSyncDatabase(wetrakr_sync.WeTrakrSyncDatabase):
                 )
             g.log(f"WeTrakrSync: ratings - {len(changed)} rated, read in full", "info")
             return len(changed)
+        except ActivitySyncFailure:
+            raise
+        except Exception as e:
+            raise ActivitySyncFailure(e) from e
+
+    def _sync_planning(self):
+        """The read of the list (_sync_planning_remote), then the adds still waiting to be sent are on it again (3.9.250)."""
+        self._sync_planning_remote()
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("wetrakr", self)
+
+    def _sync_planning_remote(self):
+        """GET /sync/tracking/planning/movies and /shows (compact, every page): a full replace, only once both were read completely"""
+        try:
+            rows = set()
+            for media_type in ("movie", "show"):
+                for row in self._read(f"/sync/tracking/planning/{media_type}s"):
+                    tmdb_id = _int((row.get("ids") or {}).get("tmdb"))
+                    if tmdb_id:
+                        rows.add((media_type, tmdb_id))
+            self.execute_sql("DELETE FROM planning")
+            if rows:
+                self.execute_sql("INSERT OR REPLACE INTO planning(media_type, tmdb_id) VALUES(?, ?)", list(rows))
+            g.log(f"WeTrakrSync: Plan to Watch - {len(rows)} titles", "info")
         except ActivitySyncFailure:
             raise
         except Exception as e:

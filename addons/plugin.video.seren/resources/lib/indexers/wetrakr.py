@@ -9,6 +9,7 @@ import xbmcgui
 from resources.lib.common import tools
 from resources.lib.modules.exceptions import LockTimeout
 from resources.lib.modules.global_lock import GlobalLock
+from resources.lib.modules import api_limit
 from resources.lib.modules.globals import g
 
 # WeTrakr hands its app key (client ID) to the developer of each app. This one belongs to Minh's WeTrakr developer app (the same one
@@ -25,9 +26,6 @@ LIST_PAGE_LIMIT = 5000  # rows per compact page (WeTrakr's maximum)
 LIST_MAX_PAGES = 40  # backstop for the cursor loop
 JOURNAL_PAGE_LIMIT = 1000  # entries per journal page (WeTrakr's maximum)
 JOURNAL_MAX_PAGES = 3  # a journal longer than this is not worth reading: the sync falls back to reading the lists in full
-DEFAULT_BACKOFF = 60  # seconds without requests after HTTP 429 when the answer carries no Retry-After
-MAX_BACKOFF = 86400  # a longer Retry-After is cut to a day (the longest WeTrakr quota)
-BLOCKED_UNTIL_KEY = "wetrakr.blockedUntil"  # runtime setting: epoch seconds until which an HTTP 429 asks every Seren process for silence
 SIGNED_OUT_NOTICE = "Seren.WeTrakr.SignedOutNotice"  # runtime setting: the "authorize again" notice is shown once per Kodi session
 
 # Seren's own settings of this service
@@ -152,6 +150,7 @@ class WeTrakrAPI:
         """One HTTP request. Returns the Response (any status) or None when nothing could be sent or no answer came (network failure,
         or an HTTP 429 asked for silence a moment ago). backoff=False is for the sign-in polls, where 429 means slow_down."""
         if backoff and self._blocked():
+            self._save_limited(method, path, body, params, token)
             return None
         headers = {
             "Content-Type": "application/json",
@@ -170,18 +169,30 @@ class WeTrakrAPI:
             g.log(f"WeTrakr {method} {path}: request failed - {type(e).__name__}", "warning")
             return None
         g.log(f"WeTrakr {method} {path} -> {response.status_code}", "debug")
-        if backoff and response.status_code == 429:
-            wait = min(_to_int(response.headers.get("Retry-After"), DEFAULT_BACKOFF) or DEFAULT_BACKOFF, MAX_BACKOFF)
-            g.set_runtime_setting(BLOCKED_UNTIL_KEY, time.time() + wait)
-            g.log(f"WeTrakr {method} {path}: HTTP 429, no requests for {wait}s", "warning")
+        api_limit.observe(f"{BASE_URL}{path}", response, keep_short=True)  # a refused request counts against WeTrakr's quota too
+        if response.status_code == 429:
+            self._save_limited(method, path, body, params, token)
+        elif method == "POST" and body and 200 <= response.status_code < 300:
+            from resources.lib.modules import outbox  # a newer change reached WeTrakr: an older saved one must not follow it
+
+            outbox.went_out("wetrakr", method, f"{BASE_URL}{path}", body, params)
         return response
 
     @staticmethod
+    def _save_limited(method, path, body, params, token):
+        """A write that did not go out because of a request limit: a watched mark of one movie or episode is kept (modules/outbox.py)."""
+        if method != "POST" or not body:
+            return
+        from resources.lib.modules import outbox
+
+        url = f"{BASE_URL}{path}"
+        outbox.capture("wetrakr", method, url, body, params, account=outbox.account_from_headers({"Authorization": f"Bearer {token}"} if token else {}, url))
+
+    @staticmethod
     def _blocked():
-        """True while an HTTP 429 asks for silence. Shared by every Seren process (each sync, poll and menu runs on its own), and a
-        rejected request still counts against the account. A time further off than a day is ignored (a clock that moved)."""
-        until = g.get_float_runtime_setting(BLOCKED_UNTIL_KEY, 0.0) or 0.0
-        return 0 < until - time.time() <= MAX_BACKOFF
+        """True while an HTTP 429 asks for silence. Shared by every Seren process (each sync, poll and menu runs on its own) and kept
+        over a restart (modules/api_limit.py); a rejected request still counts against the account."""
+        return bool(api_limit.blocked_until("wetrakr"))
 
     @staticmethod
     def _json(response):
@@ -466,7 +477,13 @@ class WeTrakrAPI:
             if g.get_setting(STATUS_KEY, ""):
                 items.append(f"Sign-in:  {g.get_setting(STATUS_KEY)}")
             online = self.get_json("/sync/last_activities") is not None
-            items.append("Status:  Online" if online else "Status:  Offline (WeTrakr unreachable or the sign-in was rejected)")
+            paused = "" if online else api_limit.paused_text("wetrakr")
+            if online:
+                items.append("Status:  Online")
+            elif paused:
+                items.append(f"Status:  {paused}")
+            else:
+                items.append("Status:  Offline (WeTrakr unreachable or the sign-in was rejected)")
             xbmcgui.Dialog().select(title, items)
         except Exception as e:
             g.log(f"WeTrakr account_info_to_dialog error: {type(e).__name__}: {e}", "error")
@@ -511,7 +528,7 @@ class WeTrakrAPI:
         ID only, never a client secret.
         :return: None
         """
-        g.clear_runtime_setting(BLOCKED_UNTIL_KEY)  # signing in again (maybe with another app key) lifts a pause
+        api_limit.clear("wetrakr")  # signing in again (maybe with another app key) lifts a pause
         response = self._send("POST", "/oauth/device/code", {"client_id": self.client_id}, backoff=False)
         data = self._json(response)
         if response is None or response.status_code != 200 or not data.get("device_code"):

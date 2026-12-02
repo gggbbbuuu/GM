@@ -3,9 +3,20 @@ from resources.lib.modules.globals import g
 from resources.lib.common import maintenance
 
 
+def _new_install_defaults():
+    """New install only (no version saved yet): WeTrakr starts switched off, like the other watch services. An upgrade is never written to:
+    the switch keeps its settings.xml default (on), because a new default would also switch it off for everyone who never touched it."""
+    if g.get_setting("seren.version"):
+        return
+    g.set_setting("wetrakr.enabled", False)
+    g.log("New install: WeTrakr starts switched off", "info")
+
+
 def do_version_change():
     if g.get_setting("seren.version") == g.CLEAN_VERSION:
         return
+
+    _new_install_defaults()
 
     # Clear stale Python bytecode cache — prevents old .pyc from overriding new .py files
     try:

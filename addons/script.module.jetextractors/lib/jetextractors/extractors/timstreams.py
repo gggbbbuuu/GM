@@ -20,7 +20,7 @@ from ..util.timstreams_store import (
 
 class TimStreams(JetExtractor):
     def __init__(self) -> None:
-        self.domains = ["tim-streams.com","timst.top","timst.cfd", "timstreams.xyz", "epiembeds.online"]
+        self.domains = ["tim-streams.com","timst.top","timst.cfd", "timstreams.xyz", "epiembeds.online", "shoewiki.click"]
         self.name = "TimStreams"
         self.short_name = "TimStreams"
         self.base_url = f"https://{self.domains[0]}"
@@ -495,9 +495,24 @@ class TimStreams(JetExtractor):
             return None
 
         if not stream_url:
-            debug_log("[TimStreams] Could not decode stream URL from embed page", xbmc.LOGWARNING)
-            xbmc.log("[TimStreams] Could not decode stream URL from embed page", xbmc.LOGWARNING)
-            return None
+            # New embed format: the stream is behind an encrypted `/p/<tk>`
+            # blob keyed by the page's `<meta name="tk">` value (the obfuscated
+            # player fetches `https://tims-001.servehttp.com/p/<tk>` and
+            # XOR-decrypts it to the signed m3u8). The old obfuscated-JS decode
+            # returns nothing for these pages, so fall back to the tk blob.
+            from urllib.parse import urlparse as _urlparse
+            embed_origin = f"https://{_urlparse(address).netloc}/"
+            tk_match = re.search(r'<meta name="tk" content="([^"]+)"', html)
+            if tk_match:
+                blob_url = f"https://tims-001.servehttp.com/p/{tk_match.group(1)}"
+                decrypted = self._decrypt_embed_blob(blob_url, embed_origin)
+                if decrypted:
+                    debug_log(f"[TimStreams] Decrypted tk blob -> {decrypted}", xbmc.LOGINFO)
+                    stream_url = decrypted
+            if not stream_url:
+                debug_log("[TimStreams] Could not decode stream URL from embed page", xbmc.LOGWARNING)
+                xbmc.log("[TimStreams] Could not decode stream URL from embed page", xbmc.LOGWARNING)
+                return None
 
         # The decoded JS may hand back an encrypted /p/<hash> URL blob whose
         # plaintext is the real signed m3u8 URL — decrypt it (as the embed

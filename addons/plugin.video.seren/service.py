@@ -148,6 +148,15 @@ try:
     bridge_trigger = BridgeTrigger()
     bridge_trigger.start()
 
+    # Looks every 3 minutes (two small files, no network) whether a paused service may answer again or a saved change can go out
+    try:
+        from resources.lib.modules.limitWatch import LimitWatch
+
+        limit_watch = LimitWatch()
+        limit_watch.start()
+    except Exception as e:  # the watcher is an extra: the maintenance cycle still does the same work, only less often
+        g.log(f"LimitWatch not started: {e}", "warning")
+
     # The anime mappings (Fribb index, MAL dubs, AniDB titles) are refreshed here, in the service's own loop, once a day
     # (each download also skips itself when its data is fresh). Not in the start-up RunPlugin interpreter (it hung Kodi's
     # Python, 4.0.8) and not in a thread of this script: a thread left waiting on Seren's shared Monitor when g.deinit()
@@ -204,6 +213,11 @@ finally:
         bridge_trigger.join(5)
     except NameError:
         pass  # the service stopped before the trigger was started
+    try:
+        limit_watch.stop()
+        limit_watch.join(5)
+    except NameError:
+        pass  # the service stopped before the watcher was started
     xbmcgui.Window(10000).clearProperty('seren.service.ready')
     del monitor
     g.deinit()

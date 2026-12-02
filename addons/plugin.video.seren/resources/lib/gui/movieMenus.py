@@ -323,7 +323,7 @@ class Menus:
                 description=g.get_language_string(31064),
                 menu_item=g.create_icon_dict("list_trakt", g.ICONS_PATH),
             )
-        if g.get_setting('simkl.auth') and g.get_bool_setting('simkl.enabled'):
+        if g.simkl_signed_in() and g.get_bool_setting('simkl.enabled'):
             g.add_directory_item(
                 g.get_language_string(31109),
                 action="simklInProgressMovies",

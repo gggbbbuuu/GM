@@ -105,6 +105,33 @@ def make_qr(data, filename="qr.png"):
         return None
 
 
+def make_code_qr(data, filename):
+    """
+    Generates the QR code of a sign-in link that holds the code. The picture changes with every sign-in and Kodi keeps a
+    picture it has shown per file path, so the file name carries a checksum of the link (a new code is a new path) and the
+    pictures of earlier sign-ins are deleted.
+    :param data: The link to encode
+    :type data: str
+    :param filename: Base file name, e.g. trakt_qr.png (saved as trakt_qr_<checksum>.png)
+    :type filename: str
+    :return: Saved file path, or None on failure
+    :rtype: str or None
+    """
+    import glob
+    import zlib
+
+    base, ext = os.path.splitext(filename)
+    path = make_qr(data, f"{base}_{zlib.crc32(str(data).encode('utf-8')) & 0xFFFFFFFF:08x}{ext}")
+    if path:
+        try:
+            for old in glob.glob(os.path.join(os.path.dirname(path), f"{base}_????????{ext}")):
+                if old != path:
+                    os.remove(old)
+        except Exception as e:
+            log(f"Old QR pictures not removed, {type(e).__name__}", "debug")
+    return path
+
+
 def parse_datetime(string_date, date_only=True):
     """
     Attempts to pass over provided string and return a date or datetime object

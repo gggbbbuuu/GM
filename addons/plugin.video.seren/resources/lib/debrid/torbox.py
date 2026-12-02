@@ -184,7 +184,7 @@ class TorBox:
         token_ttl = max(token_ttl, 0)
 
         tools.copy2clip(user_code)
-        qr_image = tools.make_qr(verification_url, "torbox_qr.png")
+        qr_image = tools.make_code_qr(data.get("verification_url_complete") or verification_url, "torbox_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 

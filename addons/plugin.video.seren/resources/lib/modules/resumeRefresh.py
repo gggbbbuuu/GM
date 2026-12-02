@@ -91,7 +91,7 @@ def _enabled_services():
         services.append("trakt")
     if g.get_bool_setting("mdblist.enabled") and (g.get_setting("mdblist.auth") or g.get_setting("mdblist.apikey")):
         services.append("mdblist")
-    if g.get_setting("simkl.auth", "") and g.get_bool_setting("simkl.enabled", True):
+    if g.simkl_signed_in() and g.get_bool_setting("simkl.enabled", True):
         services.append("simkl")
     if g.get_setting("wetrakr.auth", "") and g.get_bool_setting("wetrakr.enabled", True):
         services.append("wetrakr")

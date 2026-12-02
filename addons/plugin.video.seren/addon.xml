@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.seren" version="4.0.19" name="Seren" provider-name="Nixgates">
+<addon id="plugin.video.seren" version="4.0.20" name="Seren" provider-name="Nixgates">
     <requires>
         <import addon="xbmc.addon" version="17.9.910" />
         <import addon="xbmc.python" version="3.0.0" />
@@ -21,6 +21,7 @@
         <description lang="en">Seren is a modular provider based, cloud service streaming software that is tightly
             interwoven with Trakt. Seren provides the freedom to view media from a single menu system from service
             providers of the users choosing. Please Note: This addon requires the use of a compatible cloud service.
+            Seren for Kodi uses Trakt but is not endorsed or certified by Trakt.
         </description>
         <platform>all</platform>
         <license>GNU GENERAL PUBLIC LICENSE. Version 3, 29 June 2007</license>
@@ -66,8 +67,8 @@
             <screenshot>resources/screenshots/screenshot-04.jpg</screenshot>
         </assets>
         <news>
-            Changelog 3.9.228
-            [FIX] Changelog wording only: the 3.9.227 entry no longer names TMDb Helper's version number. No code change.
+            Changelog 3.9.279
+[CHANGE] Trakt sign-in now uses the Production version of the Seren for Kodi Trakt app (the Development version only allows its owner and 16 invited people). A login made with the earlier app ids cannot refresh with the new one, so it is removed on the first start and Trakt shows signed out: sign in again once. The Seren for Kodi notice that Trakt requires is in the add-on description.
         </news>
     </extension>
 </addon>

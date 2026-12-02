@@ -239,6 +239,20 @@ def run_maintenance():
         account_premium_status_checks()
     except Exception as e:
         g.log(f"Failed to check account status: {e}", 'error')
+    try:
+        from resources.lib.indexers.limit_session import run_limit_probes
+
+        run_limit_probes()
+    except Exception as e:
+        g.log(f"Failed to check paused services: {e}", 'error')
+    try:
+        # changes saved while MDBList, Simkl or WeTrakr was paused go out as soon as that service answers again
+        from resources.lib.modules.outbox_send import send_saved
+
+        send_saved()
+    except Exception as e:
+        g.log(f"Failed to send saved changes: {e}", 'error')
+
     ProviderInstallManager()
     update_provider_packages()
     update_themes()

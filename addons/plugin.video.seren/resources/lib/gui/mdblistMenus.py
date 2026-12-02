@@ -8,6 +8,7 @@ import xbmcgui
 
 from resources.lib.common.thread_pool import ThreadPoolExecutor
 from resources.lib.modules.globals import g
+from resources.lib.modules import hide_watched_pages
 
 # MDBList's /lists/{listid}/items `sort` enum - key, display-string-id pairs, in the
 # order they're offered in the sort picker. Covers all 25 keys the API documents.
@@ -949,6 +950,37 @@ class Menus:
             if value:
                 query_params[key] = value
 
+        if hide_watched_pages.enabled():
+            # Hide Watched: the list is read from its start, page after page, until the page asked for is full of titles that are left
+            def _server_pages():
+                server_offset = 0
+                while True:
+                    try:
+                        reply = self.mdblist_api.get(f"lists/{list_id}/items", **{**query_params, "offset": server_offset})
+                        body = reply.json() if reply is not None and reply.ok else None
+                    except Exception as e:
+                        g.log(f"MDBList menus: failed to fetch list items for list {list_id}: {e}", "error")
+                        return
+                    if body is None:
+                        return
+                    raw = body.get("movies" if mdb_media_type == "movie" else "shows") or []
+                    yield [item["id"] for item in raw if item.get("id")]
+                    if not raw or reply.headers.get("X-Has-More", "").lower() != "true":
+                        return
+                    server_offset += self.page_limit
+
+            trakt_list, has_more = hide_watched_pages.page_unwatched(
+                _server_pages(), mdb_media_type, g.PAGE, self.page_limit, self._resolve
+            )
+            if not trakt_list:
+                g.cancel_directory()
+                return
+            if mdb_media_type == "movie":
+                self.list_builder.movie_menu_builder(trakt_list, hide_watched=False, force_next_page=has_more)
+            else:
+                self.list_builder.show_list_builder(trakt_list, hide_watched=False, force_next_page=has_more)
+            return
+
         try:
             api_response = self.mdblist_api.get(f"lists/{list_id}/items", **query_params)
         except Exception as e:
@@ -1263,8 +1295,13 @@ class Menus:
 
         page_start = (g.PAGE - 1) * self.page_limit
         page_end = g.PAGE * self.page_limit
-        has_more = len(tmdb_ids) > page_end
-        trakt_list = self._resolve(tmdb_ids[page_start:page_end], media_type)
+        if hide_watched_pages.enabled():
+            trakt_list, has_more = hide_watched_pages.page_unwatched(
+                hide_watched_pages.id_chunks(tmdb_ids, self.page_limit), media_type, g.PAGE, self.page_limit, self._resolve
+            )
+        else:
+            has_more = len(tmdb_ids) > page_end
+            trakt_list = self._resolve(tmdb_ids[page_start:page_end], media_type)
         if not trakt_list:
             g.cancel_directory()
             return
@@ -1273,7 +1310,7 @@ class Menus:
         # forces hide_watched=False - matched here per-type rather than picking one
         # convention, since that's what the existing sibling menus already do.
         if media_type == "movie":
-            self.list_builder.movie_menu_builder(trakt_list, force_next_page=has_more)
+            self.list_builder.movie_menu_builder(trakt_list, hide_watched=False, force_next_page=has_more)
         else:
             self.list_builder.show_list_builder(trakt_list, hide_watched=False, force_next_page=has_more)
 
@@ -1395,13 +1432,18 @@ class Menus:
 
         page_start = (g.PAGE - 1) * self.page_limit
         page_end = g.PAGE * self.page_limit
-        has_more = len(tmdb_ids) > page_end
-        trakt_list = self._resolve(tmdb_ids[page_start:page_end], media_type)
+        if hide_watched_pages.enabled():
+            trakt_list, has_more = hide_watched_pages.page_unwatched(
+                hide_watched_pages.id_chunks(tmdb_ids, self.page_limit), media_type, g.PAGE, self.page_limit, self._resolve
+            )
+        else:
+            has_more = len(tmdb_ids) > page_end
+            trakt_list = self._resolve(tmdb_ids[page_start:page_end], media_type)
         if not trakt_list:
             g.cancel_directory()
             return
         if media_type == "movie":
-            self.list_builder.movie_menu_builder(trakt_list, force_next_page=has_more)
+            self.list_builder.movie_menu_builder(trakt_list, hide_watched=False, force_next_page=has_more)
         else:
             self.list_builder.show_list_builder(trakt_list, hide_watched=False, force_next_page=has_more)
 

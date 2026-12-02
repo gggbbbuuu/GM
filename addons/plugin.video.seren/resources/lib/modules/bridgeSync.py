@@ -183,7 +183,7 @@ _JOURNAL_FILE = "bridge_removals.jsonl"  # addon_data: one line per removal the 
 _JOURNAL_LINES = 2000
 _OLD_ACTIVITY_STAMP = "2000-01-01T00:00:00"  # older than any Trakt activity, but not Seren's base date (see _trakt_force_refresh)
 _REMOVE_CONFIRM_SECONDS = 180  # an item must have been missing this long, as well as on two runs: runs can now follow each other within a minute (bridgeTrigger.py)
-_REMOVALS_DEFAULT = 2  # setting crosssync.removals: 0 off, 1 log only, 2 watchlist + collection, 3 also watched history
+_REMOVALS_DEFAULT = 1  # setting crosssync.removals: 0 off, 1 log only, 2 watchlist + collection, 3 also watched history
 _ANIME_DEFAULT = 1  # setting crosssync.anime: 0 off, 1 log only, 2 on - Simkl's anime episodes are carried to Trakt / MDBList
 _ANIME_SIMKL_DEFAULT = 1  # setting crosssync.animeSimkl: 0 off, 1 log only, 2 on - anime episodes watched on Trakt are sent to Simkl
 _ANIME_REMOVALS_DEFAULT = 1  # setting crosssync.animeRemovals: 0 off, 1 log only, 2 on - an anime episode un-watched on one service is un-watched on the others
@@ -239,6 +239,16 @@ def _wetrakr_resume_mode():
     except Exception:
         return _WETRAKR_DEFAULT
     return mode if 0 <= mode <= 2 else _WETRAKR_DEFAULT
+
+
+def _resume_mirror_mode():
+    """crosssync.resumeMirror (MDBList <-> Simkl resume points that Trakt does not hold, 3.9.231): 0 off, 1 log only, 2 on. Log only is the default (3.9.232) and
+    an unreadable value counts as Log only."""
+    try:
+        mode = int(g.get_int_setting("crosssync.resumeMirror", 1))
+    except Exception:
+        return 1
+    return mode if 0 <= mode <= 2 else 1
 
 
 def _wetrakr_lists_mode():
@@ -454,6 +464,19 @@ class _Bridge:
     # region Entry point
 
     def run(self):
+        # what a bridge run sends is never saved by the limit queue (modules/outbox.py): the run keeps its own snapshots and retries its pushes
+        from resources.lib.modules import outbox
+
+        with outbox.bridge_run():
+            return self._run()
+
+    def _run(self):
+        try:  # 3.9.248: the marks saved while a service was paused go out first (dated as the user made them), before the run reads the services
+            from resources.lib.modules.outbox_send import send_saved
+
+            send_saved()
+        except Exception as e:
+            g.log(f"bridgeSync: saved marks not sent first - {type(e).__name__}", "warning")
         g.log("bridgeSync: starting reconciliation", "info")
         self._run_started = self._utc_now()
         try:
@@ -2571,9 +2594,12 @@ class _Bridge:
 
         def simkl_get(kind, value):
             if kind == "search":
-                ok, data = self._simkl_get_ok("search/id", tmdb=value, type="show")
-            else:
-                ok, data = self._simkl_get_ok(f"tv/episodes/{value}", extended="full")
+                # 3.9.278: /search/id costs one request of the daily allowance and a pause holds it; /redirect costs none
+                from resources.lib.indexers.simkl import V2_CLIENT_ID
+                from resources.lib.modules.simkl_numbering import redirect_search
+
+                return redirect_search(value, V2_CLIENT_ID, "Seren")
+            ok, data = self._simkl_get_ok(f"tv/episodes/{value}", extended="full")
             return data if ok else None
 
         return season_lists(tmdb_id, seasons, simkl_get, tmdb_get)
@@ -3427,10 +3453,51 @@ class _Bridge:
             ]
         }
 
+    def _wetrakr_paused_rows(self, media):
+        """The paused rows (resume points) WeTrakr holds for movies / episodes: one read, or None when it failed (nothing is then deleted)."""
+        try:
+            ok, rows = self._api("wetrakr").get_list("/sync/tracking/playing/movies" if media == "movie" else "/sync/tracking/playing/episodes")
+        except Exception as e:  # pylint: disable=broad-except
+            g.log(f"bridgeSync: WeTrakr resume points not read - {type(e).__name__}", "info")
+            return None
+        return rows if ok else None
+
+    def _wetrakr_drop_paused(self, media, chunk, rows):
+        """Before the plays of these titles go: delete the paused row of each one that has it. WeTrakr's remove/all keeps a paused row, and the
+        In-Progress lists still show a title with one (live-probed 2026-11-29); deleted AFTER the plays, WeTrakr puts the show back on Watching.
+        rows = _wetrakr_paused_rows(media). Never raises (a title that keeps its row is only left in the list)."""
+        if not rows:
+            return
+        api = self._api("wetrakr")
+        try:
+            if media == "movie":
+                wanted = {int(v) for v in chunk.values()}
+            else:
+                wanted = set()
+                for key, show_id in chunk.items():
+                    _, season, number = key.split(":")
+                    wanted.add((int(show_id), int(season), int(number)))
+        except (TypeError, ValueError):
+            return
+        for row in rows:
+            try:
+                if media == "movie":
+                    tmdb = int((row.get("ids") or {}).get("tmdb"))
+                    if tmdb in wanted:
+                        api.user_request("DELETE", "/scrobble/playing", body={"movie": {"ids": {"tmdb": tmdb}}})
+                else:
+                    show, season, number = int((row.get("show_ids") or {}).get("tmdb")), int(row.get("season_number")), int(row.get("number"))
+                    if (show, season, number) in wanted:
+                        api.user_request("DELETE", "/scrobble/playing", body={"show": {"ids": {"tmdb": show}}, "episode": {"season": season, "number": number}})
+            except Exception as e:  # pylint: disable=broad-except
+                g.log(f"bridgeSync: WeTrakr resume point not deleted - {type(e).__name__}", "info")
+
     def _remove_wetrakr(self, media, items):
         """Takes every play of these titles off WeTrakr. Returns the keys the history no longer shows."""
         done = set()
+        paused = self._wetrakr_paused_rows(media)  # one read; each chunk drops its titles' paused rows BEFORE its plays go (3.9.242)
         for chunk in self._chunks(items, _WETRAKR_CHUNK):
+            self._wetrakr_drop_paused(media, chunk, paused)
             response = self._api("wetrakr").user_request("POST", "/sync/tracking/remove/all", body=self._wetrakr_remove_payload(media, chunk))
             code = getattr(response, "status_code", None)
             if code is None or not 200 <= code < 300:
@@ -3697,8 +3764,11 @@ class _Bridge:
                 for x in details.get("seasons") or []
                 if x.get("season_number") is not None
             }
-            found_ok, found = self._simkl_get_ok("search/id", tmdb=int(tmdb_id), type="show")
-            simkl_id = (((found[0] or {}).get("ids") or {}).get("simkl")) if found_ok and isinstance(found, list) and found else None
+            from resources.lib.indexers.simkl import V2_CLIENT_ID
+            from resources.lib.modules.simkl_numbering import redirect_search
+
+            found = redirect_search(int(tmdb_id), V2_CLIENT_ID, "Seren")  # 3.9.278: /redirect, not the counted /search/id
+            simkl_id = (((found[0] or {}).get("ids") or {}).get("simkl")) if isinstance(found, list) and found else None
             if not simkl_id:
                 return False
             eps_ok, episodes = self._simkl_get_ok(f"tv/episodes/{simkl_id}", extended="full")
@@ -3733,6 +3803,19 @@ class _Bridge:
             "episode": {"season": key[2], "number": key[3]},
         }
         return self._progress_row("episode", entry)
+
+    def _resume_mirror_pass(self, trakt_movies, trakt_eps):
+        """_mirror_resume under the setting crosssync.resumeMirror: 0 off (the mirror is not run: nothing is chosen, sent or logged), 1 log only (the log text says what would
+        be copied, nothing is sent and no point is chosen), 2 on. Returns what _mirror_resume returns."""
+        mode = _resume_mirror_mode()
+        if not mode:
+            self._mirror_chosen = set()
+            return [], [], ""
+        mirror_simkl, mirror_mdb, text = self._mirror_resume(trakt_movies, trakt_eps)
+        if mode == 1:
+            self._mirror_chosen = set()
+            return [], [], (text + " [log only: nothing sent]") if text else ""
+        return mirror_simkl, mirror_mdb, text
 
     def _mirror_resume(self, trakt_movies, trakt_eps):
         """MDBList <-> Simkl resume points that Trakt does not hold (the Trakt pass owns every point it holds, so nothing is
@@ -4028,7 +4111,7 @@ class _Bridge:
             trakt_movies = {int(r["key"]) for r in rows if r["media"] == "movie"}
             trakt_eps = {tuple(int(i) for i in r["key"].split(":")) for r in rows if r["media"] == "episode"}
             try:
-                mirror_simkl, mirror_mdb, text = self._mirror_resume(trakt_movies, trakt_eps)
+                mirror_simkl, mirror_mdb, text = self._resume_mirror_pass(trakt_movies, trakt_eps)
             except Exception as e:
                 mirror_simkl, mirror_mdb, text = [], [], ""
                 self._mirror_chosen = set()

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="context.seren" version="3.0.7" name="Seren - Global Context Menu Items" provider-name="Nixgates">
+<addon id="context.seren" version="3.0.8" name="Seren - Global Context Menu Items" provider-name="Nixgates">
     <requires>
         <import addon="xbmc.addon" version="17.9.910" />
         <import addon="xbmc.python" version="3.0.0" />
@@ -79,6 +79,9 @@
             <poster>resources/images/poster-seren-3.png</poster>
         </assets>
         <news>
+            Changelog 3.0.8
+            [FIX] "Simkl Manager" is shown again for a Simkl V2 sign-in. Since Seren 3.9.275 removed the old Simkl sign-in this item looked for the old token, so with only the new sign-in it never appeared. It now checks the new sign-in (the same test Seren uses). "MDBList Manager" is also shown for an MDBList sign-in made with the account login, not only with an API key.
+
             Changelog 3.0.7
             Added a fourth context-menu item, "WeTrakr Manager", after "Simkl Manager" - shown only when you are signed in to WeTrakr in Seren and WeTrakr is not switched off there (read from Seren's settings by the same background check as the other managers, every 30 seconds) AND its own toggle in this addon's settings is on. It opens Seren's WeTrakr manager (needs Seren 3.9.169 or later).
 

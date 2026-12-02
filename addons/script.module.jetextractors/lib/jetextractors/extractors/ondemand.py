@@ -275,7 +275,7 @@ class OnDemand(JetExtractor):
             return JetLink(
                 address=proxy_url,
                 name=name,
-                inputstream=JetInputstreamFFmpegDirect(manifest_type="hls", is_realtime_stream=True, stream_mode="live"),
+                inputstream=JetInputstreamAdaptive(manifest_type="hls", is_realtime_stream=True, stream_mode="live"),
             )
         except Exception as e:
             debug_log(f"[OnDemand] DLHD proxy failed for {name}: {e}", xbmc.LOGWARNING)
@@ -364,7 +364,7 @@ class OnDemand(JetExtractor):
             link_url = self._livetv_link_url(ch)
             items.append(JetItem(
                 title=ch.get("name", "Channel"),
-                league=f"Live TV - {country_label}",
+                league=f"TV LIVE- {country_label}",
                 links=[JetLink(link_url, links=True, name="Main")],
                 icon=ch.get("image"),
             ))
@@ -424,7 +424,7 @@ class OnDemand(JetExtractor):
                 return JetLink(
                     address=stream_url,
                     name=name,
-                    inputstream=JetInputstreamFFmpegDirect(manifest_type="hls", is_realtime_stream=True, stream_mode="live"),
+                    inputstream=JetInputstreamAdaptive(manifest_type="hls", is_realtime_stream=True, stream_mode="live"),
                 )
         except Exception as e:
             debug_log(f"[OnDemand] embedsportstop resolution failed for {name}: {e}", xbmc.LOGWARNING)

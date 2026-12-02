@@ -50,9 +50,10 @@ class PropertiesUpdater(xbmc.Monitor):
         if seren_setting == "trakt.auth":
             return bool(seren.getSetting("trakt.auth")) and seren.getSetting("trakt.enabled") != "false"
         if seren_setting == "mdblist.enabled":
-            return seren.getSetting("mdblist.enabled") == "true" and bool(seren.getSetting("mdblist.apikey"))
+            return seren.getSetting("mdblist.enabled") == "true" and bool(seren.getSetting("mdblist.auth") or seren.getSetting("mdblist.apikey"))
         if seren_setting == "simkl.auth":
-            return bool(seren.getSetting("simkl.auth")) and seren.getSetting("simkl.enabled") != "false"
+            # Seren 3.9.275 removed the old Simkl sign-in (simkl.auth): a login is now simkl.v2.auth or simkl.v2.refresh (Seren's own simkl_signed_in)
+            return bool(seren.getSetting("simkl.v2.auth") or seren.getSetting("simkl.v2.refresh")) and seren.getSetting("simkl.enabled") != "false"
         if seren_setting == "wetrakr.auth":
             return bool(seren.getSetting("wetrakr.auth")) and seren.getSetting("wetrakr.enabled") != "false"
         return False

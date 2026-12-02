@@ -70,6 +70,17 @@ schema = {
         "indices": [],
         "default_seed": [],
     },
+    "planning": {  # 3.9.235: the movies and shows on WeTrakr's Plan to Watch list (the manager offers Add or Remove from it)
+        "columns": collections.OrderedDict(
+            [
+                ("media_type", ["TEXT", "NOT NULL"]),  # 'movie' or 'show'
+                ("tmdb_id", ["INTEGER", "NOT NULL"]),
+            ]
+        ),
+        "table_constraints": ["PRIMARY KEY(media_type, tmdb_id)"],
+        "indices": [],
+        "default_seed": [],
+    },
     "activities": {
         "columns": collections.OrderedDict(
             [
@@ -78,6 +89,7 @@ schema = {
                 ("playback_at", ["TEXT", "NOT NULL", "DEFAULT ''"]),  # the same for the resume points
                 ("journal_at", ["TEXT", "NOT NULL", "DEFAULT ''"]),  # 3.9.177: how far the watched marks are up to date from the journal ('' = read the lists in full)
                 ("ratings_at", ["TEXT", "NOT NULL", "DEFAULT ''"]),  # 3.9.178: the account's ratings stamp when the ratings were last read ('' = read them in full)
+                ("planning_at", ["TEXT", "NOT NULL", "DEFAULT ''"]),  # 3.9.235: the same for the Plan to Watch list
             ]
         ),
         "table_constraints": ["UNIQUE(sync_id)"],
@@ -124,8 +136,24 @@ class WeTrakrSyncDatabase(Database):
         self.execute_sql("DELETE FROM episodes")
         self.execute_sql("DELETE FROM bookmarks")
         self.execute_sql("DELETE FROM ratings")
+        self.execute_sql("DELETE FROM planning")
         self.execute_sql("DELETE FROM activities")
         self.set_base_activities()
+
+    # region plan to watch
+    def is_planned(self, media_type, tmdb_id):
+        return bool(tmdb_id) and bool(
+            self.fetchone("SELECT 1 FROM planning WHERE media_type=? AND tmdb_id=?", (media_type, tmdb_id))
+        )
+
+    def set_planned(self, media_type, tmdb_id, planned):
+        """Write-through after one of our own writes; the sync that follows replaces the table with WeTrakr's own list"""
+        if not tmdb_id or media_type not in ("movie", "show"):
+            return
+        if planned:
+            self.execute_sql("INSERT OR REPLACE INTO planning(media_type, tmdb_id) VALUES(?, ?)", (media_type, tmdb_id))
+        else:
+            self.execute_sql("DELETE FROM planning WHERE media_type=? AND tmdb_id=?", (media_type, tmdb_id))
 
     # region watched marks
     def is_movie_watched(self, tmdb_id):
@@ -188,6 +216,11 @@ class WeTrakrSyncDatabase(Database):
         """Forget the saved ratings stamp only: the next sync reads the whole ratings list again (used when WeTrakr answered a rating write with
         'already', which does not say which value it holds, so the local copy is made to match it by a full read)"""
         self.execute_sql("UPDATE activities SET ratings_at=? WHERE sync_id=1", (EPOCH,))
+        self.refresh_activities()
+
+    def reset_planning_stamp(self):
+        """Forget the saved Plan to Watch stamp only: the next sync reads that list again"""
+        self.execute_sql("UPDATE activities SET planning_at='' WHERE sync_id=1")
         self.refresh_activities()
 
     def show_tmdb_of(self, wt_show_id):

@@ -1,3 +1,179 @@
+[B]3.9.279[/B]
+[CHANGE] Trakt sign-in now uses the Production version of the Seren for Kodi Trakt app (the Development version only allows its owner and 16 invited people). A login made with the earlier app ids (the deleted app, the Development app) cannot refresh with the new one, so it is removed on the first start and Trakt shows signed out: sign in again once. Your own Trakt app key, if you entered one in Seren's settings, is left alone.
+[CHANGE] The add-on description now carries the notice Trakt asks for: "Seren for Kodi uses Trakt but is not endorsed or certified by Trakt."
+
+[B]3.9.278[/B]
+[FIX] Mark as watched on a whole show (Simkl) now reaches a show that sits on Plan to Watch, On Hold or Dropped. Seren sent the show to Simkl in a form that Simkl accepted but ignored for those lists, so the show stayed unwatched there and Seren said it worked. It now sends Completed, the way TMDb Helper does. The same goes for a whole show marked watched on another service and copied to Simkl.
+[CHANGE] The check that Simkl numbers a show's seasons like TMDb (made before a season or episode change is copied to Simkl) now asks Simkl's free redirect for the show's id instead of its search. The search used one request of your daily Simkl allowance each time (500 a day on the free plan, shared by every app on the account) and was held while Simkl was paused.
+
+[B]3.9.277[/B]
+[CHANGE] Trakt sign-in moved to the new Trakt app registered for Seren (it has no client secret) and to Trakt's new login address (auth.trakt.tv, which Trakt requires from February 1, 2027). Trakt closed the shared app Seren used before, so sign in to Trakt again (Settings > Accounts > Trakt, or Account Manager > Trakt > Authorize). A login made with the old app cannot be refreshed.
+
+[B]3.9.276[/B]
+[CHANGE] The one Simkl title search that needs no sign-in (finding the anime id for a title) now uses Simkl's public redirect with Seren's own Simkl app, so nothing in Seren depends on the old shared Simkl id any more.
+
+[B]3.9.275[/B]
+[CHANGE] The old Simkl sign-in (AUTH V1) is gone: Seren uses only the new code sign-in (AUTH V2). If Simkl shows signed out after this update, sign in again with Authorize (or Account Manager > Simkl > Authorize V2). Once a V2 login exists the old Simkl token is erased from the settings.
+[CHANGE] The anime episode and ID lookups use Seren's own Simkl app instead of the shared old one (the one title search that needs no sign-in still uses the old id until Simkl ends it).
+
+[B]3.9.274[/B]
+[NEW] Simkl signs in with Simkl's new code sign-in (AUTH V2): Authorize shows a code and a QR that opens simkl.com/pin with the code filled in, using the Seren app registered on Simkl. The login is kept separately from an older Simkl login, which keeps working until you sign in again (Simkl is expected to end the old sign-in around April 2027).
+[NEW] The V2 access token lasts 7 days and Seren renews it by itself (about a day before it ends, or once after a refused request). A refused request no longer signs you out: only Simkl saying the refresh token is gone does, with a notice.
+[NEW] Account Manager can hand Seren its own V2 login (Manage Accounts > Simkl > Authorize V2).
+
+[B]3.9.273[/B]
+[NEW] The Trakt and Simkl account windows keep the rows they showed the last time they could be read (for the account signed in now) while the service is paused or unreachable, with the status and when they were read, as in TMDb Helper.
+[NEW] A list that comes up empty while a service is paused names the service and the time it should work again on its "No results" row.
+[FIX] The "Saved - it will be sent when MDBList answers again" message of the Unwatched seasons / episodes lists is left out when the pause's own "this change is saved" pop-up has just been shown, so the first saved pick of a pause no longer gets two messages.
+
+[B]3.9.272[/B]
+[NEW] A paused service is checked every 3 minutes, as in TMDb Helper (it used to be every 13 to 17 minutes): once its daily limit has reset, "working again" shows and the changes saved while it was paused go out within a few minutes. Nothing is started while there is nothing to do, and not while a video plays.
+[NEW] The Unwatched seasons / Unwatched episodes lists say "Saved - it will be sent when MDBList answers again" when MDBList is paused and the change was saved (TMDb Helper says the same).
+[FIX] A whole show marked watched on Simkl while Simkl is paused and saved is now checked against list changes made on Simkl since, before it is sent, the same way as the form TMDb Helper sends (whether Simkl also moves such a show off its list was not probed; the check is only to be safe).
+
+[B]3.9.271[/B]
+[FIX] When the Simkl sync cannot get an answer (daily limit reached, connection lost, or an error or unreadable reply from Simkl), the Kodi log gets short lines instead of a full error report. A real fault in the code still logs the full report.
+[FIX] Kodi log wording: with Save changes while a service is paused on, a saved list or rating change is no longer logged as "shown as watched", a saved status change is named by its status, and a menu change that was saved for later is no longer logged as failed.
+
+[B]3.9.270[/B]
+[FIX] When Trakt does not return the season list of a show (an error such as not found, for example for a removed show), Seren no longer stops with an error or saves that show with empty season and episode counts, in the Trakt sync and while browsing: it saves nothing for that show, writes one line in the Kodi log and carries on with the others. The show is asked for again later.
+
+[B]3.9.269[/B]
+[FIX] Fixed: after a background task failed, the next step that used the same group of workers could fail again with that old error, even when its own downloads were fine (in the Trakt sync, for example, show ratings and hidden movies after a failed show details download).
+
+[B]3.9.268[/B]
+[FIX] Also during the Trakt sync: when the connection fails while Seren fetches missing show and episode details, the Kodi log gets short lines instead of a full error report. Browsing is not changed.
+
+[B]3.9.267[/B]
+[FIX] When Seren's background Trakt sync cannot download something (a request limit, no connection, repeated server errors or an unreadable reply), it no longer writes a full error report in the Kodi log: it writes short log lines. The data on the device is kept and the download is tried again at the next sync, as before. Unexpected errors still get the report.
+
+[B]3.9.266[/B]
+[FIX] While MDBList is paused for its daily limit or cannot be reached, Seren's background sync no longer writes a full error report in the Kodi log when it cannot download your resume points: it writes short error lines. The resume points on the device are kept, as before.
+
+[B]3.9.265[/B]
+[FIX] Corrected notes for the change before this one (nothing works differently): when the Unwatched seasons or Unwatched episodes lists copy your picks to other services, a copy to MDBList or WeTrakr is saved while that service is paused, but a copy to Simkl is not saved: Simkl's season numbering has to be checked first, that check cannot be made while Simkl is paused, and so nothing is sent to Simkl. When the service whose list you picked from is the paused one, the pick is saved for that service and nothing is copied.
+
+[B]3.9.264[/B]
+[NEW] With Save changes while a service is paused on, a watched or unwatched mark that covers several items at once (Unwatched seasons / Unwatched episodes) is now also saved while MDBList, Simkl or WeTrakr is paused for its daily limit: each season or episode is saved on its own, checked and sent like a single one, each as its own request. All of them are saved or none: more than 50 at once, or one that cannot be saved, and nothing is kept (you are told). The picker no longer says failed when the change was saved. List and rating changes of several items are still not saved.
+
+[B]3.9.263[/B]
+[NEW] With Save changes while a service is paused on, marking ONE whole show or ONE whole season as watched or unwatched is now also saved while MDBList, Simkl or WeTrakr is paused for its daily limit, and sent when it answers again (before, it was not saved). It is sent as you marked it and dated when it is sent, not when you marked it, so episodes that aired in between are included in a watched mark, and the lists keep showing the old state until it has been sent. Changes you make to the same show afterwards are sent after it, in the order you made them. Before a saved unwatched mark is sent the service is asked again: on MDBList and WeTrakr it is not sent if anything was watched there since your action (WeTrakr also: moved to another list); on Simkl a season is not sent if one of its episodes was watched again, and a whole show (the removal also takes its list and rating there) is not sent if it was watched again or if any show on your account was watched, rated, moved to another list or removed from a list since. Marking a whole show watched on Simkl through its Completed list is not sent if any show was moved to Plan to Watch, Hold or Dropped since. Several shows, seasons or episodes in one go are still not saved.
+
+[B]3.9.262[/B]
+No change you can see in Seren: its Simkl status menu has no Remove from hold or Remove from dropped. The queue file Seren shares with TMDb Helper gained that support (TMDb Helper 7.5.86).
+
+[B]3.9.261[/B]
+[NEW] With Save changes while a service is paused on, adding or removing ONE movie or show on one of your own static MDBList lists is now also saved while MDBList is paused for its daily limit, and sent when it answers again. Because the lists cannot be read during a pause, the names and ids of your own lists are kept on the device each time the picker reads them, and the picker offers that copy while MDBList is paused (a list the picker has never read is not there, and a new list cannot be created during a pause). Before a saved removal is sent, your lists are read: if that list was changed on MDBList since your action the removal is not sent and you are told. A change for a list that no longer exists is dropped. Changes of several items are still not saved.
+
+[B]3.9.260[/B]
+[NEW] With Save changes while a service is paused on, marking ONE episode as unwatched on Simkl is now also saved while Simkl is paused for its daily limit, and sent when it answers again (before, only a Simkl movie was). Just before it is sent, the show is looked up on Simkl: if the episode was watched again there since your action it is left as it is, if it is no longer marked watched or cannot be found in the answer nothing is sent, and the unwatched mark is never sent for an episode that cannot be matched. Whole shows and seasons are still not saved.
+
+[B]3.9.259[/B]
+[NEW] The QR code of the sign-in for Trakt, Simkl, MDBList, Real-Debrid, AllDebrid, Premiumize, Debrid-Link and TorBox now opens the provider's page with the code already filled in, so scanning it needs no typing (Offcloud and WeTrakr already did). The address and the code stay on the screen. Each sign-in draws its QR picture under a new file name, because Kodi keeps a picture it has already shown per file name, and removes the pictures of earlier sign-ins.
+
+[B]3.9.258[/B]
+[NEW] With Save changes while a service is paused on, the resume point of ONE movie or episode (a pause, or a stop before the end) is also saved while MDBList, Simkl or WeTrakr is paused for its daily limit, and sent when it answers again. It is sent only if nothing was paused or watched on that service in the meantime: these checks cover the whole account, so a pause of another title there also stops it, and the title is then simply not sent. A title with a saved watched or unwatched mark keeps no saved resume point, and at most 50 are kept per service. Kodi keeps its own resume point either way.
+
+[B]3.9.257[/B]
+[NEW] With Save changes while a service is paused on, more changes are saved while MDBList, Simkl or WeTrakr is paused for its daily limit and sent when it answers again: marking ONE movie as unwatched on Simkl, ONE movie or episode as unwatched on WeTrakr, removing a rating, removing ONE movie or show from the MDBList watchlist or collection or from Plan to Watch on Simkl and WeTrakr, putting ONE title on Hold, Dropped or Watching on Simkl (the word Simkl accepts for your login is kept), Hold or Dropped on WeTrakr, and Drop show on MDBList. Before an unwatched mark, a removal from the MDBList watchlist or collection or from Plan to Watch on Simkl, or a list change on Simkl is sent, the service is asked again: a title that was watched or moved to another list there in the meantime is not touched and you are told. Removed ratings, Hold or Dropped on WeTrakr, WeTrakr Plan to Watch removals and Drop show on MDBList are sent without that check. Whole shows and seasons, several titles at once, Simkl episodes, custom MDBList lists and taking a title off Hold or Dropped are still not saved.
+
+[B]3.9.256[/B]
+[NEW] While MDBList is paused for its daily limit and Save changes while a service is paused is on, marking ONE movie or episode as unwatched is saved and sent when MDBList answers again, unless something was watched on MDBList in the meantime.
+
+[B]3.9.255[/B]
+[FIX] Fixed: the Trakt sync stopped with an unhandled error when Trakt could not be reached or kept answering with a server error. It now ends as a failed sync, and Force sync of all services goes on to the other services.
+
+[B]3.9.254[/B]
+[FIX] Fixed (setting "Save changes while a service is paused"): on WeTrakr, when a movie is played to the end, an older saved Plan to Watch add of it is dropped, so it is not put back on Plan to Watch afterwards.
+
+[B]3.9.253[/B]
+[FIX] Fixed: after a request-limit pause that the add-on never saw end (for example Kodi was closed), the next daily limit showed no notice. A limit reached more than an hour after an earlier pause ran out now gets its own notice.
+[FIX] Fixed (setting "Save changes while a service is paused"): an older saved change is no longer sent over a later one in these cases: one request that marks several titles watched (as Cross-Service Sync sends them); on Simkl, a movie moved to Plan to Watch, On Hold or Dropped after it was saved as watched; on Simkl and WeTrakr, a movie marked watched after a Plan to Watch add was saved.
+
+[B]3.9.252[/B]
+[FIX] Fixed (setting "Save changes while a service is paused"): a service or connection that stays down no longer loses saved changes after a few tries: a change is dropped only after it has kept failing for more than a day, tries are spaced out, and the notice says it could not be sent. Two sends running at the same time no longer send the same changes twice. A newer change saved while an older one of the same title is being sent is no longer lost. When a newer change of a title reaches the service, the older saved one is dropped instead of being sent afterwards. If the file of saved changes cannot be read or written for a moment, waiting changes are no longer erased and a change that was not stored is no longer reported as saved.
+[FIX] Fixed: when Trakt or Simkl answered with a server error (503 or 413) that asked for a long wait, Seren slept that long before each of four retries, which could freeze the action for hours. Each wait is now 15 seconds at most.
+
+[B]3.9.251[/B]
+[FIX] Fixed (setting "Save changes while a service is paused"): for 30 seconds after one change was saved, a later change that was not saved could end without any failed message. A paused Simkl play of an anime title no longer adds a notice about whole shows not being saved.
+
+[B]3.9.250[/B]
+[FIX] Adding a movie or show to the watchlist (MDBList watchlist, Simkl or WeTrakr Plan to Watch) or to the MDBList collection while that service is paused is now saved too (setting "Save changes while a service is paused") and sent when the service answers again. Removals are not saved; while the service is paused, removing a title or moving it to another list cancels its saved add. Before a saved Plan to Watch add is sent to Simkl or WeTrakr the title is looked up: if it is on another list by then it is not sent and you are told. The setting help text now also names ratings. The MDBList and WeTrakr menu entries show the saved add in the meantime.
+
+[B]3.9.249[/B]
+[FIX] A rating (of a movie, a show, a season or an episode) made while MDBList, Simkl or WeTrakr is paused is now saved too (setting "Save changes while a service is paused") and sent when the service answers again; WeTrakr shows it as your rating in the meantime. Removing a rating, or rating several titles at once, is not saved. A saved rating no longer ends in a failed message.
+
+[B]3.9.248[/B]
+[FIX] A run of Cross-Service Sync now sends the changes that were saved while a service was paused (setting "Save changes while a service is paused") first, before it reads the services, so each goes out dated as you made it and the run then finds it there.
+
+[B]3.9.247[/B]
+[NEW] A change that was saved while a service is paused (setting "Save changes while a service is paused") now also shows as watched in your lists until it has been sent: it is written into the local copy of the service when it is saved and again after every read that rewrote it, only for the account that is signed in now. A change that is dropped without being sent makes the next read put the copy right. Simkl: only where Seren already lists the movie (no episode rows).
+
+[B]3.9.246[/B]
+[FIX] Fixed: when a change was saved for later (the new setting "Save changes while a service is paused"), the "Mark as watched failed" message no longer appears next to the "saved" notice. A change that was not saved still shows it.
+
+[B]3.9.245[/B]
+[NEW] Save changes while a service is paused (new setting in Settings > Request limits, off by default). When MDBList, Simkl or WeTrakr has stopped taking requests for the day, a movie or episode you mark as watched, or finish playing, is saved on this device and sent with the date you watched it as soon as the service answers again (checked about every 15 minutes). You are told once when a change is saved and once when they are sent. Whole shows, whole seasons and removals are not saved (you are told). A saved change is dropped after 7 days or if another account was signed in meanwhile, and nothing is saved when the signed-in account cannot be identified. Cross-Service Sync copies are not saved: that sync retries them itself.
+
+[B]3.9.244[/B]
+[FIX] The WeTrakr account window now shows the same "Paused until ... (daily limit reached / too many requests)" line as the other services, instead of an older message that always said "too many requests".
+[FIX] Request-limit pop-ups now show Seren's icon.
+
+[B]3.9.243[/B]
+[NEW] A request limit (Trakt, MDBList, Simkl, WeTrakr) now gives one notice with the time it should work again, instead of a pop-up on each refused request. While a daily or long limit lasts, nothing more is sent to that service, also after a Kodi restart; one more notice says when it works again. MDBList and WeTrakr also warn once when a tenth of the daily allowance is left. The account windows show "Paused until ...". Changes you make during a pause are not saved for later yet.
+[FIX] A daily limit could leave a Trakt or Simkl request waiting for hours: the full wait the service asked for was slept through before each of four retries. Only waits of a few seconds are retried now.
+[FIX] Help texts now name WeTrakr where it applies, among them Cross-Service Sync, its anime settings and the sign-out notification setting.
+
+[B]3.9.242[/B]
+[FIX] When the Cross-Service Sync copies a removed movie or episode into WeTrakr, it now also deletes the resume point WeTrakr keeps for it, before the plays go. WeTrakr takes the plays away but keeps that paused row, so a title removed on Trakt, MDBList or Simkl could stay in the WeTrakr In Progress lists. One extra list read per removal run, plus one delete per resume point.
+
+[B]3.9.241[/B]
+[FIX] Mark Unwatched on a WeTrakr show or season, and the same mark copied to WeTrakr from the Trakt, MDBList or Simkl menu or from the Unwatched Seasons / Episodes pickers, now also deletes the resume points of the episodes inside it. WeTrakr takes the watched plays away but keeps those paused rows, so a show you had unwatched could stay in the WeTrakr In Progress lists (3.9.240 did this for a single movie or episode only).
+
+[B]3.9.240[/B]
+[FIX] On an episode, the Trakt and MDBList menus no longer offer Unwatched Seasons, only Unwatched Episodes. A show and a season keep both.
+[FIX] A TV show you have only partly watched now offers Mark Watched and Mark Unwatched together on Trakt, MDBList and Simkl (it offered only Mark Watched, so the whole show could not be marked unwatched in one step). Seasons are unchanged.
+[FIX] Mark Unwatched on a WeTrakr movie or episode, and the same mark copied to WeTrakr from the Trakt, MDBList or Simkl menu, now also deletes the resume point WeTrakr keeps for it. WeTrakr takes the watched plays away but leaves that paused row, so a show you had unwatched could stay in the WeTrakr In Progress lists.
+
+[B]3.9.239[/B]
+[FIX] A failed Trakt write no longer shows 'done': Add to / Remove from Watchlist, Collection and Favorites now check Trakt's answer. On a failure you get 'Failed to update status', the local copy is left alone and nothing is mirrored to MDBList, Simkl or WeTrakr (before, all three happened whatever Trakt answered).
+
+[B]3.9.238[/B]
+[FIX] Hide Watched now also hides watched titles in your MDBList lists (custom lists, Watchlist, Collection), Simkl Plan to Watch and WeTrakr Plan to Watch, and the pages are cut after the watched titles are hidden: pages are full and Next Page appears only when more titles are left. Watched means watched on Trakt's local data, the same as the checkmarks, so with Cross-Service Sync off a title watched only on MDBList, Simkl or WeTrakr is not hidden. Watched, Completed, Dropped and history lists are unchanged, and with Hide Watched off nothing changes.
+
+[B]3.9.237[/B]
+[FIX] Trakt custom lists: with Hide Watched on, a page of 20 titles lost its watched ones after the page was cut, so a long list showed a short first page (9 titles) and no Next Page entry, and the rest of the list could not be opened. Watched titles are now left out before the list is cut into pages, so pages are full and Next Page appears only when there are more titles (a last page that was exactly full used to offer an empty next page).
+[FIX] The add-on information screen showed the changelog only up to 3.9.204; it now shows every version.
+
+[B]3.9.236[/B]
+[FIX] MDBList Manager > Drop Show now redraws the open list.
+[FIX] on page 2 and later of a Trakt custom list, Favorites or My Lists, a change you made in the Trakt Manager is no longer hidden by the saved copy of the list.
+[FIX] Trakt Manager > Clear Progress no longer does nothing, with no message, when Trakt has no saved progress: Seren's own resume point is removed and the list is redrawn. It also says so when Trakt's saved progress cannot be read.
+
+[B]3.9.235[/B]
+[NEW] the WeTrakr manager on a movie or a show now has Add to Plan to Watch / Remove from Plan to Watch; only the one that applies is shown. Before a title is moved off another WeTrakr list Seren asks. With the Cross-Service Sync WeTrakr menu and watchlist options on, the change is also sent to the Trakt and MDBList watchlists, and an add to Simkl Plan to Watch.
+[CHANGE] the local copy of your WeTrakr data has a new part for Plan to Watch, so it is built again and read once from WeTrakr after this update.
+
+[B]3.9.234[/B]
+[NEW] the WeTrakr manager on a movie now has Drop Movie. The movie goes to WeTrakr's Dropped list; if it was watched, its watch history stays. The WeTrakr Dropped Movies list starts with a Restore Dropped Movies entry.
+[CHANGE] when WeTrakr answers "too many requests", the WeTrakr account window now says that requests are paused and until what time, instead of only Offline.
+[FIX] the description of Rebuild sync database now names WeTrakr too.
+
+[B]3.9.233[/B]
+[CHANGE] on a new install WeTrakr starts switched off, like Trakt, MDBList, Simkl, Orion, Easynews and the Local/NAS file scraper. An upgraded install is not changed.
+
+[B]3.9.232[/B]
+[CHANGE] new defaults for Cross-Service Sync, for a new install and for any option you never changed: "Run when something changes" is Off (it was On), "Removals" is Log only (it was Watchlist and collection), and "MDBList and Simkl resume points" is Log only (it was On). Values you already chose are kept. Log only writes what would be done to the log and changes nothing on the other services.
+
+[B]3.9.231[/B]
+[NEW] Cross-Service Sync has a new option, MDBList and Simkl resume points (Off, Log only, On; On is the default, so nothing changes until you turn it off). It controls only the copying of resume points between MDBList and Simkl that Trakt does not hold. Before this the only way to stop it was to turn the whole Cross-Service Sync off. Off also stops a point you deleted on one service from being copied back from the other at the next start. Log only writes what would be copied and sends nothing.
+
+[B]3.9.230[/B]
+[FIX] MDBList and Simkl managers: Mark as Watched / Unwatched now redraws the open list (before, the episode stayed on screen until you left and came back; the MDBList manager redrew only after clearing a resume point). [FIX] Trakt manager: Add / Remove Show to / from Collection on a season now also reaches the MDBList collection and the WeTrakr library (it changed only Trakt).
+
+[B]3.9.229[/B]
+[FIX] WeTrakr manager: Set as Watched / Set as Unwatched now copies the mark to Trakt, MDBList and Simkl right away. It used to wait behind the list refresh, which holds for up to 2 minutes while you are inside a plugin list, so the copy arrived about 2 minutes late and was lost if Kodi was closed or you left in that time. The Trakt, MDBList and Simkl managers already worked in this order. A failed copy no longer skips the refresh.
+
 [B]3.9.228[/B]
 [FIX] Changelog wording only: the 3.9.227 entry no longer names TMDb Helper's version number. No code change.
 

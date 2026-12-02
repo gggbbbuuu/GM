@@ -43,7 +43,7 @@ class SimklSyncDatabase(simkl_sync.SimklSyncDatabase):
 
     def sync_activities(self):
         with GlobalLock("simkl.sync"):
-            if not g.get_bool_setting("simkl.enabled") or not g.get_setting("simkl.auth"):
+            if not g.get_bool_setting("simkl.enabled") or not g.simkl_signed_in():
                 g.log("SimklSync: Simkl disabled or no auth present, no sync will occur", "warning")
                 return
 
@@ -215,6 +215,14 @@ class SimklSyncDatabase(simkl_sync.SimklSyncDatabase):
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=widgetRefresh&playing=False")')
 
     def _sync_movies(self):
+        """The read of the service (_sync_movies_remote), then the marks still waiting to be sent are shown as watched again (3.9.247)."""
+        result = self._sync_movies_remote()
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("simkl", self)
+        return result
+
+    def _sync_movies_remote(self):
         """Pulls GET /sync/all-items/movies/completed. date_from is omitted only on the
         very first sync (simkl.apib's two-phase model: initial full pull, then
         activities-checked deltas) - every later call must pass it or risk the client_id

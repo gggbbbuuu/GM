@@ -149,6 +149,9 @@ class MDBListSyncDatabase(mdblist_sync.MDBListSyncDatabase):
                     if tmdb_id is not None:
                         items.append((media_type, int(tmdb_id)))
             store.replace_kind("collection", items)
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("mdblist", self)  # the adds still waiting to be sent stay on the lists (3.9.250)
 
     @staticmethod
     def _membership_page_incomplete(kind, response):
@@ -161,6 +164,14 @@ class MDBListSyncDatabase(mdblist_sync.MDBListSyncDatabase):
         return False
 
     def _sync_watched(self):
+        """The read of the service (_sync_watched_remote), then the marks still waiting to be sent are shown as watched again (3.9.247)."""
+        result = self._sync_watched_remote()
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("mdblist", self)
+        return result
+
+    def _sync_watched_remote(self):
         """Pulls GET /sync/watched (offset/limit-paginated per mdblist.apib - the
         response's pagination object has no cursor/next_cursor field, only
         offset/limit/has_more; a prior version of this method assumed a cursor
@@ -345,6 +356,8 @@ class MDBListSyncDatabase(mdblist_sync.MDBListSyncDatabase):
                     rows,
                 )
             return len(rows)
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 

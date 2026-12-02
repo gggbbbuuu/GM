@@ -155,7 +155,14 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
             g.log("Activities endpoint called too frequently, skipping sync", 'info')
             return None
         else:
-            remote_activities = self.trakt_api.get_json("sync/last_activities")
+            import requests
+
+            try:
+                remote_activities = self.trakt_api.get_json("sync/last_activities")
+            except requests.exceptions.RequestException:
+                # Already logged and shown (trakt_guard_response; for a request limit, its own notice). Until 3.9.255 this left the sync as an unhandled error (a
+                # RetryError after repeated 502s, or no connection), which also stopped "force all sync" before the other services.
+                return None
             self._update_last_activities_call()
             return remote_activities
 
@@ -241,24 +248,52 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
             self.progress_dialog = xbmcgui.DialogProgressBG()
             self.progress_dialog.create(f"{g.ADDON_NAME}Sync", "Seren: Trakt Sync")
 
+    def _mill_if_needed(self, list_to_update, queue_wrapper=None, mill_episodes=True):
+        """The fetch of missing show and episode details, as a sync step: a request that raises (no connection, repeated server errors or
+        a request limit, already logged by trakt_guard_response or announced by modules/api_limit.py) fails the step like any other read,
+        without an error report. Only this sync class does this; browsing uses the base method."""
+        import requests
+
+        self.mill_task_queue.logged_errors = (requests.exceptions.RequestException,)
+        try:
+            return super()._mill_if_needed(list_to_update, queue_wrapper, mill_episodes)
+        except requests.exceptions.RequestException:
+            pass
+        raise ActivitySyncFailure("Trakt show details could not be read")
+
     def _sync_movie_bookmarks(self):
         try:
             self._sync_bookmarks("movies")
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
     def _sync_show_bookmarks(self):
         try:
             self._sync_bookmarks("episodes")
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
+
+    def _pages_or_none(self, url, **params):
+        """get_all_pages_json_complete, with None also for a request that raised: no connection, repeated server errors or a request limit
+        (already logged by trakt_guard_response or announced by modules/api_limit.py). The caller raises its ActivitySyncFailure from
+        outside any except block, so the log gets its message and not an error report."""
+        import requests
+
+        try:
+            return self.trakt_api.get_all_pages_json_complete(url, **params)
+        except requests.exceptions.RequestException:
+            return None
 
     def _read_all_pages(self, url, **params):
         """Every page of a paged Trakt list as one flat list. Raises ActivitySyncFailure when any page could not be read (no answer, an
         error status such as 429, a body that is not JSON): get_all_pages_json just stops on a failed page, and the pulls below reset
         flags or tables before refilling them, so a failed or partial read wiped local data and the sync cursor moved on. Call it BEFORE
         resetting anything; a 200 with an empty list is a real answer and comes back as []."""
-        pages = self.trakt_api.get_all_pages_json_complete(url, ignore_cache=True, **params)
+        pages = self._pages_or_none(url, ignore_cache=True, **params)
         if pages is None:
             raise ActivitySyncFailure(f"Trakt {url.strip('/')} could not be read completely")
         return list(itertools.chain.from_iterable(pages))
@@ -287,6 +322,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                     for i in value
                 ),
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -304,8 +341,13 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
         Smart/dynamic Trakt lists don't need filtering here the way MDBList's do -
         Trakt has no dynamic-list field on users/me/lists; Smart Lists live entirely on
         a separate endpoint this addon never calls (confirmed prior session)."""
+        import requests
+
         try:
-            my_lists = self.trakt_api.get_json("users/me/lists")
+            try:
+                my_lists = self.trakt_api.get_json("users/me/lists")
+            except requests.exceptions.RequestException:
+                my_lists = None
             if my_lists is None:
                 # None means the fetch itself failed (connection error, non-ok
                 # status, unparseable body - see TraktAPI.get_json). Must not
@@ -363,6 +405,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                     """,
                 ]
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -381,6 +425,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                     """,
                 ]
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -397,6 +443,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 WHERE trakt_id IN ({','.join(str(i.get('trakt_id')) for i in trakt_watchlist)})
                 """
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -413,6 +461,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 WHERE trakt_id IN ({','.join(str(i.get('trakt_id')) for i in trakt_watchlist)})
                 """
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -429,6 +479,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 WHERE trakt_id IN ({','.join(str(i.get('trakt_id')) for i in trakt_favorites)})
                 """
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -445,6 +497,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 WHERE trakt_id IN ({','.join(str(i.get('trakt_id')) for i in trakt_favorites)})
                 """
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -482,6 +536,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                         """,
                     ]
                 )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -555,6 +611,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                     """
                 )
             )
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -622,6 +680,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 )
             )
 
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
 
@@ -731,6 +791,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                     ]
                 )
 
+        except ActivitySyncFailure:
+            raise
         except Exception as e:
             raise ActivitySyncFailure(e)
 
@@ -768,7 +830,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
         # Read every page BEFORE touching the table: a page that fails (no answer, 429, error status) used to end the loop quietly
         # after the DELETE, leaving the table empty or partial and the sync cursor moved on. Now it raises, so the table is kept and the
         # activity is tried again at the next sync. An account with no resume points answers 200 [] and still clears the table.
-        pages = self.trakt_api.get_all_pages_json_complete(
+        pages = self._pages_or_none(
             f"sync/playback/{bookmark_type}", extended="full", timeout=60, limit=50, ignore_cache=True
         )
         if pages is None:

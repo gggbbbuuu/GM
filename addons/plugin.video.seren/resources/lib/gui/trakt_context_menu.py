@@ -6,6 +6,15 @@ import xbmcgui
 from resources.lib.modules.globals import g
 
 
+def _write_log(service, what, response):
+    """The log line of a menu change the service did not take: a change saved for later is not called failed (3.9.271)."""
+    from resources.lib.modules import outbox
+
+    if outbox.saved_recently(service):
+        return f"Not sent yet, saved for later: {what}"
+    return f"Failed to {what}\nResponse: {response}"
+
+
 class TraktContextMenu:
     """
     Handles manual user interactions to the Trakt API
@@ -126,6 +135,7 @@ class TraktContextMenu:
             from resources.lib.database.mdblist_sync import MDBListSyncDatabase
 
             info = item_information["info"]
+            partly_watched_show = False
             if item_type in ("movie", "episode"):
                 if item_type == "movie":
                     watched = MDBListSyncDatabase().is_movie_watched(info.get("tmdb_id"))
@@ -142,7 +152,11 @@ class TraktContextMenu:
                 else:
                     watched_count = MDBListSyncDatabase().get_watched_episode_count(info.get("tmdb_id"))
                 watched = total > 0 and watched_count >= total
+                partly_watched_show = item_type == "tvshow" and total > 0 and 0 < watched_count < total
             self.dialog_list.append(g.get_language_string(30955 if watched else 30954))
+            if partly_watched_show:
+                # a show with only some episodes watched can also be marked unwatched as a whole (GitHub issue #15)
+                self.dialog_list.append(g.get_language_string(30955))
             self._handle_unwatched_pickers("mdblist", item_information, item_type)
 
             # Collection and Watchlist (3.9.134), placed after the watched toggle like Trakt's own order (watched, collected,
@@ -251,7 +265,7 @@ class TraktContextMenu:
                         "info_key": "info",
                     }
 
-        if scope == "simkl" and g.get_setting("simkl.auth") and g.get_bool_setting("simkl.enabled"):
+        if scope == "simkl" and g.simkl_signed_in() and g.get_bool_setting("simkl.enabled"):
             # Movie/tvshow have a local watched signal (SimklSyncDatabase) to gate on -
             # show only the applicable toggle. Season/episode have no local schema at
             # all (Simkl's activities sync is show-aggregate only, see
@@ -265,6 +279,9 @@ class TraktContextMenu:
                 else:
                     watched = SimklSyncDatabase().is_show_fully_watched(info.get("tmdb_id"))
                 self.dialog_list.append(g.get_language_string(31087 if watched else 31086))
+                if item_type == "tvshow" and SimklSyncDatabase().is_show_partly_watched(info.get("tmdb_id")):
+                    # a show with only some episodes watched can also be marked unwatched as a whole (GitHub issue #15)
+                    self.dialog_list.append(g.get_language_string(31087))
             else:
                 self.dialog_list.extend([g.get_language_string(31086), g.get_language_string(31087)])
             self.dialog_list.append(g.get_language_string(31090))
@@ -362,11 +379,23 @@ class TraktContextMenu:
                         "method": manager.mark_unwatched,
                         "info_key": "info",
                     }
-                if wetrakr_target[0] == "show":  # 3.9.194: Put on hold / Drop Show, shows only, one way (restore from the On Hold / Dropped Shows list)
+                if wetrakr_target[0] in ("show", "movie"):  # 3.9.235: Plan to Watch, the entry that applies by the local copy
+                    planned = wetrakr_manager.planned_gate(wetrakr_db, wetrakr_target)
+                    plan_text = g.get_language_string(wetrakr_manager.STR_PLAN_REMOVE if planned else wetrakr_manager.STR_PLAN_ADD)
+                    self.dialog_list.append(plan_text)
+                    options[plan_text] = {
+                        "method": manager.remove_from_planning if planned else manager.add_to_planning,
+                        "info_key": "info",
+                    }
+                if wetrakr_target[0] == "show":  # 3.9.194: Put on hold, shows only (WeTrakr refuses it on a movie), one way (restore from the On Hold list)
                     self.dialog_list.append(g.get_language_string(wetrakr_manager.STR_HOLD))
                     options[g.get_language_string(wetrakr_manager.STR_HOLD)] = {"method": manager.put_on_hold, "info_key": "info"}
-                    self.dialog_list.append(g.get_language_string(wetrakr_manager.STR_DROP))
-                    options[g.get_language_string(wetrakr_manager.STR_DROP)] = {"method": manager.drop_show, "info_key": "info"}
+                if wetrakr_target[0] in ("show", "movie"):  # Drop: one way, restore from the Dropped Shows / Dropped Movies list (movies 3.9.234)
+                    drop_text = g.get_language_string(
+                        wetrakr_manager.STR_DROP_MOVIE if wetrakr_target[0] == "movie" else wetrakr_manager.STR_DROP
+                    )
+                    self.dialog_list.append(drop_text)
+                    options[drop_text] = {"method": manager.drop_show, "info_key": "info"}
                 rate_text = wetrakr_manager.rate_label(wetrakr_db, wetrakr_target)  # 'Change rating (WeTrakr: X)' from the local copy while rated
                 self.dialog_list.append(rate_text)
                 options[rate_text] = {"method": manager.rate, "info_key": "info"}
@@ -502,7 +531,11 @@ class TraktContextMenu:
             g.log_stacktrace()
             return
         if has_watched:
-            self.dialog_list.extend([g.get_language_string(31664), g.get_language_string(31665)])
+            # An episode has no seasons to pick: only Unwatched Episodes (show and season items keep both; GitHub issue #15)
+            if item_type == "episode":
+                self.dialog_list.append(g.get_language_string(31665))
+            else:
+                self.dialog_list.extend([g.get_language_string(31664), g.get_language_string(31665)])
 
     def _run_unwatched_picker(self, service, info, kind):
         from resources.lib.modules import unwatched_picker
@@ -530,6 +563,9 @@ class TraktContextMenu:
                 self.dialog_list.append(g.get_language_string(30278))
         elif item_information.get("unwatched_episodes", 0) > 0:
             self.dialog_list.append(g.get_language_string(30278))
+            # A show with only some episodes watched can also be marked unwatched as a whole (GitHub issue #15)
+            if item_type == "tvshow" and (item_information.get("watched_episodes") or 0) > 0:
+                self.dialog_list.append(g.get_language_string(30279))
         else:
             self.dialog_list.append(g.get_language_string(30279))
 
@@ -581,6 +617,12 @@ class TraktContextMenu:
         return False
 
     @staticmethod
+    def _list_pages_changed():
+        from resources.lib.database.trakt_sync import mark_list_pages_stale
+
+        mark_list_pages_stale()
+
+    @staticmethod
     def _info_to_trakt_object(item_information, force_show=False):
         if force_show and item_information["mediatype"] in ("season", "episode"):
             ids = [{"ids": {"trakt": item_information["trakt_show_id"]}}]
@@ -602,6 +644,20 @@ class TraktContextMenu:
             if item_information["mediatype"] != "tvshow"
             else item_information["trakt_id"]
         )
+
+    @staticmethod
+    def _show_level_info(item_information):
+        """3.9.230: the collection entry on a season says "Show" and Trakt takes the whole show (_info_to_trakt_object force_show), but the mirror was
+        handed the season, and the MDBList / WeTrakr collection mirrors only act on a whole movie or show: Trakt changed and the other two stayed.
+        A season or episode item is passed on as its show."""
+        if item_information["mediatype"] not in ("season", "episode"):
+            return item_information
+        return {
+            **item_information,
+            "mediatype": "tvshow",
+            "tmdb_id": item_information["tmdb_show_id"],
+            "trakt_id": item_information["trakt_show_id"],
+        }
 
     def _mark_watched(self, item_information, silent=False):
         response = self.trakt_api.post_json("sync/history", self._info_to_trakt_object(item_information))
@@ -683,8 +739,19 @@ class TraktContextMenu:
         g.container_refresh()
         g.trigger_widget_refresh()
 
+    def _trakt_write_failed(self, response, what):
+        """True when Trakt did not take a write (3.9.239). These actions used to show 'done', mark the local copy and mirror to the other
+        services whatever Trakt answered; now a failed answer (no response, or HTTP 400 and up) says so and changes nothing."""
+        if response is not None and response.ok:
+            return False
+        g.log(f"Trakt {what} failed: HTTP {getattr(response, 'status_code', None)}", "error")
+        g.notification(f"{g.ADDON_NAME}: {g.get_language_string(30286)}", g.get_language_string(30287))
+        return True
+
     def _add_to_collection(self, item_information):
-        self.trakt_api.post("sync/collection", self._info_to_trakt_object(item_information, True))
+        response = self.trakt_api.post("sync/collection", self._info_to_trakt_object(item_information, True))
+        if self._trakt_write_failed(response, "add to collection"):
+            return
 
         if item_information["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
@@ -702,11 +769,13 @@ class TraktContextMenu:
         )
         from resources.lib.modules import cross_sync
 
-        cross_sync.mirror_collection_add_from_trakt(item_information)
+        cross_sync.mirror_collection_add_from_trakt(self._show_level_info(item_information))
         g.trigger_widget_refresh()
 
     def _remove_from_collection(self, item_information):
-        self.trakt_api.post("sync/collection/remove", self._info_to_trakt_object(item_information, True))
+        response = self.trakt_api.post("sync/collection/remove", self._info_to_trakt_object(item_information, True))
+        if self._trakt_write_failed(response, "remove from collection"):
+            return
 
         if item_information["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
@@ -725,11 +794,13 @@ class TraktContextMenu:
         )
         from resources.lib.modules import cross_sync
 
-        cross_sync.mirror_collection_remove_from_trakt(item_information)
+        cross_sync.mirror_collection_remove_from_trakt(self._show_level_info(item_information))
         g.trigger_widget_refresh()
 
     def _add_to_watchlist(self, item_information):
-        self.trakt_api.post("sync/watchlist", self._info_to_trakt_object(item_information, True))
+        response = self.trakt_api.post("sync/watchlist", self._info_to_trakt_object(item_information, True))
+        if self._trakt_write_failed(response, "add to watchlist"):
+            return
 
         if item_information["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
@@ -751,7 +822,9 @@ class TraktContextMenu:
         g.trigger_widget_refresh()
 
     def _remove_from_watchlist(self, item_information):
-        self.trakt_api.post("sync/watchlist/remove", self._info_to_trakt_object(item_information, True))
+        response = self.trakt_api.post("sync/watchlist/remove", self._info_to_trakt_object(item_information, True))
+        if self._trakt_write_failed(response, "remove from watchlist"):
+            return
 
         if item_information["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
@@ -783,6 +856,9 @@ class TraktContextMenu:
             )
             return
 
+        if self._trakt_write_failed(response, "add to favorites"):
+            return
+
         if item_information["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
 
@@ -797,10 +873,13 @@ class TraktContextMenu:
             f"{g.ADDON_NAME}: {g.get_language_string(30286)}",
             g.get_language_string(30991),
         )
+        self._list_pages_changed()
         g.trigger_widget_refresh()
 
     def _remove_from_favorites(self, item_information):
-        self.trakt_api.post("sync/favorites/remove", self._info_to_trakt_object(item_information, True))
+        response = self.trakt_api.post("sync/favorites/remove", self._info_to_trakt_object(item_information, True))
+        if self._trakt_write_failed(response, "remove from favorites"):
+            return
 
         if item_information["mediatype"] == "movie":
             from resources.lib.database.trakt_sync.movies import TraktSyncDatabase
@@ -812,6 +891,7 @@ class TraktContextMenu:
             trakt_id = self._get_show_id(item_information)
             TraktSyncDatabase().mark_show_favorited(trakt_id, False)
 
+        self._list_pages_changed()
         g.container_refresh()
         g.notification(
             f"{g.ADDON_NAME}: {g.get_language_string(30286)}",
@@ -884,6 +964,7 @@ class TraktContextMenu:
             mediatype = "movie" if item_information["mediatype"] == "movie" else "show"
             lookup_id = item_information["trakt_id"] if mediatype == "movie" else self._get_show_id(item_information)
             TraktSyncDatabase().add_list_membership(target_id, lookup_id, mediatype)
+            self._list_pages_changed()
         g.notification(
             f"{g.ADDON_NAME}: {g.get_language_string(30286)}",
             g.get_language_string(30294).format(target_name),
@@ -915,6 +996,7 @@ class TraktContextMenu:
         lookup_id = item_information["trakt_id"] if mediatype == "movie" else self._get_show_id(item_information)
         TraktSyncDatabase().remove_list_membership(selection["trakt_id"], lookup_id, mediatype)
 
+        self._list_pages_changed()
         g.container_refresh()
         g.notification(
             f"{g.ADDON_NAME}: {g.get_language_string(30286)}",
@@ -1012,6 +1094,7 @@ class TraktContextMenu:
             f"{g.ADDON_NAME}: {self.header_text}",
             g.get_language_string(31494),
         )
+        self._list_pages_changed()
         g.container_refresh()
         g.trigger_widget_refresh()
 
@@ -1035,6 +1118,7 @@ class TraktContextMenu:
             f"{g.ADDON_NAME}: {self.header_text}",
             g.get_language_string(31496).format(target.get("name", "")),
         )
+        self._list_pages_changed()
         g.container_refresh()
         g.trigger_widget_refresh()
 
@@ -1080,9 +1164,15 @@ class TraktContextMenu:
 
     def _remove_playback_history(self, item_information):
         media_type = "episode" if item_information["mediatype"] != "movie" else "movie"
-        progress = self.trakt_api.get_json(f"sync/playback/{media_type}s")
-        if len(progress) == 0:
+        # 3.9.236: every page, and a failed read (None) is told apart from "no resume point on Trakt": nothing saved there used to end
+        # here with no message, leaving Seren's own resume point and the list as they were
+        pages = self.trakt_api.get_all_pages_json_complete(
+            f"sync/playback/{media_type}s", timeout=60, limit=50, ignore_cache=True
+        )
+        if pages is None:
+            g.notification(f"{g.ADDON_NAME}: {g.get_language_string(30286)}", g.get_language_string(30287))
             return
+        progress = [entry for page in pages for entry in page or []]
         if media_type == "movie":
             progress_ids = [i["playback_id"] for i in progress if i["trakt_id"] == item_information["trakt_id"]]
         else:
@@ -1173,6 +1263,11 @@ class TraktContextMenu:
             path = "sync/collection" if add else "sync/collection/remove"
         response = self.mdblist_api.post_json(path, payload)
         if not response or response.get("error"):
+            from resources.lib.modules import outbox
+
+            if outbox.saved_recently("mdblist"):  # 3.9.250: saved for later (the pop-up said so) and already shown on the list
+                g.trigger_widget_refresh()
+                return
             g.notification(f"{g.ADDON_NAME}: {self.header_text}", g.get_language_string(30287))
             g.log(f"MDBList {path} failed\nResponse: {response}", "warning")
             return
@@ -1212,18 +1307,24 @@ class TraktContextMenu:
         response = self.mdblist_api.post_json("sync/watched", payload)
         key = self._mdblist_response_key(item_information["mediatype"])
         if not response or response.get("updated", {}).get(key, 0) <= 0:
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to mark item as watched on MDBList\nResponse: {response}")
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("mdblist"):  # 3.9.246: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("mdblist", "mark item as watched on MDBList", response))
+            if outbox.saved_recently("mdblist"):  # 3.9.247: the saved mark is shown as watched: redraw the list
+                g.container_refresh()
+                g.trigger_widget_refresh()
             return
 
         from resources.lib.database.mdblist_sync import MDBListSyncDatabase
 
         MDBListSyncDatabase().write_watched_locally(item_information["mediatype"], item_information)
         self._mdblist_resync_after_season_mark(item_information)
-        cleared_progress = self._mdblist_clear_playback_entries(item_information)
+        self._mdblist_clear_playback_entries(item_information)
 
         g.notification(
             f"{g.ADDON_NAME}: {self.header_text}",
@@ -1232,9 +1333,9 @@ class TraktContextMenu:
         from resources.lib.modules import cross_sync
 
         cross_sync.mirror_watched("mdblist", item_information, True)
-        if cleared_progress:
-            g.container_refresh()
-            g.trigger_widget_refresh()
+        # 3.9.230: the list is redrawn after every mark, like the Trakt and WeTrakr managers (it was redrawn only when a resume point was cleared)
+        g.container_refresh()
+        g.trigger_widget_refresh()
 
     def _mdblist_mark_unwatched(self, item_information):
         payload = self._info_to_mdblist_object(item_information)
@@ -1243,11 +1344,17 @@ class TraktContextMenu:
         response = self.mdblist_api.post_json("sync/watched/remove", payload)
         key = self._mdblist_response_key(item_information["mediatype"])
         if not response or response.get("removed", {}).get(key, 0) <= 0:
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to mark item as unwatched on MDBList\nResponse: {response}")
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("mdblist"):  # 3.9.256: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("mdblist", "mark item as unwatched on MDBList", response))
+            if outbox.saved_recently("mdblist"):  # 3.9.256: the saved unwatched mark is shown on the list: redraw it
+                g.container_refresh()
+                g.trigger_widget_refresh()
             return
 
         from resources.lib.database.mdblist_sync import MDBListSyncDatabase
@@ -1262,6 +1369,8 @@ class TraktContextMenu:
         from resources.lib.modules import cross_sync
 
         cross_sync.mirror_watched("mdblist", item_information, False)
+        g.container_refresh()  # 3.9.230: it never redrew the list
+        g.trigger_widget_refresh()
 
     def _mdblist_drop_show(self, item_information):
         # dropped_at is required, unlike sync/watched's watched_at (mdblist.apib
@@ -1286,17 +1395,22 @@ class TraktContextMenu:
                     g.get_language_string(31546),
                 )
             else:
-                g.notification(
-                    f"{g.ADDON_NAME}: {self.header_text}",
-                    g.get_language_string(30287),
-                )
-            g.log(f"Failed to drop show on MDBList\nResponse: {response}")
+                from resources.lib.modules import outbox
+
+                if not outbox.saved_recently("mdblist"):  # 3.9.257: saved for later (the pop-up said so): "failed" would contradict it
+                    g.notification(
+                        f"{g.ADDON_NAME}: {self.header_text}",
+                        g.get_language_string(30287),
+                    )
+            g.log(_write_log("mdblist", "drop show on MDBList", response))
             return
 
         g.notification(
             f"{g.ADDON_NAME}: {self.header_text}",
             g.get_language_string(31545),
         )
+        g.container_refresh()  # 3.9.236: Next Up and In Progress leave dropped shows out, the open list is read again
+        g.trigger_widget_refresh()
 
     def _mdblist_clear_playback_entries(self, item_information):
         # No notification/refresh here - mark_watched clears silently while Clear Progress reports success/failure.
@@ -1366,7 +1480,7 @@ class TraktContextMenu:
             return {"shows": [{"tmdb": show_tmdb_id}]}
         return None
 
-    def _mdblist_static_lists(self):
+    def _mdblist_static_lists(self, allow_saved=False):
         # Static (non-dynamic) only - dynamic/smart lists reject manual add/remove per the
         # API. Deliberately NOT filtered by mediatype: unlike dynamic lists (whose mediatype
         # reflects a real smart-list rule), a static list accepts movies and shows in the
@@ -1375,8 +1489,14 @@ class TraktContextMenu:
         # it, which would wrongly and permanently hide it from every future add/remove
         # picker if filtered on that field (my_lists()'s own mediatype filter is a browse-
         # menu display split, not a real write-eligibility constraint - doesn't apply here).
-        lists = self.mdblist_api.get_json("lists/user") or []
-        return [lst for lst in lists if not lst.get("dynamic")]
+        from resources.lib.modules import outbox
+        from resources.lib.modules.outbox_send import OutboxSender
+
+        reply = self.mdblist_api.get_json("lists/user")
+        live = [lst for lst in reply if not lst.get("dynamic")] if isinstance(reply, list) else None
+        # While MDBList is paused (queue on) the add / remove pickers use the names read before (_mdblist_saved_lists True)
+        lists, self._mdblist_saved_lists = outbox.custom_lists_for_picker(live, lambda: OutboxSender().account("mdblist"), allow_saved)
+        return lists or []
 
     def _mdblist_create_list(self):
         name = g.get_keyboard_input(heading=g.get_language_string(31047))
@@ -1421,24 +1541,30 @@ class TraktContextMenu:
             return
         key = "movies" if "movies" in payload else "shows"
 
-        lists = self._mdblist_static_lists()
-        labels = [g.get_language_string(31046)] + [lst.get("name", "") for lst in lists]
+        lists = self._mdblist_static_lists(allow_saved=True)
+        new_entry = [] if self._mdblist_saved_lists else [g.get_language_string(31046)]  # a list cannot be created while paused
+        labels = new_entry + [lst.get("name", "") for lst in lists]
         selection = xbmcgui.Dialog().select(
             f"{g.ADDON_NAME}: {g.get_language_string(30296)}",
             labels,
         )
         if selection == -1:
             return
-        if selection == 0:
+        if new_entry and selection == 0:
             target = self._mdblist_create_list()
             if target is None:
                 return
         else:
-            target = lists[selection - 1]
+            target = lists[selection - len(new_entry)]
 
         response = self.mdblist_api.post_json(f"lists/{target['id']}/items/add", payload)
         g.log(f"MDBList add-to-list response: {response}", "debug")
         if response is None:
+            from resources.lib.modules import outbox
+
+            if outbox.saved_recently("mdblist"):  # saved for later (the pop-up said so): "failed" would contradict it
+                g.trigger_widget_refresh()
+                return
             g.notification(
                 f"{g.ADDON_NAME}: {self.header_text}",
                 g.get_language_string(30287),
@@ -1471,7 +1597,7 @@ class TraktContextMenu:
             return
         key = "movies" if "movies" in payload else "shows"
 
-        lists = self._mdblist_static_lists()
+        lists = self._mdblist_static_lists(allow_saved=True)
         if not lists:
             g.notification(
                 f"{g.ADDON_NAME}: {self.header_text}",
@@ -1490,6 +1616,12 @@ class TraktContextMenu:
         response = self.mdblist_api.post_json(f"lists/{target['id']}/items/remove", payload)
         g.log(f"MDBList remove-from-list response: {response}", "debug")
         if response is None:
+            from resources.lib.modules import outbox
+
+            if outbox.saved_recently("mdblist"):  # saved for later (the pop-up said so) and already taken off the local copy
+                g.container_refresh()
+                g.trigger_widget_refresh()
+                return
             g.notification(
                 f"{g.ADDON_NAME}: {self.header_text}",
                 g.get_language_string(30287),
@@ -1700,13 +1832,27 @@ class TraktContextMenu:
         payload = self._info_to_simkl_object(item_information)
         if payload is None:
             return
-        response = self.simkl_api.post_json("sync/history", payload)
-        if not self._confirm_simkl_write(response, item_information["mediatype"]):
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to mark item as watched on Simkl\nResponse: {response}")
+        if item_information["mediatype"] == "tvshow":
+            # 3.9.278: a bare show through sync/history does nothing for a show on Plan to Watch, Hold or Dropped (live-probed 2026-12-01: HTTP 201,
+            # 0 episodes, the list unchanged). add-to-list "completed" marks every episode from any list, as TMDb Helper has always sent it.
+            payload = {"shows": [{"to": "completed", "ids": {"tmdb": item_information["tmdb_id"]}}]}
+            response = self.simkl_api.post_json("sync/add-to-list", payload)
+            confirmed = bool(response) and bool((response.get("added") or {}).get("shows"))  # an array of echoed items, not a count
+        else:
+            response = self.simkl_api.post_json("sync/history", payload)
+            confirmed = self._confirm_simkl_write(response, item_information["mediatype"])
+        if not confirmed:
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("simkl"):  # 3.9.246: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("simkl", "mark item as watched on Simkl", response))
+            if outbox.saved_recently("simkl"):  # 3.9.247: the saved mark is shown as watched: redraw the list
+                g.container_refresh()
+                g.trigger_widget_refresh()
             return
 
         from resources.lib.database.simkl_sync import SimklSyncDatabase
@@ -1726,6 +1872,7 @@ class TraktContextMenu:
         # Simkl hides the resume point of a finished item by itself; Seren's own copy of it stayed until the next sync
         cross_sync.clear_resume_simkl(item_information)
         cross_sync.mirror_watched("simkl", item_information, True)
+        g.container_refresh()  # 3.9.230: only the widgets were refreshed, the open list stayed as it was
         g.trigger_widget_refresh()
 
     def _simkl_mark_unwatched(self, item_information):
@@ -1734,11 +1881,17 @@ class TraktContextMenu:
             return
         response = self.simkl_api.post_json("sync/history/remove", payload)
         if not self._confirm_simkl_write(response, item_information["mediatype"], "deleted"):
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to mark item as unwatched on Simkl\nResponse: {response}")
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("simkl"):  # 3.9.257: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("simkl", "mark item as unwatched on Simkl", response))
+            if outbox.saved_recently("simkl"):  # 3.9.257: the saved unwatched mark is shown on the list: redraw it
+                g.container_refresh()
+                g.trigger_widget_refresh()
             return
 
         from resources.lib.database.simkl_sync import SimklSyncDatabase
@@ -1756,6 +1909,7 @@ class TraktContextMenu:
         from resources.lib.modules import cross_sync
 
         cross_sync.mirror_watched("simkl", item_information, False)
+        g.container_refresh()
         g.trigger_widget_refresh()
 
     def _simkl_rate(self, item_information):
@@ -1784,11 +1938,14 @@ class TraktContextMenu:
             return
         response = self.simkl_api.post_json("sync/ratings", payload)
         if not self._confirm_simkl_write(response, item_information["mediatype"]):
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to rate item on Simkl\nResponse: {response}")
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("simkl"):  # 3.9.249: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("simkl", "rate item on Simkl", response))
             return
 
         g.notification(
@@ -1805,11 +1962,14 @@ class TraktContextMenu:
             return
         response = self.simkl_api.post_json("sync/ratings/remove", payload)
         if not self._confirm_simkl_write(response, item_information["mediatype"], "deleted"):
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to clear rating on Simkl\nResponse: {response}")
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("simkl"):  # 3.9.257: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("simkl", "clear rating on Simkl", response))
             return
 
         g.notification(
@@ -1878,11 +2038,14 @@ class TraktContextMenu:
         # (verified in simkl.apib - different from sync/history/sync/ratings' shape,
         # see _confirm_simkl_write), so length is the success check here.
         if not response or not (response.get("added") or {}).get(key):
-            g.notification(
-                f"{g.ADDON_NAME}: {self.header_text}",
-                g.get_language_string(30287),
-            )
-            g.log(f"Failed to set Simkl status\nResponse: {response}")
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("simkl"):  # 3.9.250: saved for later (the pop-up said so): "failed" would contradict it
+                g.notification(
+                    f"{g.ADDON_NAME}: {self.header_text}",
+                    g.get_language_string(30287),
+                )
+            g.log(_write_log("simkl", "set Simkl status", response))
             return
 
         if mediatype == "movie" and to_status in ("plantowatch", "dropped"):

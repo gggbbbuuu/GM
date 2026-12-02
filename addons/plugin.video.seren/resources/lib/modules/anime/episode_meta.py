@@ -22,7 +22,7 @@ import requests
 from resources.lib.modules.globals import g
 
 # Simkl public API — client_id only, no user auth
-_SIMKL_CLIENT_ID = '59dfdc579d244e1edf6f89874d521d37a69a95a1abd349910cb056a1872ba2c8'
+_SIMKL_CLIENT_ID = 'ee5af9c4fa0e137f909c1a5730c0e152a3e8a486287ca118cc873b2a405f33c7'  # Seren's AUTH V2 app; /anime/episodes is a public catalog read (no token needed)
 _SIMKL_BASE = 'https://api.simkl.com'
 
 # AniZip API

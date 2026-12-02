@@ -78,7 +78,7 @@ class SerenPlayer(xbmc.Player):
         self.last_attempted_mdblist_start = 0
         self.last_attempted_mdblist_stop = 0
         self.last_attempted_mdblist_pause = 0
-        self.simkl_enabled = bool(g.get_setting("simkl.auth", "")) and g.get_bool_setting("simkl.enabled", True)
+        self.simkl_enabled = g.simkl_signed_in() and g.get_bool_setting("simkl.enabled", True)
         self.simkl_scrobbled = False
         self.simkl_scrobble_started = False
         self.last_attempted_simkl_stop = 0
@@ -1003,6 +1003,14 @@ class SerenPlayer(xbmc.Player):
             }
         return None
 
+    def _simkl_play_context(self):
+        from resources.lib.modules import outbox
+
+        info = self.item_information["info"]
+        if self.mediatype == "movie":
+            return outbox.logical("movie", info.get("tmdb_id"))
+        return outbox.logical("tv", info.get("tmdb_show_id"), info.get("season"), info.get("episode"))
+
     def _simkl_start_watching(self, re_scrobble=False):
         # Never call this from a seek callback - Simkl's docs explicitly forbid
         # scrobble/start on seek events, and the 20s per-user write lock would
@@ -1051,7 +1059,9 @@ class SerenPlayer(xbmc.Player):
             try:
                 # an anime episode goes out as its entry first, with the TMDb numbers (then the IMDb / TVDB ids) as the
                 # fallback when Simkl does not know the entry
-                response = self._simkl_post_scrobble("scrobble/stop", post_data, retry_other_ids=True)
+                # (one play however many shapes it is tried in: if a request limit stops them, one saved mark is kept, modules/outbox.py)
+                with self._simkl_play_context():
+                    response = self._simkl_post_scrobble("scrobble/stop", post_data, retry_other_ids=True)
             except Exception:
                 g.log_stacktrace()
                 return

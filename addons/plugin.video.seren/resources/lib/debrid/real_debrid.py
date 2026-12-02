@@ -79,7 +79,7 @@ class RealDebrid:
         tools.copy2clip(response["user_code"])
 
         verification_url = "https://real-debrid.com/device"
-        qr_image = tools.make_qr(verification_url, "real_debrid_qr.png")
+        qr_image = tools.make_code_qr(response.get("direct_verification_url") or verification_url, "real_debrid_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 

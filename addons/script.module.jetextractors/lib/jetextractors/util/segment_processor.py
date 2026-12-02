@@ -38,22 +38,27 @@ def _unwrap_tiktik_pixels(pixels: bytes) -> bytes:
     * ``TIKTIKTRAW`` - 10-byte magic, raw MPEG-TS filling the rest of the image
     * ``TIKTIKTSGZ`` - 10-byte magic, gzip stream filling the rest of the image
 
+    The magic is not required to be at pixel byte 0: the image has a small
+    leading header region (the CDN prefixes a counter-pattern header), so the
+    frame marker can start later. We therefore search the whole buffer.
+
     Returns b'' when the pixels are not framed this way.
     """
-    if pixels[:8] == TIKTIK_PIXELS:
-        length = int.from_bytes(pixels[8:12], 'big')
-        if 0 < length <= len(pixels) - 12:
-            ts = _ts_from_gzip_blob(pixels[12:12 + length])
+    idx = pixels.find(TIKTIK_PIXELS)
+    if idx != -1:
+        length = int.from_bytes(pixels[idx + 8:idx + 12], 'big')
+        if 0 < length <= len(pixels) - (idx + 12):
+            ts = _ts_from_gzip_blob(pixels[idx + 12:idx + 12 + length])
             if ts:
                 return ts
-        return b''
-    if pixels[:10] == TIKTIK_RAW:
-        ts = pixels[10:]
+    idx = pixels.find(TIKTIK_RAW)
+    if idx != -1:
+        ts = pixels[idx + 10:]
         if len(ts) >= 188 and ts[0] == 0x47:
             return ts[:len(ts) - (len(ts) % 188)]
-        return b''
-    if pixels[:10] == TIKTIK_GZ:
-        return _ts_from_gzip_blob(pixels[10:])
+    idx = pixels.find(TIKTIK_GZ)
+    if idx != -1:
+        return _ts_from_gzip_blob(pixels[idx + 10:])
     return b''
 
 

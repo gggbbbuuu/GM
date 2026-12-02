@@ -264,7 +264,13 @@ class CDNLiveTV(JetExtractor):
         )
         proxy_url = proxy.get_proxy_url(stream_url, manifest_headers)
         debug_log(f"[CDNLiveTV] Proxy URL: {proxy_url}", xbmc.LOGINFO)
-        return JetLink(proxy_url, inputstream=JetInputstreamFFmpegDirect.default())
+        # Kodi 22+ supports live_delay in manifest_config; older versions use default HLS.
+        version = re.match(r"^\s*(\d+)", xbmc.getInfoLabel("System.BuildVersion") or "")
+        if version and int(version.group(1)) >= 22:
+            inputstream = JetInputstreamAdaptive("hls", manifest_config={"live_delay": 30})
+        else:
+            inputstream = JetInputstreamAdaptive.hls()
+        return JetLink(proxy_url, inputstream=inputstream)
 
     def _resolve_cdn_stream(self, link):
         try:

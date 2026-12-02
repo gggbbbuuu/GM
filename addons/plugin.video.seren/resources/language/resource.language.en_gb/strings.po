@@ -5390,10 +5390,10 @@ msgstr "Sync Tools"
 msgctxt "#31123"
 msgid ""
 "A list of tools to assist with issues that may arise with the syncing of "
-"your Trakt, MDBList, and Simkl data"
+"your Trakt, MDBList, Simkl, and WeTrakr data"
 msgstr ""
 "A list of tools to assist with issues that may arise with the syncing of "
-"your Trakt, MDBList, and Simkl data"
+"your Trakt, MDBList, Simkl, and WeTrakr data"
 
 msgctxt "#31124"
 msgid "Force a sync"
@@ -6064,8 +6064,8 @@ msgid "Opens the real Download Manager window populated with sample in-progress 
 msgstr "Opens the real Download Manager window populated with sample in-progress and completed downloads, for previewing its appearance without needing active downloads."
 
 msgctxt "#31291"
-msgid "Show a popup when your Trakt or Simkl login is cleared, whether from pressing Revoke or an automatic sign-out after a failed token refresh. MDBList always shows this notification regardless of this setting."
-msgstr "Show a popup when your Trakt or Simkl login is cleared, whether from pressing Revoke or an automatic sign-out after a failed token refresh. MDBList always shows this notification regardless of this setting."
+msgid "Show a popup when your Trakt or Simkl login is cleared, whether from pressing Revoke or an automatic sign-out after a failed token refresh. MDBList always shows this notification regardless of this setting, and so does WeTrakr when it signs you out."
+msgstr "Show a popup when your Trakt or Simkl login is cleared, whether from pressing Revoke or an automatic sign-out after a failed token refresh. MDBList always shows this notification regardless of this setting, and so does WeTrakr when it signs you out."
 
 msgctxt "#31292"
 msgid "Master switch for Trakt integration. Turns off Trakt-powered sync, the My Movies/My Shows Trakt menus, scrobbling, and Trakt's contribution to Cross-Service Sync, without needing to also revoke your login."
@@ -6152,8 +6152,8 @@ msgid "Clears your saved Simkl login from Seren. Simkl has no app-initiated serv
 msgstr "Clears your saved Simkl login from Seren. Simkl has no app-initiated server-side sign-out, so also revoke access from Simkl's own website if you want to fully disconnect."
 
 msgctxt "#31313"
-msgid "Keep watched/collected/rated status in sync across your connected services (Trakt, MDBList, Simkl) - both on a periodic background pass and immediately when you take an action from Seren's own context menu. Needs at least 2 services connected to do anything."
-msgstr "Keep watched/collected/rated status in sync across your connected services (Trakt, MDBList, Simkl) - both on a periodic background pass and immediately when you take an action from Seren's own context menu. Needs at least 2 services connected to do anything."
+msgid "Keep watched/collected/rated status in sync across your connected services (Trakt, MDBList, Simkl, and WeTrakr when its own setting is On) - both on a periodic background pass and immediately when you take an action from Seren's own context menu. Needs at least 2 services connected to do anything."
+msgstr "Keep watched/collected/rated status in sync across your connected services (Trakt, MDBList, Simkl, and WeTrakr when its own setting is On) - both on a periodic background pass and immediately when you take an action from Seren's own context menu. Needs at least 2 services connected to do anything."
 
 msgctxt "#31314"
 msgid "How often, in minutes, the background pass reconciles changes made directly on a service's own site or app, outside Seren, when nothing else starts it. With Run when something changes on this is only the safety net. Doesn't affect the immediate sync triggered by actions taken from Seren's own context menu."
@@ -6919,8 +6919,8 @@ msgstr "Rebuild Database"
 
 #: /resources/lib/gui/homeMenu.py
 msgctxt "#31498"
-msgid "Remove all information in your connected services' sync databases (Trakt, MDBList, Simkl) and force a re-sync of each"
-msgstr "Remove all information in your connected services' sync databases (Trakt, MDBList, Simkl) and force a re-sync of each"
+msgid "Remove all information in your connected services' sync databases (Trakt, MDBList, Simkl, WeTrakr) and force a re-sync of each"
+msgstr "Remove all information in your connected services' sync databases (Trakt, MDBList, Simkl, WeTrakr) and force a re-sync of each"
 
 msgctxt "#31499"
 msgid "Disable Seeking"
@@ -7167,8 +7167,8 @@ msgid "Choose where metadata and artwork come from for movies and TV shows."
 msgstr "Choose where metadata and artwork come from for movies and TV shows."
 
 msgctxt "#31558"
-msgid "Sign in to Trakt, MDBList and Simkl, set up the Cross-Service Sync, choose which menu items show and set the calendar region."
-msgstr "Sign in to Trakt, MDBList and Simkl, set up the Cross-Service Sync, choose which menu items show and set the calendar region."
+msgid "Sign in to Trakt, MDBList, Simkl and WeTrakr, set up the Cross-Service Sync, choose which menu items show and set the calendar region."
+msgstr "Sign in to Trakt, MDBList, Simkl and WeTrakr, set up the Cross-Service Sync, choose which menu items show and set the calendar region."
 
 msgctxt "#31559"
 msgid "Sign in to and manage your debrid services: Premiumize, Real-Debrid, AllDebrid, TorBox, Debrid-Link and Offcloud."
@@ -7443,16 +7443,16 @@ msgid "Run when something changes"
 msgstr "Run when something changes"
 
 msgctxt "#31624"
-msgid "Run Cross-Service Sync a short while after you mark something watched or change a list in Seren or finish a video, and when Trakt, MDBList or Simkl report new activity (checked every five minutes). The interval below stays as a safety net. A removal still needs to have been missing for three minutes before it is copied to the other services."
-msgstr "Run Cross-Service Sync a short while after you mark something watched or change a list in Seren or finish a video, and when Trakt, MDBList or Simkl report new activity (checked every five minutes). The interval below stays as a safety net. A removal still needs to have been missing for three minutes before it is copied to the other services."
+msgid "Run Cross-Service Sync a short while after you mark something watched or change a list in Seren or finish a video, and when Trakt, MDBList or Simkl report new activity (checked every five minutes), or WeTrakr reports a watched mark added or removed (checked every 30 minutes). The interval below stays as a safety net. A removal still needs to have been missing for three minutes before it is copied to the other services."
+msgstr "Run Cross-Service Sync a short while after you mark something watched or change a list in Seren or finish a video, and when Trakt, MDBList or Simkl report new activity (checked every five minutes), or WeTrakr reports a watched mark added or removed (checked every 30 minutes). The interval below stays as a safety net. A removal still needs to have been missing for three minutes before it is copied to the other services."
 
 msgctxt "#31625"
 msgid "Anime episodes from Simkl"
 msgstr "Anime episodes from Simkl"
 
 msgctxt "#31626"
-msgid "Simkl keeps every season (cour) of an anime as its own entry and counts its episodes from 1, so they do not match the episode numbers of Trakt and MDBList. When this is on, the anime episodes you watched on Simkl are matched to TMDb season and episode numbers (through the Fribb index, with the air date checked against AniZip) and copied to Trakt and MDBList with the date Simkl recorded. An episode that cannot be matched with confidence is left out, never guessed. Log only writes what would be copied to the Kodi log and copies nothing. Needs Cross-Service Sync on."
-msgstr "Simkl keeps every season (cour) of an anime as its own entry and counts its episodes from 1, so they do not match the episode numbers of Trakt and MDBList. When this is on, the anime episodes you watched on Simkl are matched to TMDb season and episode numbers (through the Fribb index, with the air date checked against AniZip) and copied to Trakt and MDBList with the date Simkl recorded. An episode that cannot be matched with confidence is left out, never guessed. Log only writes what would be copied to the Kodi log and copies nothing. Needs Cross-Service Sync on."
+msgid "Simkl keeps every season (cour) of an anime as its own entry and counts its episodes from 1, so they do not match the episode numbers of Trakt and MDBList. When this is on, the anime episodes you watched on Simkl are matched to TMDb season and episode numbers (through the Fribb index, with the air date checked against AniZip) and copied to Trakt, MDBList and, when it takes part, WeTrakr, with the date Simkl recorded. An episode that cannot be matched with confidence is left out, never guessed. Log only writes what would be copied to the Kodi log and copies nothing. Needs Cross-Service Sync on."
+msgstr "Simkl keeps every season (cour) of an anime as its own entry and counts its episodes from 1, so they do not match the episode numbers of Trakt and MDBList. When this is on, the anime episodes you watched on Simkl are matched to TMDb season and episode numbers (through the Fribb index, with the air date checked against AniZip) and copied to Trakt, MDBList and, when it takes part, WeTrakr, with the date Simkl recorded. An episode that cannot be matched with confidence is left out, never guessed. Log only writes what would be copied to the Kodi log and copies nothing. Needs Cross-Service Sync on."
 
 msgctxt "#31627"
 msgid "On"
@@ -7471,8 +7471,8 @@ msgid "Copy anime un-watches"
 msgstr "Copy anime un-watches"
 
 msgctxt "#31631"
-msgid "Un-watching an anime episode on one service un-watches it on the others, by season entry and number: an episode you un-watch on Simkl is removed from Trakt and MDBList, and one you un-watch on Trakt or MDBList is removed from Simkl. Works only with Copy removals made elsewhere set to Also watched history and Anime episodes from Simkl On, and with the same guards (missing on two runs in a row and for three minutes, nothing removed when many vanish at once, an episode played again is kept). Log only writes what would be removed to the Kodi log. Whatever this is set to, an episode you un-watch on Simkl is not sent back from Trakt by Anime episodes to Simkl until you play it again on Trakt."
-msgstr "Un-watching an anime episode on one service un-watches it on the others, by season entry and number: an episode you un-watch on Simkl is removed from Trakt and MDBList, and one you un-watch on Trakt or MDBList is removed from Simkl. Works only with Copy removals made elsewhere set to Also watched history and Anime episodes from Simkl On, and with the same guards (missing on two runs in a row and for three minutes, nothing removed when many vanish at once, an episode played again is kept). Log only writes what would be removed to the Kodi log. Whatever this is set to, an episode you un-watch on Simkl is not sent back from Trakt by Anime episodes to Simkl until you play it again on Trakt."
+msgid "Un-watching an anime episode on one service un-watches it on the others, by season entry and number: an episode you un-watch on Simkl is removed from Trakt, MDBList and WeTrakr, and one you un-watch on Trakt, MDBList or WeTrakr is removed from Simkl. Works only with Copy removals made elsewhere set to Also watched history and Anime episodes from Simkl On, and with the same guards (missing on two runs in a row and for three minutes, nothing removed when many vanish at once, an episode played again is kept). Log only writes what would be removed to the Kodi log. Whatever this is set to, an episode you un-watch on Simkl is not sent back from Trakt by Anime episodes to Simkl until you play it again on Trakt."
+msgstr "Un-watching an anime episode on one service un-watches it on the others, by season entry and number: an episode you un-watch on Simkl is removed from Trakt, MDBList and WeTrakr, and one you un-watch on Trakt, MDBList or WeTrakr is removed from Simkl. Works only with Copy removals made elsewhere set to Also watched history and Anime episodes from Simkl On, and with the same guards (missing on two runs in a row and for three minutes, nothing removed when many vanish at once, an episode played again is kept). Log only writes what would be removed to the Kodi log. Whatever this is set to, an episode you un-watch on Simkl is not sent back from Trakt by Anime episodes to Simkl until you play it again on Trakt."
 
 msgctxt "#31632"
 msgid "Auto-skip countdown (seconds)"
@@ -8176,8 +8176,8 @@ msgid "WeTrakr menu actions"
 msgstr "WeTrakr menu actions"
 
 msgctxt "#31782"
-msgid "On carries Mark as Watched or Unwatched from the Trakt, MDBList or Simkl manager to WeTrakr, and Set as Watched or Unwatched from the WeTrakr manager to those three. Watchlist and collection changes made in the Trakt or Simkl manager also go to WeTrakr, if WeTrakr watchlist and collection is On. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr set to On. Log only writes what the manager would send to the log; it sends nothing, but the background sync still works as set."
-msgstr "On carries Mark as Watched or Unwatched from the Trakt, MDBList or Simkl manager to WeTrakr, and Set as Watched or Unwatched from the WeTrakr manager to those three. Watchlist and collection changes made in the Trakt or Simkl manager also go to WeTrakr, if WeTrakr watchlist and collection is On. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr set to On. Log only writes what the manager would send to the log; it sends nothing, but the background sync still works as set."
+msgid "On carries Mark as Watched or Unwatched from the Trakt, MDBList or Simkl manager to WeTrakr, and Set as Watched or Unwatched from the WeTrakr manager to those three. Watchlist and collection changes made in the Trakt or Simkl manager also go to WeTrakr, and Plan to Watch changes made in the WeTrakr manager go to Trakt and MDBList (an add also to Simkl), if WeTrakr watchlist and collection is On. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr set to On. Log only writes what the manager would send to the log; it sends nothing, but the background sync still works as set."
+msgstr "On carries Mark as Watched or Unwatched from the Trakt, MDBList or Simkl manager to WeTrakr, and Set as Watched or Unwatched from the WeTrakr manager to those three. Watchlist and collection changes made in the Trakt or Simkl manager also go to WeTrakr, and Plan to Watch changes made in the WeTrakr manager go to Trakt and MDBList (an add also to Simkl), if WeTrakr watchlist and collection is On. A title already on a WeTrakr list is not moved to the watchlist, and a library copy you made on WeTrakr is never removed. Needs watched marks with WeTrakr set to On. Log only writes what the manager would send to the log; it sends nothing, but the background sync still works as set."
 
 msgctxt "#31783"
 msgid "Simkl ratings"
@@ -8186,3 +8186,67 @@ msgstr "Simkl ratings"
 msgctxt "#31784"
 msgid "On copies a movie or show rating you give or remove in the WeTrakr manager to Simkl. A rating can mark a title as watched on Simkl, so it is sent only for a movie Simkl lists as completed, or a show already on one of your Simkl lists. Simkl is asked right before sending. Removing a rating is sent without that check. Season and episode ratings are not sent. Needs WeTrakr ratings set to On. Log only writes what would be sent to the log and sends no rating to Simkl."
 msgstr "On copies a movie or show rating you give or remove in the WeTrakr manager to Simkl. A rating can mark a title as watched on Simkl, so it is sent only for a movie Simkl lists as completed, or a show already on one of your Simkl lists. Simkl is asked right before sending. Removing a rating is sent without that check. Season and episode ratings are not sent. Needs WeTrakr ratings set to On. Log only writes what would be sent to the log and sends no rating to Simkl."
+
+msgctxt "#31785"
+msgid "MDBList and Simkl resume points"
+msgstr "MDBList and Simkl resume points"
+
+msgctxt "#31786"
+msgid "On copies a resume point (a paused movie or episode) that only MDBList or only Simkl holds to the other one on every Cross-Service Sync run. Points Trakt holds are handled separately and are not affected. Anime and points outside 4 to 96 % are never copied. Log only writes what would be copied to the log and sends nothing. Off stops this copying only: a resume point you delete on one service is no longer copied back from the other at the next start, and the other Cross-Service Sync options keep working."
+msgstr "On copies a resume point (a paused movie or episode) that only MDBList or only Simkl holds to the other one on every Cross-Service Sync run. Points Trakt holds are handled separately and are not affected. Anime and points outside 4 to 96 % are never copied. Log only writes what would be copied to the log and sends nothing. Off stops this copying only: a resume point you delete on one service is no longer copied back from the other at the next start, and the other Cross-Service Sync options keep working."
+
+msgctxt "#31787"
+msgid "Restore Dropped Movies (WeTrakr)"
+msgstr "Restore Dropped Movies (WeTrakr)"
+
+msgctxt "#31788"
+msgid "Select dropped movies to restore"
+msgstr "Select dropped movies to restore"
+
+msgctxt "#31789"
+msgid "No dropped movies to restore"
+msgstr "No dropped movies to restore"
+
+msgctxt "#31790"
+msgid "{} movie(s) restored"
+msgstr "{} movie(s) restored"
+
+msgctxt "#31791"
+msgid "Drop Movie (WeTrakr)"
+msgstr "Drop Movie (WeTrakr)"
+
+msgctxt "#31792"
+msgid "Movie dropped on WeTrakr"
+msgstr "Movie dropped on WeTrakr"
+
+msgctxt "#31793"
+msgid "Add to Plan to Watch (WeTrakr)"
+msgstr "Add to Plan to Watch (WeTrakr)"
+
+msgctxt "#31794"
+msgid "Remove from Plan to Watch (WeTrakr)"
+msgstr "Remove from Plan to Watch (WeTrakr)"
+
+msgctxt "#31795"
+msgid "Added to Plan to Watch on WeTrakr"
+msgstr "Added to Plan to Watch on WeTrakr"
+
+msgctxt "#31796"
+msgid "Removed from Plan to Watch on WeTrakr"
+msgstr "Removed from Plan to Watch on WeTrakr"
+
+msgctxt "#31797"
+msgid "This title is on your WeTrakr {} list. Adding it to Plan to Watch moves it off that list. Continue?"
+msgstr "This title is on your WeTrakr {} list. Adding it to Plan to Watch moves it off that list. Continue?"
+
+msgctxt "#31800"
+msgid "Request limits"
+msgstr "Request limits"
+
+msgctxt "#31801"
+msgid "Save changes while a service is paused"
+msgstr "Save changes while a service is paused"
+
+msgctxt "#31802"
+msgid "When MDBList, Simkl or WeTrakr stops taking requests for the day, these changes are saved on this device and sent once the service answers again: a movie or episode you mark as watched or finish playing, ONE whole show or season you mark as watched or unwatched, a movie or episode you mark as unwatched (MDBList and WeTrakr; on Simkl also one episode), a rating or the removal of one, the resume point of ONE movie or episode (a pause, or a stop before the end; sent only if nothing was paused or watched on the service since), adding or removing ONE movie or show on the MDBList watchlist or collection or on Plan to Watch (Simkl, WeTrakr), adding or removing ONE movie or show on one of your own static MDBList lists (during a pause the picker offers the list names it read before; a removal is not sent if that list changed on MDBList since), and putting ONE title on Hold, Dropped or Watching (Drop show on MDBList). You are told once when the first change is saved and once when they are sent. Before an unwatched mark, a removal from the MDBList watchlist or collection or from Plan to Watch on Simkl, or a list change on Simkl is sent, the service is asked again: a title that was watched or moved to another list there in the meantime is not sent and you are told. Removed ratings, Hold or Dropped on WeTrakr, WeTrakr Plan to Watch removals and Drop show on MDBList are sent without that check. Watched and unwatched marks that cover several items at once (the Unwatched seasons and episodes lists) are saved one by one, up to 50 at a time (all or none). More than that at once, list or rating changes of several items, taking a title off Hold or Dropped and other removals are not saved. A saved change is dropped after 7 days, or if another account was signed in meanwhile. A title the service already has is not logged twice (MDBList only sets its watch date again). If the signed-in account cannot be identified, nothing is saved. A saved whole show or season is sent as you marked it and dated when it is sent (episodes that aired in between are included in a watched mark), the lists keep the old state until then, and later changes to that show are sent after it. A Simkl whole-show unwatch also removes the show's list and rating there; it is not sent if any show on the account was watched, rated, moved to another list or removed from a list since. Marking a whole show watched on Simkl through its Completed list is not sent if any show was moved to Plan to Watch, Hold or Dropped there since. Off (default): nothing is saved."
+msgstr "When MDBList, Simkl or WeTrakr stops taking requests for the day, these changes are saved on this device and sent once the service answers again: a movie or episode you mark as watched or finish playing, ONE whole show or season you mark as watched or unwatched, a movie or episode you mark as unwatched (MDBList and WeTrakr; on Simkl also one episode), a rating or the removal of one, the resume point of ONE movie or episode (a pause, or a stop before the end; sent only if nothing was paused or watched on the service since), adding or removing ONE movie or show on the MDBList watchlist or collection or on Plan to Watch (Simkl, WeTrakr), adding or removing ONE movie or show on one of your own static MDBList lists (during a pause the picker offers the list names it read before; a removal is not sent if that list changed on MDBList since), and putting ONE title on Hold, Dropped or Watching (Drop show on MDBList). You are told once when the first change is saved and once when they are sent. Before an unwatched mark, a removal from the MDBList watchlist or collection or from Plan to Watch on Simkl, or a list change on Simkl is sent, the service is asked again: a title that was watched or moved to another list there in the meantime is not sent and you are told. Removed ratings, Hold or Dropped on WeTrakr, WeTrakr Plan to Watch removals and Drop show on MDBList are sent without that check. Watched and unwatched marks that cover several items at once (the Unwatched seasons and episodes lists) are saved one by one, up to 50 at a time (all or none). More than that at once, list or rating changes of several items, taking a title off Hold or Dropped and other removals are not saved. A saved change is dropped after 7 days, or if another account was signed in meanwhile. A title the service already has is not logged twice (MDBList only sets its watch date again). If the signed-in account cannot be identified, nothing is saved. A saved whole show or season is sent as you marked it and dated when it is sent (episodes that aired in between are included in a watched mark), the lists keep the old state until then, and later changes to that show are sent after it. A Simkl whole-show unwatch also removes the show's list and rating there; it is not sent if any show on the account was watched, rated, moved to another list or removed from a list since. Marking a whole show watched on Simkl through its Completed list is not sent if any show was moved to Plan to Watch, Hold or Dropped there since. Off (default): nothing is saved."

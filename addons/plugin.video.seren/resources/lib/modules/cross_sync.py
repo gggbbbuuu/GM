@@ -314,7 +314,11 @@ def _push_watched_to_simkl(item_information, watched):
             action = "marked watched" if watched else "removed"
             g.log(f"cross_sync: {what} of tv {show_id} not {action} on Simkl - Simkl numbers it differently, or it could not be checked", "info")
             return
-    response = SimklAPI().post_json("sync/history" if watched else "sync/history/remove", payload)
+    if watched and mediatype == "tvshow":
+        # 3.9.278: a bare show through sync/history does nothing for a show on Plan to Watch, Hold or Dropped; add-to-list "completed" does not care
+        response = SimklAPI().post_json("sync/add-to-list", _simkl_status_payload(item_information, "completed"))
+    else:
+        response = SimklAPI().post_json("sync/history" if watched else "sync/history/remove", payload)
     if watched and response:
         clear_resume_simkl(item_information)
 
@@ -823,6 +827,8 @@ def mirror_watched_to_wetrakr(item_information, watched):
         payload = tracking_payload(target, "watched")
         if watched:
             payload["allow_rewatch"] = False  # never a second play for a title WeTrakr already has
+        if not watched:
+            WeTrakrManager("").drop_resume_point(target)  # BEFORE the plays go: WeTrakr keeps a paused row, and puts the show back on Watching if it is deleted after (live-probed 2026-11-29)
         status = _wetrakr_write(api, "/sync/tracking" if watched else "/sync/tracking/remove/all", payload, what)
         if status == "failed":
             return
@@ -853,6 +859,12 @@ def mirror_bulk_unwatched_to_wetrakr(show_tmdb_id, seasons, episodes):
             _wetrakr_menu_log(f"log only: On would send the {what} to WeTrakr: {nested}")
             return
         body = {"shows": [{"ids": {"tmdb": int(show_tmdb_id)}, "status": "watched", "seasons": nested}]}
+        from resources.lib.gui.wetrakr_manager import WeTrakrManager
+
+        # the paused rows of the ticked seasons / episodes go first (3.9.241)
+        WeTrakrManager("").drop_resume_points_in_scope(
+            int(show_tmdb_id), whole_seasons, {s: n for s, n in episodes.items() if int(s) not in whole_seasons}
+        )
         if _wetrakr_write(api, "/sync/tracking/remove/all", body, what) != "failed":
             _wetrakr_reset_watched_stamp()
     except Exception as e:
@@ -908,6 +920,50 @@ def mirror_watchlist_to_wetrakr(item_information, remove):
         _wetrakr_write(api, "/sync/tracking/remove" if remove else "/sync/tracking", body, what)
     except Exception as e:
         g.log(f"cross_sync: failed to mirror a watchlist change to wetrakr: {e}", "error")
+
+
+def mirror_watchlist_from_wetrakr(item_information, remove):
+    """Add to / remove from Plan to Watch in the WeTrakr manager goes to the Trakt and MDBList watchlists, and an add to Simkl Plan to Watch (a
+    removal is not sent to Simkl: its only removal clears every status). Nothing here sends anything back to WeTrakr (no echo)."""
+    try:
+        mode = _wetrakr_menu_list_mode()
+        if not mode:
+            return
+        if mode == 1:
+            what = f"watchlist {'removal' if remove else 'add'} for {item_information.get('mediatype')} {item_information.get('tmdb_id')}"
+            _wetrakr_menu_log(f"log only: On would send the {what} to Trakt and MDBList" + ("" if remove else " and Simkl"))
+            return
+    except Exception as e:
+        g.log(f"cross_sync: failed to mirror a watchlist change from wetrakr: {e}", "error")
+        return
+    for target in _targets("wetrakr"):
+        try:
+            if target == "trakt":
+                from resources.lib.indexers.trakt import TraktAPI
+
+                payload = _ids_payload(item_information)
+                if payload is not None:
+                    TraktAPI().post_json("sync/watchlist/remove" if remove else "sync/watchlist", payload)
+            elif target == "mdblist":
+                from resources.lib.indexers.mdblist import MDBListAPI
+
+                payload = _mdblist_flat_payload(item_information)
+                if payload is not None:
+                    MDBListAPI().post_json(f"watchlist/items/{'remove' if remove else 'add'}", payload)
+            elif target == "simkl" and not remove:
+                from resources.lib.indexers.simkl import SimklAPI
+
+                if _simkl_movie_watched(item_information):
+                    g.log(
+                        f"cross_sync: movie {item_information.get('tmdb_id')} is watched on Simkl - not moved to Plan to Watch",
+                        "info",
+                    )
+                    continue
+                payload = _simkl_status_payload(item_information, "plantowatch")
+                if payload is not None:
+                    SimklAPI().post_json("sync/add-to-list", payload)
+        except Exception as e:
+            g.log(f"cross_sync: failed to mirror a watchlist change from wetrakr to {target}: {e}", "error")
 
 
 def _wetrakr_in_library(api, kind, tmdb_id):

@@ -76,7 +76,7 @@ class Premiumize:
         success = False
         tools.copy2clip(token["user_code"])
 
-        qr_image = tools.make_qr(token["verification_uri"], "premiumize_qr.png")
+        qr_image = tools.make_code_qr(f'{token["verification_uri"]}?user_code={token["user_code"]}', "premiumize_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 

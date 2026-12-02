@@ -1,7 +1,7 @@
 """When Seren's cross-service sync (modules/bridgeSync.py) runs, besides its fixed interval (crosssync.intervalMinutes,
 the slow safety net). Port of TMDb Helper 7.0.42's monitor/bridge_trigger.py.
 
-Setting crosssync.dynamic (default on, only meaningful while crosssync.enabled is on) adds two triggers, checked every
+Setting crosssync.dynamic (default off since 3.9.232, only meaningful while crosssync.enabled is on) adds two triggers, checked every
 few seconds by a small thread in the service:
 
   - after a change made in Seren: a mark (watched / unwatched, lists) reaches g.trigger_widget_refresh(), a playback
@@ -58,7 +58,7 @@ def publish_finished(pending):
 
 
 def dynamic_enabled():
-    return bool(g.get_bool_setting("crosssync.enabled", False) and g.get_bool_setting("crosssync.dynamic", True))
+    return bool(g.get_bool_setting("crosssync.enabled", False) and g.get_bool_setting("crosssync.dynamic", False))
 
 
 class BridgeTrigger(threading.Thread):

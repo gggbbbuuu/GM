@@ -170,7 +170,7 @@ class OffCloud:
             return
 
         tools.copy2clip(user_code)
-        qr_image = tools.make_qr(verification_url, "offcloud_qr.png")
+        qr_image = tools.make_code_qr(verification_url, "offcloud_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 

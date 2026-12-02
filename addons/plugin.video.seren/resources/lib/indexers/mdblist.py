@@ -11,6 +11,7 @@ from resources.lib.common import tools
 from resources.lib.indexers.apibase import ApiBase
 from resources.lib.modules.exceptions import RanOnceAlready
 from resources.lib.modules.global_lock import GlobalLock
+from resources.lib.modules import api_limit
 from resources.lib.modules.globals import g
 
 # Registered at mdblist.com/developer/ for the Seren application itself
@@ -43,34 +44,12 @@ class MDBListAPI(ApiBase):
     @cached_property
     def session(self):
         import requests
-        from requests.adapters import HTTPAdapter
-        from urllib3 import Retry
 
-        class _CappedRetry(Retry):
-            """MDBList's documented Retry-After can be up to 12 hours
-            (mdblist.apib); urllib3 respects that header by default and
-            sleeps the full duration on the calling thread, which can hang
-            a foreground Kodi action for hours. Capping the sleep (not
-            disabling the header entirely) still honours short, legitimate
-            backoff windows correctly - it only bounds the pathological
-            case. Retries are exhausted the same as any other failure,
-            already caught by get()/get_json()'s try/except."""
-
-            _MAX_RETRY_AFTER = 15
-
-            def get_retry_after(self, response):
-                retry_after = super().get_retry_after(response)
-                if retry_after is None:
-                    return None
-                return min(retry_after, self._MAX_RETRY_AFTER)
+        from resources.lib.indexers import limit_session
 
         session = requests.Session()
-        retries = _CappedRetry(
-            total=4,
-            backoff_factor=0.3,
-            status_forcelist=[429, 500, 502, 503, 504],
-        )
-        session.mount("https://", HTTPAdapter(max_retries=retries, pool_maxsize=100))
+        # MDBList's Retry-After can be up to 12 hours: a server error's wait is capped at 15 s, and a 429 is never slept through
+        limit_session.mount(session, [429, 500, 502, 503, 504], max_retry_after=15)
         return session
 
     # region Auth
@@ -101,7 +80,7 @@ class MDBListAPI(ApiBase):
             return
 
         tools.copy2clip(user_code)
-        qr_image = tools.make_qr(verification_url, "mdblist_qr.png")
+        qr_image = tools.make_code_qr(device_data.get("verification_uri_complete") or verification_url, "mdblist_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 
@@ -538,6 +517,9 @@ class MDBListAPI(ApiBase):
                 f"Remaining:  {_count(remaining)}",
                 f"Resets:  {reset_str}",
             ]
+            paused = api_limit.paused_text("mdblist")  # this screen's own request is always sent
+            if paused:
+                lines.append(paused)
             xbmcgui.Dialog().select(f"{g.ADDON_NAME}: MDBList Account", lines)
         except Exception as e:
             g.log(f"MDBList account_info_to_dialog error: {type(e).__name__}: {e}", "error")

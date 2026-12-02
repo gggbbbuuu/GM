@@ -19,6 +19,14 @@ from resources.lib.modules.globals import g
 from resources.lib.modules.metadataHandler import MetadataHandler
 from resources.lib.modules.sync_lock import SyncLock
 
+# Changes with every list / favorites change made in Seren, see _extract_trakt_page (3.9.236)
+LIST_PAGES_CHANGED = "trakt.listpages.changed"
+
+
+def mark_list_pages_stale():
+    g.set_runtime_setting(LIST_PAGES_CHANGED, str(time.time()))
+
+
 # ---------------------------------------------------------------------------
 # L1 Metadata Cache — module-level dict that persists across plugin calls
 # when reuselanguageinvoker is enabled. Caches formatted list results
@@ -1031,9 +1039,26 @@ class TraktSyncDatabase(Database):
                 get = MetadataHandler.get_trakt_info
                 trakt_info = MetadataHandler.trakt_info
 
-                queue_wrapper(self._pull_show_seasons, [(i, mill_episodes) for i in sync_lock.running_ids])
-                results = self.mill_task_queue.wait_completion()
+                # A show whose seasons were not returned (an error reply such as 404: anything but a list, an empty one included) gets
+                # nothing stored and stays marked as needing details. It cannot be told from the merged results, which drop None and [].
+                unread = set()
+
+                def pull(show_id, mill):
+                    result = self._pull_show_seasons(show_id, mill)
+                    if isinstance(result[show_id], list):
+                        return result
+                    unread.add(show_id)
+                    return None
+
+                queue_wrapper(pull, [(i, mill_episodes) for i in sync_lock.running_ids])
+                results = self.mill_task_queue.wait_completion() or {}
                 self.mill_task_queue.close()
+
+                if unread:
+                    g.log(f"Trakt did not return the seasons of show id(s) {sorted(unread)}: nothing stored for them", "warning")
+                read_ids = [i for i in sync_lock.running_ids if i not in unread]
+                if not read_ids:
+                    return
 
                 seasons = []
                 episodes = []
@@ -1129,17 +1154,17 @@ class TraktSyncDatabase(Database):
                     (
                         (i.get("episode_count", 0), i.get("season_count", 0), i["trakt_id"])
                         for i in trakt_collection
-                        if i["trakt_id"] in sync_lock.running_ids
+                        if i["trakt_id"] in read_ids
                     ),
                 )
 
-                self.update_shows_statistics({"trakt_id": i} for i in sync_lock.running_ids)
+                self.update_shows_statistics({"trakt_id": i} for i in read_ids)
 
                 if mill_episodes:
                     self.update_season_statistics({"trakt_id": i['trakt_id']} for i in seasons)
 
                 self.execute_sql(
-                    f"UPDATE shows SET needs_milling=0 WHERE trakt_id IN ({','.join(map(str, sync_lock.running_ids))})"
+                    f"UPDATE shows SET needs_milling=0 WHERE trakt_id IN ({','.join(map(str, read_ids))})"
                 )
 
     def _filter_trakt_items_that_needs_updating(self, requested, media_type):
@@ -1306,9 +1331,18 @@ class TraktSyncDatabase(Database):
 
         if pull_all:
             get_method = self.trakt_api.get_json if ignore_cache and no_paging else self.trakt_api.get_json_cached
-            if ignore_cache and not no_paging and page_number == 1:
-                params['overwrite_cache'] = True
-            _handle_page(get_method(url, **params))
+            seen_key = None
+            if ignore_cache and not no_paging:
+                # Page 1 reads Trakt again and later pages read what it cached. After a list change made in Seren that cache is old, so the
+                # first read of this list from then on goes to Trakt too, whatever page it is for (3.9.236).
+                changed = g.get_runtime_setting(LIST_PAGES_CHANGED) or ""
+                seen_key = f"{LIST_PAGES_CHANGED}.{tools.md5_hash(url)}"
+                if page_number == 1 or (g.get_runtime_setting(seen_key) or "") != changed:
+                    params['overwrite_cache'] = True
+            response = get_method(url, **params)
+            if seen_key and response is not None and params.get('overwrite_cache'):
+                g.set_runtime_setting(seen_key, changed)
+            _handle_page(response)
             if len(result) >= (self.page_limit * page_number) and not no_paging:
                 return result[self.page_limit * (page_number - 1) : self.page_limit * page_number]
         else:
@@ -1319,6 +1353,23 @@ class TraktSyncDatabase(Database):
                     return result[self.page_limit * (page_number - 1) : self.page_limit * page_number]
 
         return result if no_paging else result[self.page_limit * (page_number - 1) :]
+
+    def filter_unwatched(self, trakt_list, media_type):
+        """The objects of trakt_list (already inserted into the sync database) that Hide Watched leaves: the same local Trakt data and the same
+        test as _extract_trakt_page and get_movie_list / get_show_list use, so the result matches what the page builder would have kept.
+        media_type is "movies" or "shows". A show whose episode count is not known yet is kept (3.9.238)."""
+        items = [i for i in trakt_list if i.get("trakt_id")]
+        if not items:
+            return []
+        if media_type == "shows":
+            self._mill_if_needed(items, None, False)
+            test = "(episode_count IS NULL OR watched_episodes < episode_count)"
+        else:
+            test = "watched = 0"
+        ids = ",".join(str(i.get("trakt_id")) for i in items)
+        rows = self.fetchall(f"SELECT trakt_id FROM {media_type} WHERE trakt_id IN ({ids}) AND {test}")
+        kept = {r.get("trakt_id") for r in rows}
+        return [i for i in items if i.get("trakt_id") in kept]
 
     def update_shows_statistics(self, trakt_list):
         self.__update_shows_statisics(trakt_list)

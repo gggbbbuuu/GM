@@ -433,7 +433,7 @@ class Menus:
                 description=g.get_language_string(31655),
                 menu_item=g.create_icon_dict("shows_watched", g.ICONS_PATH),
             )
-        if g.get_setting('simkl.auth') and g.get_bool_setting('simkl.enabled'):
+        if g.simkl_signed_in() and g.get_bool_setting('simkl.enabled'):
             g.add_directory_item(
                 g.get_language_string(31111),
                 action="simklInProgressEpisodes",

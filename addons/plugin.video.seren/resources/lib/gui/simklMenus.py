@@ -4,6 +4,7 @@ from functools import cached_property
 
 from resources.lib.common.thread_pool import ThreadPoolExecutor
 from resources.lib.modules.globals import g
+from resources.lib.modules import hide_watched_pages
 
 # Same bound and reason as mdblistMenus._NEXT_UP_SHOW_CAP: every show reaching the episode
 # lookup can trigger a one-time, synchronous cold bootstrap of that show's season list.
@@ -392,8 +393,13 @@ class Menus:
             if tmdb_id is not None:
                 tmdb_ids.append(tmdb_id)
 
-        has_more = len(tmdb_ids) > self.page_end
-        trakt_list = self._resolve(tmdb_ids[self.page_start : self.page_end], "movie")
+        if status == "plantowatch" and hide_watched_pages.enabled():
+            trakt_list, has_more = hide_watched_pages.page_unwatched(
+                hide_watched_pages.id_chunks(tmdb_ids, self.page_limit), "movie", g.PAGE, self.page_limit, self._resolve
+            )
+        else:
+            has_more = len(tmdb_ids) > self.page_end
+            trakt_list = self._resolve(tmdb_ids[self.page_start : self.page_end], "movie")
         if not trakt_list:
             g.cancel_directory()
             return
@@ -432,8 +438,13 @@ class Menus:
             if tmdb_id is not None:
                 tmdb_ids.append(tmdb_id)
 
-        has_more = len(tmdb_ids) > self.page_end
-        trakt_list = self._resolve(tmdb_ids[self.page_start : self.page_end], "show")
+        if status == "plantowatch" and hide_watched_pages.enabled():
+            trakt_list, has_more = hide_watched_pages.page_unwatched(
+                hide_watched_pages.id_chunks(tmdb_ids, self.page_limit), "show", g.PAGE, self.page_limit, self._resolve
+            )
+        else:
+            has_more = len(tmdb_ids) > self.page_end
+            trakt_list = self._resolve(tmdb_ids[self.page_start : self.page_end], "show")
         if not trakt_list:
             g.cancel_directory()
             return

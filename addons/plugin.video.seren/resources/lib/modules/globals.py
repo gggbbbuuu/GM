@@ -1725,8 +1725,12 @@ class GlobalVariables:
             self.get_setting('mdblist.auth') or self.get_setting('mdblist.apikey')
         )
 
+    def simkl_signed_in(self):
+        """A Simkl login is stored (simkl.v2.*, access or refresh token). The AUTH V1 token (simkl.auth) is not a login any more."""
+        return bool(self.get_setting('simkl.v2.auth') or self.get_setting('simkl.v2.refresh'))
+
     def simkl_active(self):
-        return bool(self.get_setting('simkl.auth')) and self.get_bool_setting('simkl.enabled')
+        return self.simkl_signed_in() and self.get_bool_setting('simkl.enabled')
 
     def wetrakr_active(self):
         return bool(self.get_setting('wetrakr.auth')) and self.get_bool_setting('wetrakr.enabled', True)
@@ -2218,8 +2222,14 @@ class GlobalVariables:
 
     def cancel_directory(self, silent=False):
         if g.FROM_WIDGET or not silent:
+            try:  # an empty list while a watch service is paused may only be one that could not be read: say which service (api_limit.paused_note)
+                from resources.lib.modules import api_limit
+
+                paused_note = api_limit.paused_note()
+            except Exception:  # pylint: disable=broad-except
+                paused_note = ""
             g.add_directory_item(
-                g.get_language_string(284, addon=False),
+                g.get_language_string(284, addon=False) + paused_note,
                 menu_item=g.create_icon_dict("trakt_sync", base_path=g.ICONS_PATH),
             )
             xbmcplugin.setContent(self.PLUGIN_HANDLE, g.CONTENT_MENU)

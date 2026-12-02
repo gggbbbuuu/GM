@@ -247,6 +247,14 @@ def remove_from_mdblist(api, header, show_tmdb_id, seasons, episodes, whole=Fals
         return False
     response = api.post_json("sync/watched/remove", payload)
     if _removed_count(response, "removed") <= 0:
+        from resources.lib.modules import outbox
+
+        if outbox.saved_recently("mdblist"):  # paused with the queue on: saved (the pop-up said so) and shown as unwatched: redraw the list
+            if not outbox.saved_popup_just_shown("mdblist"):  # the first saved change of a pause already got its own "saved" pop-up
+                g.notification(header, "Saved - it will be sent when MDBList answers again")  # TMDb Helper's picker says the same
+            g.container_refresh()
+            g.trigger_widget_refresh()
+            return False
         return _failed(header, response, "MDBList")
     mdblist_clear_local(show_tmdb_id, seasons, episodes, whole)
     return True

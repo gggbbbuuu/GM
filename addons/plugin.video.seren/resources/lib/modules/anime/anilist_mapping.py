@@ -19,6 +19,7 @@ current session to avoid repeated DB reads.
 """
 
 import datetime
+import re
 import time
 
 import requests
@@ -30,8 +31,9 @@ from resources.lib.modules.globals import g
 _id_cache = {}
 
 # Simkl public API — only needs client_id, no user authentication
-_SIMKL_CLIENT_ID = '59dfdc579d244e1edf6f89874d521d37a69a95a1abd349910cb056a1872ba2c8'
+_SIMKL_CLIENT_ID = 'ee5af9c4fa0e137f909c1a5730c0e152a3e8a486287ca118cc873b2a405f33c7'  # Seren's AUTH V2 app; /anime/{id} and /redirect are public catalog reads (no token needed)
 _SIMKL_BASE = 'https://api.simkl.com'
+_SIMKL_ANIME_PAGE = re.compile(r'https?://(?:www\.)?simkl\.com/anime/(\d+)(?:[/?#]|$)')
 
 # AniList GraphQL endpoint
 _ANILIST_URL = 'https://graphql.anilist.co'
@@ -421,25 +423,30 @@ def _simkl_search_ids(mal_id=None, anilist_id=None, imdb_id=None, tmdb_id=None):
 
 
 def _simkl_find(id_type, id_value):
-    """Search Simkl by external ID to get the simkl_id."""
+    """Look up the Simkl ANIME id for an external id.
+
+    Uses /redirect?to=simkl (a public catalog read that works with Seren's V2 app id and needs no user token; /search/id
+    answers 401 to a V2 app id without a token). Simkl answers 301 with the title page in Location, e.g.
+    https://simkl.com/anime/1990194/sousou-no-frieren?client_id=... ; no match redirects to the bare home page. Only an
+    /anime/ page counts (a TV or movie id would be the wrong id for /anime/{id}). Returns the id as an int, or None."""
     try:
         params = {
             id_type: id_value,
+            'to': 'simkl',
             'client_id': _SIMKL_CLIENT_ID,
         }
         response = requests.get(
-            f'{_SIMKL_BASE}/search/id',
+            f'{_SIMKL_BASE}/redirect',
             params=params,
             timeout=5,
+            allow_redirects=False,
             headers={"User-Agent": "Seren"}
         )
         if not response.ok:
             return None
 
-        data = response.json()
-        if data and isinstance(data, list) and len(data) > 0:
-            return data[0].get('ids', {}).get('simkl')
-        return None
+        match = _SIMKL_ANIME_PAGE.match(response.headers.get('Location') or '')
+        return int(match.group(1)) if match else None
 
     except (requests.RequestException, ValueError, KeyError) as e:
         g.log(f"Simkl search failed ({id_type}={id_value}): {e}", "warning")

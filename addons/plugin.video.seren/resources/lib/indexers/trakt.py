@@ -16,6 +16,7 @@ from resources.lib.indexers.apibase import handle_single_item_or_list
 from resources.lib.modules.exceptions import AuthFailure
 from resources.lib.modules.exceptions import RanOnceAlready
 from resources.lib.modules.global_lock import GlobalLock
+from resources.lib.modules import account_rows, api_limit
 from resources.lib.modules.globals import g
 
 CLOUDFLARE_ERROR_MSG = "Service Unavailable - Cloudflare error"
@@ -132,15 +133,16 @@ def trakt_guard_response(func):
         method_class = args[0]
         method_class._load_settings()
         import requests
+        from resources.lib.indexers.limit_session import LimitPaused
 
         try:
             response = func(*args, **kwargs)
             if response.status_code in [200, 201, 204]:
                 return response
 
-            if response.status_code == 400 and response.url == "https://api.trakt.tv/oauth/device/token":
+            if response.status_code == 400 and response.url in _OAUTH_DEVICE_TOKEN_URLS:
                 return response
-            if response.status_code == 400 and response.url == "https://api.trakt.tv/oauth/token":
+            if response.status_code == 400 and response.url in _OAUTH_TOKEN_URLS:
                 _reset_trakt_auth()
                 raise AuthFailure("Unable to refresh Trakt auth")
 
@@ -186,6 +188,8 @@ def trakt_guard_response(func):
             )
 
             return response
+        except LimitPaused:
+            raise  # its own notice has been shown (modules/api_limit.py): no "cannot reach Trakt" pop-up
         except requests.exceptions.ConnectionError as e:
             _log_connection_error(args, kwargs, e)
             raise
@@ -197,12 +201,22 @@ def trakt_guard_response(func):
     return wrapper
 
 
+# Seren's own Trakt app ("Seren for Kodi", registered 2026-12-01 on the maintainer's Trakt developer account, GitHub linked); it has no client secret.
+# This is the PRODUCTION app (granted 2026-12-01); the Development app of the same name only allows its owner and 16 invited people.
+TRAKT_CLIENT_ID = "u4ss4r2mFxzXNktzkcZ9DdaLqzV0auaYDlqlIBTCg_Q"
+_GONE_CLIENT_ID = "264f8ecd14c879e372548c61545f1d27ff56fccfc043c4fa2a49346df4b6e36f"  # the shared app that was deleted
+_DEV_CLIENT_ID = "z1yQtWkeJj6CwT4rXrDeCXMkqnZVf51rwlB_WzVVGaQ"  # the Development app (3.9.277-3.9.278)
+_RETIRED_CLIENT_IDS = (_GONE_CLIENT_ID, _DEV_CLIENT_ID)  # a stored copy of one of them, and any login made with it, is dropped on load
+_OAUTH_DEVICE_TOKEN_URLS = ("https://auth.trakt.tv/oauth/device/token", "https://api.trakt.tv/oauth/device/token")
+_OAUTH_TOKEN_URLS = ("https://auth.trakt.tv/oauth/token", "https://api.trakt.tv/oauth/token")
+
 class TraktAPI(ApiBase):
     """
     Class to handle interactions with Trakt API
     """
 
     ApiUrl = "https://api.trakt.tv/"
+    AuthUrl = "https://auth.trakt.tv/"  # every oauth/... route (device code, token, refresh, revoke) lives here; Trakt enforces it from 2027-02-01
 
     username_setting_key = "trakt.username"
 
@@ -427,19 +441,21 @@ class TraktAPI(ApiBase):
     @cached_property
     def session(self):
         import requests
-        from requests.adapters import HTTPAdapter
-        from urllib3 import Retry
+        from resources.lib.indexers import limit_session
 
         session = requests.Session()
-        retries = Retry(
-            total=4,
-            backoff_factor=0.3,
-            status_forcelist=[429, 500, 502, 503, 504, 520, 521, 522, 524, 530],
-        )
-        session.mount("https://", HTTPAdapter(max_retries=retries, pool_maxsize=100))
+        limit_session.mount(session, [429, 500, 502, 503, 504, 520, 521, 522, 524, 530])
         return session
 
     # region Auth
+    def _endpoint(self, url):
+        """Full URL of a request: oauth/... routes go to the auth host, everything else to the API host"""
+        return parse.urljoin(self.AuthUrl if url.lstrip("/").startswith("oauth/") else self.ApiUrl, url)
+
+    def _secret_data(self):
+        """The app has no client secret (PKCE style app): send one only when a user-supplied one is stored"""
+        return {"client_secret": self.client_secret} if self.client_secret else {}
+
     def _get_headers(self):
         headers = {
             "Content-Type": "application/json",
@@ -456,7 +472,7 @@ class TraktAPI(ApiBase):
         Revokes current authorisation if present
         :return:
         """
-        post_data = {"token": self.access_token, "client_id": self.client_id, "client_secret": self.client_secret}
+        post_data = {"token": self.access_token, "client_id": self.client_id, **self._secret_data()}
         if self.access_token:
             url = "oauth/revoke"
             self.post(url, post_data)
@@ -489,8 +505,8 @@ class TraktAPI(ApiBase):
 
         tools.copy2clip(user_code)
 
-        verification_url = "https://trakt.tv/activate"
-        qr_image = tools.make_qr(verification_url, "trakt_qr.png")
+        verification_url = response.get("verification_url") or "https://auth.trakt.tv/activate"
+        qr_image = tools.make_code_qr(f"{verification_url}/{user_code}", "trakt_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 
@@ -528,7 +544,7 @@ class TraktAPI(ApiBase):
             data={
                 "code": device,
                 "client_id": self.client_id,
-                "client_secret": self.client_secret,
+                **self._secret_data(),
             },
         )
         if response.status_code == 200:
@@ -580,7 +596,7 @@ class TraktAPI(ApiBase):
                     {
                         "refresh_token": self.refresh_token,
                         "client_id": self.client_id,
-                        "client_secret": self.client_secret,
+                        **self._secret_data(),
                         "redirect_uri": "urn:ietf:wg:oauth:2.0:oob",
                         "grant_type": "refresh_token",
                     },
@@ -606,14 +622,25 @@ class TraktAPI(ApiBase):
             self.token_expires = float(response["created_at"] + response["expires_in"])
 
     def _load_settings(self):
-        self.client_id = g.get_setting(
-            "trakt.clientid",
-            "264f8ecd14c879e372548c61545f1d27ff56fccfc043c4fa2a49346df4b6e36f",
-        )
-        self.client_secret = g.get_setting(
-            "trakt.secret",
-            "435917b748d065e26786f5f9af20d1279269eb25aa16d51f4af14ee311d0247c",
-        )
+        stored_id = g.get_setting("trakt.clientid", "") or ""
+        self.client_secret = g.get_setting("trakt.secret", "")
+        has_login = bool(g.get_setting("trakt.auth"))
+        if stored_id in _RETIRED_CLIENT_IDS or (not stored_id and has_login):
+            # The stored id belongs to an app that is gone (deleted, or the Development app) or, when empty with a login present, the login was
+            # made with the default id of an earlier build. A login only refreshes with the id that made it, so it is dropped and the user
+            # signs in again (once). It must not stay: Account Manager would adopt it as a login of the current app.
+            if has_login:
+                g.log("Trakt: the saved login was made with a retired Trakt app id - removing it, sign in again", "warning")
+                _reset_trakt_auth(notify=False)
+            self.client_secret = ""
+            g.set_setting("trakt.secret", "")
+            g.set_setting("trakt.clientid", TRAKT_CLIENT_ID)
+            stored_id = TRAKT_CLIENT_ID
+        elif not stored_id:
+            # no login yet: record the app this install signs in with, so a later change of the app can tell which login belongs to which
+            g.set_setting("trakt.clientid", TRAKT_CLIENT_ID)
+            stored_id = TRAKT_CLIENT_ID
+        self.client_id = stored_id
         self.access_token = g.get_setting("trakt.auth")
         self.refresh_token = g.get_setting("trakt.refresh")
         self.token_expires = g.get_float_setting("trakt.expires")
@@ -634,7 +661,7 @@ class TraktAPI(ApiBase):
         self._try_add_default_paging(params)
         self._clean_params(params)
         return self.session.get(
-            parse.urljoin(self.ApiUrl, url),
+            self._endpoint(url),
             params=params,
             headers=self._get_headers(),
             timeout=timeout,
@@ -853,7 +880,7 @@ class TraktAPI(ApiBase):
         :return: requests response
         """
         return self.session.post(
-            parse.urljoin(self.ApiUrl, url), json=data, headers=self._get_headers(), timeout=10
+            self._endpoint(url), json=data, headers=self._get_headers(), timeout=10
         )
 
     def post_json(self, url, data):
@@ -874,7 +901,7 @@ class TraktAPI(ApiBase):
         :return: requests response
         """
         return self.session.put(
-            parse.urljoin(self.ApiUrl, url), json=data, headers=self._get_headers(), timeout=10
+            self._endpoint(url), json=data, headers=self._get_headers(), timeout=10
         )
 
     @trakt_guard_response
@@ -884,7 +911,7 @@ class TraktAPI(ApiBase):
         :param url: URL endpoint to perform request to
         :return: requests response
         """
-        return self.session.delete(parse.urljoin(self.ApiUrl, url), headers=self._get_headers(), timeout=10)
+        return self.session.delete(self._endpoint(url), headers=self._get_headers(), timeout=10)
 
     def account_info_to_dialog(self):
         """
@@ -907,9 +934,8 @@ class TraktAPI(ApiBase):
                 return None, "unreadable response from Trakt"
 
         def _offline(reason):
-            items = [f"Username:  {saved_user}"] if saved_user else []
-            items.append(f"Status:  Offline ({reason})")
-            xbmcgui.Dialog().select(title, items)
+            # the rows of the last read (same account only), else the saved username; then the Status row
+            xbmcgui.Dialog().select(title, account_rows.offline_items("trakt", reason, account_rows.who(self.access_token), saved_user))
 
         def _duration(minutes):
             days, rest = divmod(int(minutes or 0), 1440)
@@ -952,6 +978,7 @@ class TraktAPI(ApiBase):
             else:
                 g.log(f"Trakt stats unavailable: {stats_error}", "info")
             items.append("Status:  Online")
+            account_rows.remember("trakt", items, account_rows.who(self.access_token))
             xbmcgui.Dialog().select(title, items)
         except Exception as e:
             g.log(f"Trakt account_info_to_dialog error: {type(e).__name__}: {e}", "error")

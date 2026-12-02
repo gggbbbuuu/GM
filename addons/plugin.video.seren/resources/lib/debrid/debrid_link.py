@@ -218,7 +218,7 @@ class DebridLink:
         except Exception:
             pass
 
-        qr_image = tools.make_qr(verification_url, "debrid_link_qr.png")
+        qr_image = tools.make_code_qr(f"{verification_url.rstrip('/')}/{user_code}", "debrid_link_qr.png")
 
         from resources.lib.gui.windows.qr_auth_window import QRAuthWindow
 

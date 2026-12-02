@@ -286,6 +286,20 @@ class SimklSyncDatabase(Database):
         total = row["total_episodes_count"] or 0
         return bool(total) and row["watched_episodes_count"] >= total
 
+    def is_show_partly_watched(self, tmdb_id):
+        """Some, but not all, episodes watched (the same local counts as is_show_fully_watched): the menu then offers Mark Watched
+        and Mark Unwatched together. No row, no total or nothing watched = False."""
+        if not tmdb_id:
+            return False
+        row = self.fetchone(
+            "SELECT watched_episodes_count, total_episodes_count FROM shows WHERE tmdb_id=?", (tmdb_id,)
+        )
+        if not row:
+            return False
+        total = row["total_episodes_count"] or 0
+        watched = row["watched_episodes_count"] or 0
+        return total > 0 and 0 < watched < total
+
     def is_show_in_library(self, tmdb_id):
         """True when the show has a synced row (Simkl completed/watching, see activities._sync_shows_status).
         Gate for the context-menu Rate entry: rating a show Simkl does not have yet adds it to the library."""
