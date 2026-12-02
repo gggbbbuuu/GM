@@ -35,6 +35,14 @@ def parse_episode(name):
     return None
 
 
+def strip_episode(name):
+    """The name of a show without what follows its episode marker: ``Show S01E02`` or ``Show.S01E02.Title`` ->
+    ``Show``. The name unchanged when it has no marker, or nothing before it."""
+    starts = [m.start() for m in (regex.search(name or "") for regex in _EPISODE_RES) if m]
+    cleaned = (name or "")[:min(starts)].strip(" ._-([") if starts else ""
+    return cleaned or (name or "")
+
+
 def parse_year(name):
     match = _YEAR_RE.search(name or "")
     return int(match.group(1)) if match else None
@@ -169,6 +177,19 @@ class MediaRef(object):
             self.season, self.episode = found
         if self.year is None:
             self.year = parse_year(self.filename)
+        # Some streams give the episode inside the name: no show, and a title "Show S01E02" (or a show with it).
+        # The sources search for what comes before the marker ("Show S01E02 S01E02" found nothing).
+        for attr in ("show", "title"):
+            value = getattr(self, attr)
+            name = strip_episode(value)
+            if name != value:
+                found = parse_episode(value)
+                if found and (self.season is None or self.episode is None):
+                    self.season, self.episode = found
+                if attr == "title" and not self.show:
+                    self.show, self.title = name, ""
+                else:
+                    setattr(self, attr, name)
 
     @classmethod
     def from_info(cls, info, url=""):
