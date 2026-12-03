@@ -198,6 +198,10 @@ class Service(xbmc.Monitor):
         self.audio_changed_at = None  # the cards follow a new audio track at this time
         self.pause_panel = None
         self.last_as_is = None  # last subtitle loaded as is: {"video", "src", "lang", "target", "origin"}
+        self.narrator = None  # feature/lektor: the voice-over of the video playing (voiceover.Narrator)
+        self.voice_adjusted = None  # 0.5.5: the video for which Kodi's sound settings were changed
+        self.voice_reattach = None  # 0.5.5: (subtitle, time) to load again when Kodi opens the video again
+        self.voice_checked_at = 0.0
         self.last_choice = None  # 0.39.2~beta19: "as_is" or "translation", the last one chosen for the video
         # 0.37.0~beta19 (user's log: every card made twice, every key given back twice): two instances of the
         # service ran together, most likely the old one left running when Kodi updated the add-on. The last
@@ -231,6 +235,7 @@ class Service(xbmc.Monitor):
             stats.send_choice(bool(getattr(self.settings, "usage_stats", True)))
         setup_logging(self.settings.debug)
         online.clear_cache()  # new keys, sources or languages: the next search starts afresh
+        self._voice_quota()
         if display_signature(self.settings) != before:
             self.refresh_display(line_length_changed=before[3:5] != display_signature(self.settings)[3:5])
         elif cards_signature(self.settings) != cards_before:
@@ -286,6 +291,8 @@ class Service(xbmc.Monitor):
             self.pair_tracks(payload)
         elif method.endswith(".cards_now"):
             self.cards_now(quiet=bool(payload.get("quiet")))
+        elif method.endswith(".voiceover_test"):  # feature/lektor: sound test once the video plays again
+            self.voiceover_test()
         elif method.endswith(".cards_track"):
             self.cards_for_track(payload.get("video"), payload.get("number"))
         elif method.endswith(".attach") and current and current.id == payload.get("id"):
@@ -294,6 +301,23 @@ class Service(xbmc.Monitor):
             current.last_reload = time.time()
 
     def on_playback_started(self):
+        reattach = getattr(self, "voice_reattach", None)
+        if reattach and time.time() - reattach[1] < 60:  # 0.5.5: the video opened again by Kodi (passthrough)
+            self.voice_reattach = None  # 0.5.6: not a new playback (no automatic search, no new statistics)
+            position = reattach[2] if len(reattach) > 2 else 0.0
+            if position > RESUME_AFTER_REOPEN:  # 0.6.1 (user report): Kodi starts the video again from the start
+                try:
+                    self.player.seekTime(position)
+                    log.info("Voice-over: video taken back to %.1f s after the passthrough change", position)
+                except Exception:  # noqa: BLE001
+                    log.exception("Voice-over: position not taken back")
+            if reattach[0]:
+                try:
+                    self.player.setSubtitles(xbmcvfs.translatePath(reattach[0]))
+                    log.info("Voice-over: subtitle loaded again after the passthrough change")
+                except Exception:  # noqa: BLE001
+                    log.exception("Voice-over: subtitle not loaded again")
+            return
         self._sweep_cards()
         log_memory("playback started")  # 0.40.5~beta2
         self.usage.start(self._playing_file(), length=self._usage_length())
@@ -400,6 +424,15 @@ class Service(xbmc.Monitor):
             log.exception("Context Cards: sweep")
 
     def on_playback_stopped(self, ended=False):
+        if getattr(self, "narrator", None) is not None:  # feature/lektor: the voice-over of this video
+            self.narrator.stop()
+            self._voice_usage(self.narrator)
+            self.narrator = None
+        if getattr(self, "voice_adjusted", None):  # 0.5.4: Kodi's sound settings as they were
+            try:
+                self.voice_sound(None, adjust=False)
+            except Exception:  # noqa: BLE001
+                log.exception("Voice-over: Kodi's sound settings not put back")
         self.on_resumed()
         try:
             from .toast import TOAST
@@ -490,18 +523,45 @@ class Service(xbmc.Monitor):
             stats.send(settings, {
                 "hb": True, "ui": xbmc.getLanguage(xbmc.ISO_639_1), "target": settings.resolve_target(),
                 "bil": settings.bilingual, "layout": settings.bilingual_layout,
-                "cardson": getattr(settings, "cards_enabled", False), "cards": getattr(settings, "cards_display", ""),
+                # 2026-12-01 (user request: one meaning per field): the settings get their own names in the daily
+                # message, "cards" and "eng" keeping what a video message says (cards made, service that translated)
+                "cardson": getattr(settings, "cards_enabled", False),
+                "cdisp": getattr(settings, "cards_display", "") if getattr(settings, "cards_enabled", False) else "",
                 "style": getattr(settings, "message_style", "box"), "online": settings.online_enabled,
-                "auto": settings.auto_on_play, "eng": chain[0].id if chain else "",
+                "auto": settings.auto_on_play, "engset": chain[0].id if chain else "",
                 "earsync": getattr(settings, "sync_video_track", ""),
                 # 0.40.7~beta1 (user request): target chosen or Kodi's, the AI service of the cards
                 "tmode": "auto" if settings.target_language in ("", "auto") else "manual",
-                "cardsai": getattr(settings, "cards_service", "")})
+                "cardsai": getattr(settings, "cards_service", ""),
+                # 2026-12-02 (user request): the host of the "OpenAI-compatible" service when it is used
+                "custhost": self._custom_host(settings) if "custom" in [e.id for e in chain] else "",
+                **self._voice_daily()})
             ensure_dir(PROFILE_DIR)
             with open(path, "w") as handle:
                 json.dump({"day": today}, handle)
         except Exception:
             log.exception("Usage statistics (daily)")
+
+    def _voice_daily(self):
+        """The voice-over settings in the daily message (2026-12-01, user request): on or off, and when on, the
+        service, the kind of voice of the target language, chain and adjust."""
+        from .. import features
+
+        if not features.SPOKEN:
+            return {}
+        try:
+            from .. import tts
+            from . import voiceover
+
+            if not voiceover.enabled():
+                return {"voon": False}
+            config = voiceover.voice_settings()
+            voice = config.get("voice") or ""
+            return {"voon": True, "vosvc": config["service"],
+                    "vofam": tts.voice_family(config["service"], voice) if voice else "auto",
+                    "vochain": bool(config.get("chain")), "voadj": voiceover.adjust_wanted()}
+        except Exception:  # noqa: BLE001
+            return {}
 
     def _release_memory(self):
         """0.40.5~beta2 (user request: memory): once a video stops, the finished translation (its cues and
@@ -592,6 +652,8 @@ class Service(xbmc.Monitor):
             chain = settings.engine_chain()
             if chain:  # 0.40.7~beta1: known at once (the one really used replaces it at the end)
                 self.usage.add(video, eng=chain[0].id)
+                if chain[0].id == "custom":  # 2026-12-02: which service it is (host only)
+                    self.usage.add(video, custhost=self._custom_host(settings))
             # 0.40.7~beta2: how long it takes, whether a backup service took over
             active.usage_started = time.time()
             active.usage_first = chain[0].id if chain else ""
@@ -955,6 +1017,8 @@ class Service(xbmc.Monitor):
         add_usage(result.usage)
         used = [getattr(active, "usage_ids", {}).get(name, name) for name in (result.engines_used or [])]
         started = getattr(active, "usage_started", None)
+        if (used or [""])[0] == "custom":  # 2026-12-02: which service the OpenAI-compatible one is (host only)
+            self.usage.add(active.video, custhost=self._custom_host(self.settings))
         self.usage.add(active.video, eng=(used or [""])[0], cached=bool(result.from_cache),
                        lang="%s-%s" % (result.detected_source or "", active.target),
                        # 0.40.7~beta2: seconds, lines, backup service used, progressive or wait
@@ -1006,6 +1070,29 @@ class Service(xbmc.Monitor):
             # Same format as the copy: an .ass copy gets the bilingual version.
             write_text(path, bilingual_text if path.lower().endswith(".ass") else simple_text)
             log.info("Service: partial copy %s replaced by the final translation", path)
+
+    @staticmethod
+    def _custom_host(settings):
+        """Host of the "OpenAI-compatible" service's address, for the usage statistics (``stats.custom_host``)."""
+        from . import stats
+
+        try:
+            return stats.custom_host((settings.engine_configs.get("custom") or {}).get("base_url", ""))
+        except Exception:  # noqa: BLE001 - never the service
+            return ""
+
+    def _voice_quota(self):
+        """2026-12-02: the greyed free allowance follows the service and voice chosen (written only when it changed,
+        so writing it does not call this again and again)."""
+        try:
+            from .. import features
+
+            if features.SPOKEN:
+                from . import voiceover
+
+                voiceover.refresh_quota()
+        except Exception:  # noqa: BLE001
+            log.exception("Voice-over: free allowance not shown")
 
     def _note_changes(self, before, after):
         """0.40.7~beta1 (user request): the settings changed while a video plays, for the usage statistics."""
@@ -1377,6 +1464,195 @@ class Service(xbmc.Monitor):
             except Exception:
                 continue
         return None
+
+    def check_voiceover(self, now=None):
+        """feature/lektor, step 3: the voice-over of the video playing, every VOICE_EVERY seconds: started when on and
+        lines can be read, given the lines again (a translation in progress gains lines), stopped otherwise."""
+        from .. import features
+
+        if not features.SPOKEN:
+            return
+        now = now or time.time()
+        if now - self.voice_checked_at < VOICE_EVERY:
+            return
+        self.voice_checked_at = now
+        from . import voiceover
+
+        try:
+            video = self.player.getPlayingFile() if self.player.isPlayingVideo() else ""
+        except RuntimeError:
+            video = ""
+        narrator = self.narrator
+        on = voiceover.enabled()
+        if on and voiceover.adjust_wanted():  # 0.6.2: passthrough off while the voice-over is on
+            position = self._voice_position() / 1000.0 if video else 0.0
+            shown = self.shown_subtitle(video) if video else None
+            if voiceover.passthrough_off() and video:  # turned on during a video: Kodi opens it again
+                self.voice_reattach = (shown, time.time(), position)
+        elif not video:  # put back between two videos only (never a reopen during one)
+            voiceover.passthrough_restore()
+        if not on and getattr(self, "voice_adjusted", None):
+            self.voice_sound(video, adjust=False)  # 0.5.5: turned off during the video: put back now
+        if narrator is not None and (narrator.stopped or narrator.video != video or not on):
+            narrator.stop()
+            if narrator.video != video or not on:
+                self._voice_usage(narrator)
+                self.narrator = None
+            return
+        if not video or not on:
+            return
+        signature = self.voice_signature(video)
+        if narrator is not None and signature is not None and signature == getattr(self, "voice_signed", None):
+            return  # 0.5.2: nothing new to read: the subtitle is not read and parsed again
+        lines, language = self.voice_lines(video)
+        self.voice_signed = signature
+        if not lines:
+            if getattr(self, "voice_noted", None) != video:  # 0.3.1: said once per video, in Kodi's log
+                self.voice_noted = video
+                voiceover._kodi_log("on, but nothing to read yet for this video (no translation or subtitle "
+                                    "chosen with SubTranslate)")
+            return
+        if narrator is not None and language and narrator.language != language:  # another subtitle, language
+            narrator.stop()
+            self._voice_usage(narrator)
+            self.narrator = narrator = None
+        if narrator is None:
+            if getattr(self, "voice_adjusted", None) != video and voiceover.adjust_wanted():
+                # 0.5.6 (user decision): only once there is something to read (nothing touched for a video without
+                # subtitle); if Kodi opens the video again (passthrough), the subtitle shown is loaded again
+                self.voice_sound(video, adjust=True)
+            elif not voiceover.adjust_wanted() and getattr(self, "voice_warned", None) != video:
+                blocking = voiceover.blockers()  # 0.6.0: not adjusted: said once per video when the voice is blocked
+                self.voice_warned = video
+                if blocking:
+                    voiceover._kodi_log("Kodi's settings stop the voice: %s" % ", ".join(blocking))
+                    notify(tr(voiceover.BLOCKED), time_ms=8000, in_box=True)
+            self.narrator = narrator = voiceover.Narrator(video, language, self._voice_position,
+                                                          lambda: bool(xbmc.getCondVisibility("Player.Paused")))
+            narrator.set_lines(lines)
+            narrator.start()
+        else:
+            narrator.set_lines(lines)
+
+    def _voice_usage(self, narrator):
+        """The voice-over of a video in its usage statistics (2026-12-01, user request), once per narrator."""
+        if getattr(narrator, "usage_noted", False):
+            return
+        narrator.usage_noted = True
+        try:
+            from . import voiceover
+
+            fields = voiceover.usage_fields(narrator)
+            if narrator.video == self.usage.video:  # 0.41.4: several narrators for a video (voice, translation):
+                for key in voiceover.COUNTS:  # their counts added up, not the last one alone
+                    try:
+                        fields[key] = str(int(fields[key]) + int(self.usage.fields.get(key, 0)))
+                    except (KeyError, TypeError, ValueError):
+                        pass
+            self.usage.add(narrator.video, **fields)
+            voiceover.refresh_quota(narrator.config)  # 2026-12-02: the characters used, after each video
+        except Exception:  # noqa: BLE001 - never the service
+            log.exception("Voice-over: usage not noted")
+
+    def _voice_position(self):
+        try:
+            if not self.player.isPlaying():  # 0.5.5: getTime then makes Kodi log "EXCEPTION: not playing"
+                return 0
+            return int(self.player.getTime() * 1000)
+        except RuntimeError:
+            return 0
+
+    def voice_sound(self, video, adjust):
+        """Kodi's sound settings for the voice-over (0.5.4) changed or put back. 0.5.5: when the passthrough changes
+        during playback, Kodi opens the video again and drops the external subtitle: the one shown is loaded again
+        when the video is back (``on_playback_started``)."""
+        from . import voiceover
+
+        shown = self.shown_subtitle(video) if video else None
+        position = self._voice_position() / 1000.0 if video else 0.0  # 0.6.1: where the video was
+        changed = voiceover.adjust_kodi_sound() if adjust else voiceover.restore_kodi_sound()
+        self.voice_adjusted = video if adjust else None
+        if adjust and changed:
+            notify(tr(voiceover.ADJUSTED), time_ms=5000, in_box=True)
+        if video and voiceover.PASSTHROUGH in changed:  # Kodi opens the video again: not a new playback
+            self.voice_reattach = (shown, time.time(), position)
+            if shown:
+                voiceover._kodi_log("passthrough changed: the subtitle will be loaded again (%s)" % basename(shown))
+        return changed
+
+    def shown_subtitle(self, video):
+        """The subtitle file SubTranslate gave Kodi for this video (0.5.5), or None."""
+        try:
+            active = self.current
+            if active is not None and active.video == video and not active.cancelled and active.attached:
+                return active.path
+            as_is = self.last_as_is
+            if as_is and as_is.get("video") == video and self.last_choice == "as_is" and as_is.get("src"):
+                return as_is["src"]
+            last = last_output()
+            if last.get("video") == video:
+                bilingual = getattr(self.settings, "bilingual", False) and last.get("bilingual")
+                return bilingual or last.get("simple")
+            if as_is and as_is.get("video") == video and as_is.get("src"):
+                return as_is["src"]
+        except Exception:  # noqa: BLE001
+            pass
+        return None
+
+    def voice_signature(self, video):
+        """What the lines read depend on (0.5.2): the translation running and its progress, else the files and
+        their dates. None when it cannot be told (the lines are then read again)."""
+        try:
+            active = self.current
+            if active is not None and active.video == video and not active.cancelled and active.job is not None:
+                job = active.job
+                return ("job", id(job), len(getattr(job, "done", ()) or ()), job.result is not None)
+            as_is = self.last_as_is if self.last_as_is and self.last_as_is.get("video") == video else None
+            last = last_output()
+            path = (last.get("translation") or last.get("simple")) if last.get("video") == video else None
+            files = [p for p in (path, as_is and as_is.get("src")) if p]
+            return ("files", self.last_choice, tuple((p, os.path.getmtime(p)) for p in files if os.path.exists(p)))
+        except Exception:  # noqa: BLE001
+            return None
+
+    def voice_lines(self, video):
+        """The lines the voice-over reads for this video, and their language: the translation running (its lines
+        already translated), the last translation, or the subtitle loaded as is (the subtitle shown).
+        VoiceOver 0.5.1 (user decision): no choice of reading the original any more."""
+        from .. import narration, subtitle
+
+        try:
+            active = self.current
+            if active is not None and active.video == video and not active.cancelled and active.job is not None:
+                job = active.job
+                if job.result is not None:
+                    return narration.lines_from(subtitle.parse_srt(job.result.text)), active.target
+                cues = subtitle.parse_srt(job.render())
+                return narration.lines_from(cues, narration.originals(job.source_cues)), active.target
+            as_is = self.last_as_is
+            as_is = as_is if as_is and as_is.get("video") == video and as_is.get("src") else None
+            last = last_output()
+            path = last.get("translation") or last.get("simple")
+            if last.get("video") == video and path and not (as_is and self.last_choice == "as_is"):
+                return narration.lines_from(subtitle.parse_srt(read_text(path))), last.get("target")
+            if as_is:  # the subtitle read as is (the last one chosen)
+                from .. import formats
+
+                cues = subtitle.parse_srt(formats.to_srt(read_text(as_is["src"])))
+                return narration.lines_from(cues), as_is.get("lang") or as_is.get("target")
+        except Exception as err:  # noqa: BLE001 - never the service
+            log.info("Voice-over: lines not read (%s)", err)
+        return [], None
+
+    def voiceover_test(self):
+        """Voice-over sound test (feature/lektor), in the background: it waits for the video to play again."""
+        from . import voiceover
+
+        thread = threading.Thread(target=voiceover.run_when_playing, kwargs={"aborted": self.abortRequested},
+                                  name="SubTranslate voice-over test")
+        thread.daemon = True
+        thread.start()
+        return thread
 
     def ear_sync(self):
         """"Synchronise by ear" (0.39.2~beta8; beta21, user's design). Kodi never jumps by itself and nothing runs out:
@@ -2290,6 +2566,8 @@ class Service(xbmc.Monitor):
             path = online.fetch(settings, result.provider, result.ref, result.language, result.release, media)
             if path:
                 self.player.setSubtitles(xbmcvfs.translatePath(path))
+                # 2026-12-02 (user report: "auto" alone in the usage statistics): what the automatic mode did
+                self.usage.add(video, a="asis", src=result.provider, lang=result.language)
                 if settings.notify:  # how it was obtained: same version, loaded as is
                     notify(tr(32972, lang_name(target), self._origin(result)), time_ms=7000, in_box=True)
                 return True
@@ -2299,6 +2577,8 @@ class Service(xbmc.Monitor):
             path = online.fetch(settings, result.provider, result.ref, result.language, result.release, media)
             if path:
                 log.info("Service: %s will be translated", self._origin(result))
+                self.usage.add(video, a="translate", src=result.provider,  # 2026-12-02: what auto did
+                               lang="%s-%s" % (result.language or "", target))
                 self.start({"src": path, "target": target, "video": video, "origin": self._origin(result),
                             "release": result.release,
                             "auto_message": tr(32974, lang_name(result.language), lang_name(target),
@@ -2306,6 +2586,7 @@ class Service(xbmc.Monitor):
                 return True
         log.info("Service: automatic mode found no suitable subtitle (%s)",
                  outcome.no_result_message() if outcome else "online search off")
+        self.usage.add(video, err="auto_none")  # 2026-12-02: the automatic mode found nothing
         notify(tr(32970), time_ms=8000, in_box=True)
         return False
 
@@ -2346,6 +2627,8 @@ class Service(xbmc.Monitor):
         from .subtitle_module import embedded_origin
 
         log.info("Service: embedded track %s will be translated", track.number)
+        self.usage.add(video, a="track", src="track",  # 2026-12-02: what the automatic mode did
+                       lang="%s-%s" % (track.language or "", target))
         self.start({"src": path, "target": target, "video": video, "origin": embedded_origin(track),
                     "release": os.path.splitext(basename(video.split("?")[0]))[0], "embedded": rest,
                     "auto_message": tr(32973, lang_name(track.language) if track.language else tr(32966),
@@ -2355,6 +2638,17 @@ class Service(xbmc.Monitor):
     # -- main loop ------------------------------------------------------------------
     def run(self):
         log.info("Service started")
+        try:
+            from .. import features
+            from . import voiceover
+
+            voiceover.restore_kodi_sound()  # feature/lektor 0.5.4: Kodi stopped during a voice-over
+            if not features.SPOKEN or not voiceover.enabled():  # a build without the voice-over, or turned off
+                voiceover.passthrough_restore()
+            if features.SPOKEN:
+                voiceover.refresh_quota()  # 2026-12-02: free allowance and characters used (a new month too)
+        except Exception:  # noqa: BLE001
+            log.exception("Voice-over: Kodi's sound settings not put back")
         try:
             while not self.abortRequested():
                 if self.superseded():
@@ -2369,6 +2663,7 @@ class Service(xbmc.Monitor):
                 self.check_resume()
                 self.check_cards()
                 self.check_usage()
+                self.check_voiceover()
                 self.check_pending_pair()
                 if not worked:
                     self.check_pending_named()
@@ -2387,6 +2682,8 @@ class Service(xbmc.Monitor):
             log.info("Service stopped")
 
 
+RESUME_AFTER_REOPEN = 3.0  # feature/lektor 0.6.1: seconds: a video reopened by Kodi earlier than this starts again
+VOICE_EVERY = 5  # feature/lektor: seconds between two looks at the voice-over (lines of a translation running)
 USAGE_EVERY = 10  # 0.40.7~beta1: seconds between two looks at where the video is (usage statistics)
 RESUME_FILE = "resume.json"
 
@@ -2467,4 +2764,9 @@ def _read_track(video, track):
 
 
 def run():
+    from . import variant
+
+    if variant.blocked():  # feature/lektor: the VoiceOver variant while SubTranslate is enabled
+        variant.warn()
+        return
     Service().run()

@@ -184,8 +184,8 @@ msgid "Address of the server, for example http://192.168.1.10:5000."
 msgstr "Διεύθυνση του διακομιστή, για παράδειγμα http://192.168.1.10:5000."
 
 msgctxt "#32060"
-msgid "Gemini (Google AI, free tier)"
-msgstr "Gemini (Google AI, δωρεάν επίπεδο)"
+msgid "Gemini (Google AI, free quota)"
+msgstr "Gemini (Google AI, δωρεάν ποσόστωση)"
 
 msgctxt "#32061"
 msgid "Gemini API key"
@@ -216,8 +216,8 @@ msgid "OpenAI-compatible service"
 msgstr "Υπηρεσία συμβατή με OpenAI"
 
 msgctxt "#32072"
-msgid "Groq, OpenRouter, Mistral, Cerebras: free plans with your own key. Ollama / LM Studio: a free AI on a computer at home."
-msgstr "Groq, OpenRouter, Mistral, Cerebras: δωρεάν πακέτα με το δικό σας κλειδί. Ollama / LM Studio: δωρεάν AI σε υπολογιστή στο σπίτι σας."
+msgid "Groq, OpenRouter, GLM, NVIDIA: free quotas with your own key. Ollama / LM Studio: a free AI on a computer at home."
+msgstr "Groq, OpenRouter, GLM, NVIDIA: δωρεάν ποσοστώσεις με το δικό σας κλειδί. Ollama / LM Studio: δωρεάν AI σε υπολογιστή στο σπίτι σας."
 
 msgctxt "#32073"
 msgid "Server address"
@@ -516,8 +516,8 @@ msgid "The key of the service is missing or refused. Check it in the settings."
 msgstr "Το κλειδί της υπηρεσίας λείπει ή απορρίφθηκε. Ελέγξτε το στις ρυθμίσεις."
 
 msgctxt "#32211"
-msgid "The free quota of the translation service is used up."
-msgstr "Το δωρεάν όριο της υπηρεσίας μετάφρασης εξαντλήθηκε."
+msgid "The quota of the translation service is used up."
+msgstr "Η ποσόστωση της υπηρεσίας μετάφρασης εξαντλήθηκε."
 
 msgctxt "#32212"
 msgid "The service is busy. Try again in a moment."
@@ -1076,8 +1076,8 @@ msgid "No account. Finds the subtitles made for this very file, when it is known
 msgstr "Χωρίς λογαριασμό. Βρίσκει τους υποτίτλους που έγιναν για αυτό ακριβώς το αρχείο, όταν είναι γνωστό."
 
 msgctxt "#32720"
-msgid "Microsoft Translator (Azure, free tier)"
-msgstr "Microsoft Translator (Azure, δωρεάν επίπεδο)"
+msgid "Microsoft Translator (Azure, free quota)"
+msgstr "Microsoft Translator (Azure, δωρεάν ποσόστωση)"
 
 msgctxt "#32721"
 msgid "API key"
@@ -1860,8 +1860,8 @@ msgid "Good translations at a low price. Key: platform.deepseek.com."
 msgstr "Καλές μεταφράσεις σε χαμηλή τιμή. Κλειδί: platform.deepseek.com."
 
 msgctxt "#33034"
-msgid "Fast and strong in European languages. Key: console.mistral.ai (limited free trial)."
-msgstr "Γρήγορο και δυνατό στις ευρωπαϊκές γλώσσες. Κλειδί: console.mistral.ai (περιορισμένη δωρεάν δοκιμή)."
+msgid "Fast and strong in European languages. Key: console.mistral.ai."
+msgstr "Γρήγορο και δυνατό στις ευρωπαϊκές γλώσσες. Κλειδί: console.mistral.ai."
 
 msgctxt "#33035"
 msgid "Key: console.x.ai."
@@ -2084,8 +2084,8 @@ msgid "[B]In four steps[/B][CR]1. AI services: turn the service on and paste you
 msgstr "[B]Σε τέσσερα βήματα[/B][CR]1. Υπηρεσίες AI: ενεργοποιήστε την υπηρεσία και επικολλήστε το κλειδί σας.[CR]2. Δοκιμή σύνδεσης.[CR]3. Επιλέξτε το μοντέλο (το πρώτο είναι το προτεινόμενο).[CR]4. Γενικά: επιλέξτε την ως υπηρεσία μετάφρασης ή δώστε της προτεραιότητα.[CR][CR][B]Καλές επιλογές[/B][CR]- Γρήγορα μοντέλα χωρίς συλλογιστική: μία ώρα βίντεο μεταφράζεται σε λίγα λεπτά.[CR]- Ενεργοποιήστε δύο ή τρεις δωρεάν υπηρεσίες: όταν μία φτάσει στο όριό της, αναλαμβάνει η επόμενη.[CR]- Δύο ώρες βίντεο είναι περίπου 50.000 χαρακτήρες, περίπου 20 αιτήματα.[CR]- Οι μεταφράσεις φυλάσσονται: η νέα παρακολούθηση δεν κοστίζει τίποτα."
 
 msgctxt "#33104"
-msgid "Gemini (free)"
-msgstr "Gemini (δωρεάν)"
+msgid "Gemini (free quota)"
+msgstr "Gemini (δωρεάν ποσόστωση)"
 
 msgctxt "#33105"
 msgid "Which Gemini model to choose with a free key."
@@ -2096,8 +2096,8 @@ msgid "[B]Key[/B]: aistudio.google.com/apikey (a Google account, no card).[CR][C
 msgstr "[B]Κλειδί[/B]: aistudio.google.com/apikey (λογαριασμός Google, χωρίς κάρτα).[CR][CR][B]Μοντέλο[/B]: gemini-flash-lite-latest (προτείνεται): γρήγορο, με το μεγαλύτερο δωρεάν όριο.[CR][CR]Τα μοντέλα Flash μεταφράζουν λίγο καλύτερα, αλλά είναι συχνά κατειλημμένα για δωρεάν λογαριασμούς: το Flash-Lite αναλαμβάνει τότε μόνο του. Τα μοντέλα Pro δεν είναι δωρεάν.[CR][CR]Με τη δωρεάν προσφορά, η Google μπορεί να χρησιμοποιεί τα κείμενα που στέλνονται για τη βελτίωση των προϊόντων της."
 
 msgctxt "#33107"
-msgid "Groq (free)"
-msgstr "Groq (δωρεάν)"
+msgid "Groq (free quota)"
+msgstr "Groq (δωρεάν ποσόστωση)"
 
 msgctxt "#33108"
 msgid "Fast models and their daily limits."
@@ -2120,8 +2120,8 @@ msgid "[B]Key[/B]: openrouter.ai/keys.[CR][CR][B]Models[/B]: \"Choose the model\
 msgstr "[B]Κλειδί[/B]: openrouter.ai/keys.[CR][CR][B]Μοντέλα[/B]: το «Επιλογή μοντέλου» εμφανίζει πρώτα τα δωρεάν.[CR]- google/gemma-4-31b-it:free (προτείνεται): καλό σε πολλές γλώσσες.[CR]- openrouter/free: ένα δωρεάν μοντέλο που επιλέγεται κάθε φορά· πάντα διαθέσιμο, η ποιότητα ποικίλλει.[CR][CR][B]Όρια[/B]: τα δωρεάν μοντέλα έχουν ημερήσιο όριο και μπορεί να εξαφανιστούν. Αν η δοκιμή δεν βρίσκει το μοντέλο, επιλέξτε άλλο."
 
 msgctxt "#33113"
-msgid "GLM (free)"
-msgstr "GLM (δωρεάν)"
+msgid "GLM (free quota)"
+msgstr "GLM (δωρεάν ποσόστωση)"
 
 msgctxt "#33114"
 msgid "The free GLM models, listed first in \"Choose the model\"."
@@ -2196,8 +2196,8 @@ msgid "Optional. With a key (paid Public Cloud project), it is much faster."
 msgstr "Προαιρετικό. Με κλειδί (έργο Public Cloud επί πληρωμή), είναι πολύ ταχύτερο."
 
 msgctxt "#33139"
-msgid "NVIDIA, Cloudflare and OVH (free)"
-msgstr "NVIDIA, Cloudflare και OVH (δωρεάν)"
+msgid "NVIDIA, Cloudflare (free quota) and OVH (free)"
+msgstr "NVIDIA, Cloudflare (δωρεάν ποσόστωση) και OVH (δωρεάν)"
 
 msgctxt "#33140"
 msgid "Three more free AI services and their limits."
@@ -2216,8 +2216,8 @@ msgid "%s: %d lines sent"
 msgstr "%s: στάλθηκαν %d γραμμές"
 
 msgctxt "#33152"
-msgid "Free offer limit: next request in %d s"
-msgstr "Όριο δωρεάν προσφοράς: επόμενο αίτημα σε %d s"
+msgid "Request limit reached: next request in %d s"
+msgstr "Έφτασε το όριο αιτημάτων: επόμενο αίτημα σε %d s"
 
 msgctxt "#33153"
 msgid "Service busy, new try in %d s"
@@ -2240,8 +2240,8 @@ msgid "OpenAI · paid"
 msgstr "OpenAI · επί πληρωμή"
 
 msgctxt "#33162"
-msgid "Gemini (Google) · free"
-msgstr "Gemini (Google) · δωρεάν"
+msgid "Gemini (Google) · free quota"
+msgstr "Gemini (Google) · δωρεάν ποσόστωση"
 
 msgctxt "#33163"
 msgid "DeepSeek · paid"
@@ -2264,12 +2264,12 @@ msgid "Other OpenAI-compatible service · paid"
 msgstr "Άλλη υπηρεσία συμβατή με OpenAI · επί πληρωμή"
 
 msgctxt "#33168"
-msgid "DeepL · paid"
-msgstr "DeepL · επί πληρωμή"
+msgid "DeepL · free quota"
+msgstr "DeepL · δωρεάν ποσόστωση"
 
 msgctxt "#33169"
-msgid "Microsoft Translator · paid"
-msgstr "Microsoft Translator · επί πληρωμή"
+msgid "Microsoft Translator · free quota"
+msgstr "Microsoft Translator · δωρεάν ποσόστωση"
 
 msgctxt "#33170"
 msgid "Ollama · local"
@@ -2288,16 +2288,16 @@ msgid "Mozhi · free"
 msgstr "Mozhi · δωρεάν"
 
 msgctxt "#33174"
-msgid "Groq · free"
-msgstr "Groq · δωρεάν"
+msgid "Groq · free quota"
+msgstr "Groq · δωρεάν ποσόστωση"
 
 msgctxt "#33175"
 msgid "Cerebras · paid"
 msgstr "Cerebras · επί πληρωμή"
 
 msgctxt "#33176"
-msgid "OpenRouter · free"
-msgstr "OpenRouter · δωρεάν"
+msgid "OpenRouter · free quota"
+msgstr "OpenRouter · δωρεάν ποσόστωση"
 
 msgctxt "#33177"
 msgid "LibreTranslate · local"
@@ -2316,16 +2316,16 @@ msgid "Kimi (Moonshot) · paid"
 msgstr "Kimi (Moonshot) · επί πληρωμή"
 
 msgctxt "#33181"
-msgid "GLM (Z.ai) · free"
-msgstr "GLM (Z.ai) · δωρεάν"
+msgid "GLM (Z.ai) · free quota"
+msgstr "GLM (Z.ai) · δωρεάν ποσόστωση"
 
 msgctxt "#33182"
-msgid "NVIDIA NIM · free"
-msgstr "NVIDIA NIM · δωρεάν"
+msgid "NVIDIA NIM · free quota"
+msgstr "NVIDIA NIM · δωρεάν ποσόστωση"
 
 msgctxt "#33183"
-msgid "Cloudflare Workers AI · free"
-msgstr "Cloudflare Workers AI · δωρεάν"
+msgid "Cloudflare Workers AI · free quota"
+msgstr "Cloudflare Workers AI · δωρεάν ποσόστωση"
 
 msgctxt "#33184"
 msgid "OVHcloud AI Endpoints · free"
@@ -2444,16 +2444,16 @@ msgid "auto (%s)"
 msgstr "auto (%s)"
 
 msgctxt "#33223"
-msgid "Free services: limits"
-msgstr "Δωρεάν υπηρεσίες: όρια"
+msgid "Free services and free quotas: limits"
+msgstr "Δωρεάν υπηρεσίες και δωρεάν ποσοστώσεις: όρια"
 
 msgctxt "#33224"
 msgid "What each free service allows, and what it requires (account, card)."
 msgstr "Τι επιτρέπει κάθε δωρεάν υπηρεσία και τι απαιτεί (λογαριασμός, κάρτα)."
 
 msgctxt "#33225"
-msgid "Service           Requires         Free limit                  ~ Hours[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  nothing          none announced (*)          many[CR]Mozhi             nothing          like Google (*)             many[CR]OVHcloud AI       nothing          2 requests/minute           slow[CR]MyMemory          nothing          5,000 characters/day        0.2/day[CR]                  an e-mail        50,000 characters/day       2/day[CR]Gemini            Google account   per minute and per day      varies[CR]Groq              account          per minute and per day      varies[CR]OpenRouter free   account          20/minute, 50/day           4/day[CR]GLM flash         account          per minute                  varies[CR]NVIDIA NIM        NVIDIA account   per minute                  varies[CR]Cloudflare AI     account          10,000 neurons/day          10/day[CR]DeepL Free        account + card   500,000 characters/month    20/month[CR]Microsoft F0      account + card   2 million characters/month  80/month[CR]LibreTranslate    your own server  unlimited                   -[CR](*) Google may slow your connection down for a while.[CR]2 hours of video: about 50,000 characters, 20 AI requests.[CR]OpenRouter: 1,000 requests/day once 10 credits are bought.[CR]OVHcloud with a key (paid project): 400 requests/minute."
-msgstr "Υπηρεσία         Απαιτεί          Δωρεάν όριο                 ~ Ώρες[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  τίποτα           δεν έχει ανακοινωθεί (*)    πολλές[CR]Mozhi             τίποτα           όπως η Google (*)           πολλές[CR]OVHcloud AI       τίποτα           2 αιτήματα/λεπτό            αργό[CR]MyMemory          τίποτα           5.000 χαρακτήρες/ημέρα      0,2/ημέρα[CR]                  e-mail           50.000 χαρακτήρες/ημέρα     2/ημέρα[CR]Gemini            λογ. Google      ανά λεπτό και ανά ημέρα     ποικίλλει[CR]Groq              λογαριασμό       ανά λεπτό και ανά ημέρα     ποικίλλει[CR]OpenRouter free   λογαριασμό       20/λεπτό, 50/ημέρα          4/ημέρα[CR]GLM flash         λογαριασμό       ανά λεπτό                   ποικίλλει[CR]NVIDIA NIM        λογ. NVIDIA      ανά λεπτό                   ποικίλλει[CR]Cloudflare AI     λογαριασμό       10.000 neurons/ημέρα        10/ημέρα[CR]DeepL Free        λογ. + κάρτα     500.000 χαρακτήρες/μήνα     20/μήνα[CR]Microsoft F0      λογ. + κάρτα     2 εκατ. χαρακτήρες/μήνα     80/μήνα[CR]LibreTranslate    δικό σας server  απεριόριστο                 -[CR](*) Η Google μπορεί να επιβραδύνει για λίγο τη σύνδεσή σας.[CR]2 ώρες βίντεο: περίπου 50.000 χαρακτήρες, 20 αιτήματα AI.[CR]OpenRouter: 1.000 αιτήματα/ημέρα όταν αγοραστούν 10 πιστώσεις.[CR]OVHcloud με κλειδί (έργο επί πληρωμή): 400 αιτήματα/λεπτό."
+msgid "Service           Requires         Free limit                  ~ Hours[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  nothing          none announced (*)          many[CR]Mozhi             nothing          like Google (*)             many[CR]OVHcloud AI       nothing          2 requests/minute           slow[CR]MyMemory          nothing          5,000 characters/day        0.2/day[CR]                  an e-mail        50,000 characters/day       2/day[CR]Gemini            Google account   per minute and per day      varies[CR]Groq              account          per minute and per day      varies[CR]OpenRouter free   account          20/minute, 50/day           4/day[CR]GLM flash         account          per minute                  varies[CR]NVIDIA NIM        NVIDIA account   per minute                  varies[CR]Cloudflare AI     account          10,000 neurons/day          10/day[CR]DeepL Free        account + card   500,000 characters/month    20/month[CR]Microsoft F0      account + card   2 million characters/month  80/month[CR]LibreTranslate    your own server  unlimited                   -[CR](*) Google may slow your connection down for a while.[CR]2 hours of video: about 50,000 characters, 20 AI requests.[CR]OpenRouter: 1,000 requests/day once 10 credits are bought.[CR]OVHcloud with a key (paid project): 400 requests/minute.[CR]Beyond a free quota: refused, or charged if billing is turned on.[CR]Opensubtitles and more follows the limits of your plan by itself."
+msgstr "Υπηρεσία         Απαιτεί          Δωρεάν όριο                 ~ Ώρες[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  τίποτα           δεν έχει ανακοινωθεί (*)    πολλές[CR]Mozhi             τίποτα           όπως η Google (*)           πολλές[CR]OVHcloud AI       τίποτα           2 αιτήματα/λεπτό            αργό[CR]MyMemory          τίποτα           5.000 χαρακτήρες/ημέρα      0,2/ημέρα[CR]                  e-mail           50.000 χαρακτήρες/ημέρα     2/ημέρα[CR]Gemini            λογ. Google      ανά λεπτό και ανά ημέρα     ποικίλλει[CR]Groq              λογαριασμό       ανά λεπτό και ανά ημέρα     ποικίλλει[CR]OpenRouter free   λογαριασμό       20/λεπτό, 50/ημέρα          4/ημέρα[CR]GLM flash         λογαριασμό       ανά λεπτό                   ποικίλλει[CR]NVIDIA NIM        λογ. NVIDIA      ανά λεπτό                   ποικίλλει[CR]Cloudflare AI     λογαριασμό       10.000 neurons/ημέρα        10/ημέρα[CR]DeepL Free        λογ. + κάρτα     500.000 χαρακτήρες/μήνα     20/μήνα[CR]Microsoft F0      λογ. + κάρτα     2 εκατ. χαρακτήρες/μήνα     80/μήνα[CR]LibreTranslate    δικό σας server  απεριόριστο                 -[CR](*) Η Google μπορεί να επιβραδύνει για λίγο τη σύνδεσή σας.[CR]2 ώρες βίντεο: περίπου 50.000 χαρακτήρες, 20 αιτήματα AI.[CR]OpenRouter: 1.000 αιτήματα/ημέρα όταν αγοραστούν 10 πιστώσεις.[CR]OVHcloud με κλειδί (έργο επί πληρωμή): 400 αιτήματα/λεπτό.[CR]Πέρα από τη δωρεάν ποσόστωση: απόρριψη, ή χρέωση αν έχει ενεργοποιηθεί η χρέωση.[CR]Το Opensubtitles and more ακολουθεί μόνο του τα όρια του προγράμματός σας."
 
 msgctxt "#33226"
 msgid "OpenSubtitles: %d download left today without an account. A free account gives 20 a day (Settings > Sources)."

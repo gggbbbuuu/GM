@@ -12,7 +12,7 @@ from .common import PROFILE_DIR
 
 log = logging.getLogger("subtranslate")
 
-AI_SECTIONS = ("ai_free", "ai_paid", "ai_local")
+AI_SECTIONS = ("ai_free", "ai_quota", "ai_paid", "ai_local")
 
 
 def enabled(settings):

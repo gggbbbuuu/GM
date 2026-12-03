@@ -5,5 +5,5 @@ This package does not depend on Kodi. The Kodi integration lives in
 ``subtranslate.kodi`` and is the only part importing ``xbmc*`` modules.
 """
 
-__version__ = "6.40.10"
+__version__ = "6.41.5"
 USER_AGENT = "Opensubtitles and more/%s (Kodi subtitle add-on)" % __version__

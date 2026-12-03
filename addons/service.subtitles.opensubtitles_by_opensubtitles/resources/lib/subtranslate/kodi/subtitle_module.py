@@ -1094,6 +1094,11 @@ def download(handle, params, settings):
 
         show_help("ear")
         return
+    if params.get("voiceover_test"):  # feature/lektor, step 1: can a sound be heard over the video?
+        from .voiceover import ask
+
+        ask(service_running, notify_service)  # 0.1.2: by the service once the video plays again
+        return
     if params.get("calibrate"):  # 0.39.2~beta12: "Measure my reaction time"
         measure_reaction()
         return
@@ -1286,6 +1291,8 @@ def _more_options(handle, settings, target, params):
         entries.append(("refresh", tr(32779, int(params.get("age") or 0))))
     entries.append(("help_ear", tr(33486)))  # 0.40.3~beta1: the help of the sync by ear
     entries.append(("calibrate", tr(33461)))  # 0.39.2~beta12: reaction time for sync by ear
+    if features.SPOKEN:  # feature/lektor (prototype)
+        entries.append(("voiceover_test", tr(33534)))
     if settings.bilingual:  # 0.40.8~beta1 (user request): from the former "Bilingual" section
         entries.append(("pair_choose", tr(33509, _code(target), _code(audio_language(target)))))
     video = finder.playing_video()  # "Synchronise by ear": in the options directly (0.39.2~beta11)
@@ -1630,6 +1637,12 @@ def run(argv=None):
     argv = argv or sys.argv
     handle = int(argv[1])
     params = dict(parse_qsl(argv[2].lstrip("?"))) if len(argv) > 2 else {}
+    from . import variant
+
+    if variant.blocked():  # feature/lektor: the VoiceOver variant while SubTranslate is enabled
+        variant.warn()
+        xbmcplugin.endOfDirectory(handle)
+        return
     settings = Settings()
     setup_logging(settings.debug)
     action = params.get("action")

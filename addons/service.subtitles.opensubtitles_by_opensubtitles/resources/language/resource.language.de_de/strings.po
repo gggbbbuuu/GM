@@ -184,8 +184,8 @@ msgid "Address of the server, for example http://192.168.1.10:5000."
 msgstr "Adresse des Servers, zum Beispiel http://192.168.1.10:5000."
 
 msgctxt "#32060"
-msgid "Gemini (Google AI, free tier)"
-msgstr "Gemini (Google-KI, kostenloses Kontingent)"
+msgid "Gemini (Google AI, free quota)"
+msgstr "Gemini (Google-KI, Gratiskontingent)"
 
 msgctxt "#32061"
 msgid "Gemini API key"
@@ -216,8 +216,8 @@ msgid "OpenAI-compatible service"
 msgstr "OpenAI-kompatibler Dienst"
 
 msgctxt "#32072"
-msgid "Groq, OpenRouter, Mistral, Cerebras: free plans with your own key. Ollama / LM Studio: a free AI on a computer at home."
-msgstr "Groq, OpenRouter, Mistral, Cerebras: kostenlose Tarife mit eigenem Schlüssel. Ollama / LM Studio: eine kostenlose KI auf einem Computer bei dir zu Hause."
+msgid "Groq, OpenRouter, GLM, NVIDIA: free quotas with your own key. Ollama / LM Studio: a free AI on a computer at home."
+msgstr "Groq, OpenRouter, GLM, NVIDIA: Gratiskontingente mit eigenem Schlüssel. Ollama / LM Studio: eine kostenlose KI auf einem Computer bei dir zu Hause."
 
 msgctxt "#32073"
 msgid "Server address"
@@ -516,8 +516,8 @@ msgid "The key of the service is missing or refused. Check it in the settings."
 msgstr "Der Schlüssel des Dienstes fehlt oder wurde abgelehnt. Prüfe ihn in den Einstellungen."
 
 msgctxt "#32211"
-msgid "The free quota of the translation service is used up."
-msgstr "Das kostenlose Kontingent des Übersetzungsdienstes ist aufgebraucht."
+msgid "The quota of the translation service is used up."
+msgstr "Das Kontingent des Übersetzungsdienstes ist aufgebraucht."
 
 msgctxt "#32212"
 msgid "The service is busy. Try again in a moment."
@@ -1076,8 +1076,8 @@ msgid "No account. Finds the subtitles made for this very file, when it is known
 msgstr "Ohne Konto. Findet die Untertitel für genau diese Datei, wenn sie bekannt ist."
 
 msgctxt "#32720"
-msgid "Microsoft Translator (Azure, free tier)"
-msgstr "Microsoft Translator (Azure, kostenloses Kontingent)"
+msgid "Microsoft Translator (Azure, free quota)"
+msgstr "Microsoft Translator (Azure, Gratiskontingent)"
 
 msgctxt "#32721"
 msgid "API key"
@@ -1844,8 +1844,8 @@ msgid "Good translations at a low price. Key: platform.deepseek.com."
 msgstr "Gute Übersetzungen zum kleinen Preis. Schlüssel: platform.deepseek.com."
 
 msgctxt "#33034"
-msgid "Fast and strong in European languages. Key: console.mistral.ai (limited free trial)."
-msgstr "Schnell und stark in europäischen Sprachen. Schlüssel: console.mistral.ai (begrenzte Gratis-Testphase)."
+msgid "Fast and strong in European languages. Key: console.mistral.ai."
+msgstr "Schnell und stark in europäischen Sprachen. Schlüssel: console.mistral.ai."
 
 msgctxt "#33035"
 msgid "Key: console.x.ai."
@@ -2068,8 +2068,8 @@ msgid "[B]In four steps[/B][CR]1. AI services: turn the service on and paste you
 msgstr "[B]In vier Schritten[/B][CR]1. KI-Dienste: den Dienst einschalten und deinen Schlüssel einfügen.[CR]2. Verbindung testen.[CR]3. Das Modell wählen (das erste ist das empfohlene).[CR]4. Allgemein: als Übersetzungsdienst wählen oder ihm eine Priorität geben.[CR][CR][B]Gute Wahl[/B][CR]- Schnelle Modelle ohne Reasoning: Eine Stunde Video ist in wenigen Minuten übersetzt.[CR]- Zwei oder drei kostenlose Dienste einschalten: Erreicht einer sein Limit, übernimmt der nächste.[CR]- Zwei Stunden Video sind etwa 50.000 Zeichen, etwa 20 Anfragen.[CR]- Übersetzungen werden gespeichert: Nochmal schauen kostet nichts."
 
 msgctxt "#33104"
-msgid "Gemini (free)"
-msgstr "Gemini (kostenlos)"
+msgid "Gemini (free quota)"
+msgstr "Gemini (Gratiskontingent)"
 
 msgctxt "#33105"
 msgid "Which Gemini model to choose with a free key."
@@ -2080,8 +2080,8 @@ msgid "[B]Key[/B]: aistudio.google.com/apikey (a Google account, no card).[CR][C
 msgstr "[B]Schlüssel[/B]: aistudio.google.com/apikey (ein Google-Konto, keine Karte).[CR][CR][B]Modell[/B]: gemini-flash-lite-latest (empfohlen): schnell, mit dem größten kostenlosen Kontingent.[CR][CR]Die Flash-Modelle übersetzen etwas besser, sind für kostenlose Konten aber oft ausgelastet: Flash-Lite übernimmt dann von selbst. Die Pro-Modelle sind nicht kostenlos.[CR][CR]Beim kostenlosen Angebot darf Google die gesendeten Texte zur Verbesserung seiner Produkte nutzen."
 
 msgctxt "#33107"
-msgid "Groq (free)"
-msgstr "Groq (kostenlos)"
+msgid "Groq (free quota)"
+msgstr "Groq (Gratiskontingent)"
 
 msgctxt "#33108"
 msgid "Fast models and their daily limits."
@@ -2104,8 +2104,8 @@ msgid "[B]Key[/B]: openrouter.ai/keys.[CR][CR][B]Models[/B]: \"Choose the model\
 msgstr "[B]Schlüssel[/B]: openrouter.ai/keys.[CR][CR][B]Modelle[/B]: \"Modell wählen\" listet die kostenlosen zuerst.[CR]- google/gemma-4-31b-it:free (empfohlen): gut in vielen Sprachen.[CR]- openrouter/free: jedes Mal ein zufälliges kostenloses Modell; immer verfügbar, die Qualität schwankt.[CR][CR][B]Limits[/B]: Kostenlose Modelle sind pro Tag begrenzt und können verschwinden. Findet der Test das Modell nicht, wähle ein anderes."
 
 msgctxt "#33113"
-msgid "GLM (free)"
-msgstr "GLM (kostenlos)"
+msgid "GLM (free quota)"
+msgstr "GLM (Gratiskontingent)"
 
 msgctxt "#33114"
 msgid "The free GLM models, listed first in \"Choose the model\"."
@@ -2180,8 +2180,8 @@ msgid "Optional. With a key (paid Public Cloud project), it is much faster."
 msgstr "Optional. Mit Schlüssel (kostenpflichtiges Public-Cloud-Projekt) viel schneller."
 
 msgctxt "#33139"
-msgid "NVIDIA, Cloudflare and OVH (free)"
-msgstr "NVIDIA, Cloudflare und OVH (kostenlos)"
+msgid "NVIDIA, Cloudflare (free quota) and OVH (free)"
+msgstr "NVIDIA, Cloudflare (Gratiskontingent) und OVH (kostenlos)"
 
 msgctxt "#33140"
 msgid "Three more free AI services and their limits."
@@ -2200,8 +2200,8 @@ msgid "%s: %d lines sent"
 msgstr "%s: %d Zeilen gesendet"
 
 msgctxt "#33152"
-msgid "Free offer limit: next request in %d s"
-msgstr "Limit des kostenlosen Angebots: nächste Anfrage in %d s"
+msgid "Request limit reached: next request in %d s"
+msgstr "Anfragelimit erreicht: nächste Anfrage in %d s"
 
 msgctxt "#33153"
 msgid "Service busy, new try in %d s"
@@ -2224,8 +2224,8 @@ msgid "OpenAI · paid"
 msgstr "OpenAI · kostenpflichtig"
 
 msgctxt "#33162"
-msgid "Gemini (Google) · free"
-msgstr "Gemini (Google) · kostenlos"
+msgid "Gemini (Google) · free quota"
+msgstr "Gemini (Google) · Gratiskontingent"
 
 msgctxt "#33163"
 msgid "DeepSeek · paid"
@@ -2248,12 +2248,12 @@ msgid "Other OpenAI-compatible service · paid"
 msgstr "Anderer OpenAI-kompatibler Dienst · kostenpflichtig"
 
 msgctxt "#33168"
-msgid "DeepL · paid"
-msgstr "DeepL · kostenpflichtig"
+msgid "DeepL · free quota"
+msgstr "DeepL · Gratiskontingent"
 
 msgctxt "#33169"
-msgid "Microsoft Translator · paid"
-msgstr "Microsoft Translator · kostenpflichtig"
+msgid "Microsoft Translator · free quota"
+msgstr "Microsoft Translator · Gratiskontingent"
 
 msgctxt "#33170"
 msgid "Ollama · local"
@@ -2272,16 +2272,16 @@ msgid "Mozhi · free"
 msgstr "Mozhi · kostenlos"
 
 msgctxt "#33174"
-msgid "Groq · free"
-msgstr "Groq · kostenlos"
+msgid "Groq · free quota"
+msgstr "Groq · Gratiskontingent"
 
 msgctxt "#33175"
 msgid "Cerebras · paid"
 msgstr "Cerebras · kostenpflichtig"
 
 msgctxt "#33176"
-msgid "OpenRouter · free"
-msgstr "OpenRouter · kostenlos"
+msgid "OpenRouter · free quota"
+msgstr "OpenRouter · Gratiskontingent"
 
 msgctxt "#33177"
 msgid "LibreTranslate · local"
@@ -2300,16 +2300,16 @@ msgid "Kimi (Moonshot) · paid"
 msgstr "Kimi (Moonshot) · kostenpflichtig"
 
 msgctxt "#33181"
-msgid "GLM (Z.ai) · free"
-msgstr "GLM (Z.ai) · kostenlos"
+msgid "GLM (Z.ai) · free quota"
+msgstr "GLM (Z.ai) · Gratiskontingent"
 
 msgctxt "#33182"
-msgid "NVIDIA NIM · free"
-msgstr "NVIDIA NIM · kostenlos"
+msgid "NVIDIA NIM · free quota"
+msgstr "NVIDIA NIM · Gratiskontingent"
 
 msgctxt "#33183"
-msgid "Cloudflare Workers AI · free"
-msgstr "Cloudflare Workers AI · kostenlos"
+msgid "Cloudflare Workers AI · free quota"
+msgstr "Cloudflare Workers AI · Gratiskontingent"
 
 msgctxt "#33184"
 msgid "OVHcloud AI Endpoints · free"
@@ -2428,16 +2428,16 @@ msgid "auto (%s)"
 msgstr "auto (%s)"
 
 msgctxt "#33223"
-msgid "Free services: limits"
-msgstr "Kostenlose Dienste: Limits"
+msgid "Free services and free quotas: limits"
+msgstr "Kostenlose Dienste und Gratiskontingente: Limits"
 
 msgctxt "#33224"
 msgid "What each free service allows, and what it requires (account, card)."
 msgstr "Was jeder kostenlose Dienst erlaubt und was er verlangt (Konto, Karte)."
 
 msgctxt "#33225"
-msgid "Service           Requires         Free limit                  ~ Hours[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  nothing          none announced (*)          many[CR]Mozhi             nothing          like Google (*)             many[CR]OVHcloud AI       nothing          2 requests/minute           slow[CR]MyMemory          nothing          5,000 characters/day        0.2/day[CR]                  an e-mail        50,000 characters/day       2/day[CR]Gemini            Google account   per minute and per day      varies[CR]Groq              account          per minute and per day      varies[CR]OpenRouter free   account          20/minute, 50/day           4/day[CR]GLM flash         account          per minute                  varies[CR]NVIDIA NIM        NVIDIA account   per minute                  varies[CR]Cloudflare AI     account          10,000 neurons/day          10/day[CR]DeepL Free        account + card   500,000 characters/month    20/month[CR]Microsoft F0      account + card   2 million characters/month  80/month[CR]LibreTranslate    your own server  unlimited                   -[CR](*) Google may slow your connection down for a while.[CR]2 hours of video: about 50,000 characters, 20 AI requests.[CR]OpenRouter: 1,000 requests/day once 10 credits are bought.[CR]OVHcloud with a key (paid project): 400 requests/minute."
-msgstr "Dienst             Benötigt        Kostenloses Limit      ~ Stunden[CR]-----------------  --------------  ---------------------  --------[CR]Google Translate   nichts          keins angegeben (*)    viele[CR]Mozhi              nichts          wie Google (*)         viele[CR]OVHcloud KI        nichts          2 Anfragen/Minute      langsam[CR]MyMemory           nichts          5.000 Zeichen/Tag      0,2/Tag[CR]                   eine E-Mail     50.000 Zeichen/Tag     2/Tag[CR]Gemini             Google-Konto    pro Minute und Tag     variabel[CR]Groq               Konto           pro Minute und Tag     variabel[CR]OpenRouter gratis  Konto           20/Minute, 50/Tag      4/Tag[CR]GLM flash          Konto           pro Minute             variabel[CR]NVIDIA NIM         NVIDIA-Konto    pro Minute             variabel[CR]Cloudflare KI      Konto           10.000 Neuronen/Tag    10/Tag[CR]DeepL Free         Konto + Karte   500.000 Zeichen/Monat  20/Monat[CR]Microsoft F0       Konto + Karte   2 Mio. Zeichen/Monat   80/Monat[CR]LibreTranslate     eigener Server  unbegrenzt             -[CR](*) Google kann deine Verbindung eine Zeit lang bremsen.[CR]2 Stunden Video: etwa 50.000 Zeichen, 20 KI-Anfragen.[CR]OpenRouter: 1.000 Anfragen/Tag nach Kauf von 10 Credits.[CR]OVHcloud mit Schlüssel (bezahltes Projekt): 400 Anfragen/Minute."
+msgid "Service           Requires         Free limit                  ~ Hours[CR]----------------  ---------------  --------------------------  --------[CR]Google Translate  nothing          none announced (*)          many[CR]Mozhi             nothing          like Google (*)             many[CR]OVHcloud AI       nothing          2 requests/minute           slow[CR]MyMemory          nothing          5,000 characters/day        0.2/day[CR]                  an e-mail        50,000 characters/day       2/day[CR]Gemini            Google account   per minute and per day      varies[CR]Groq              account          per minute and per day      varies[CR]OpenRouter free   account          20/minute, 50/day           4/day[CR]GLM flash         account          per minute                  varies[CR]NVIDIA NIM        NVIDIA account   per minute                  varies[CR]Cloudflare AI     account          10,000 neurons/day          10/day[CR]DeepL Free        account + card   500,000 characters/month    20/month[CR]Microsoft F0      account + card   2 million characters/month  80/month[CR]LibreTranslate    your own server  unlimited                   -[CR](*) Google may slow your connection down for a while.[CR]2 hours of video: about 50,000 characters, 20 AI requests.[CR]OpenRouter: 1,000 requests/day once 10 credits are bought.[CR]OVHcloud with a key (paid project): 400 requests/minute.[CR]Beyond a free quota: refused, or charged if billing is turned on.[CR]Opensubtitles and more follows the limits of your plan by itself."
+msgstr "Dienst             Benötigt        Kostenloses Limit      ~ Stunden[CR]-----------------  --------------  ---------------------  --------[CR]Google Translate   nichts          keins angegeben (*)    viele[CR]Mozhi              nichts          wie Google (*)         viele[CR]OVHcloud KI        nichts          2 Anfragen/Minute      langsam[CR]MyMemory           nichts          5.000 Zeichen/Tag      0,2/Tag[CR]                   eine E-Mail     50.000 Zeichen/Tag     2/Tag[CR]Gemini             Google-Konto    pro Minute und Tag     variabel[CR]Groq               Konto           pro Minute und Tag     variabel[CR]OpenRouter gratis  Konto           20/Minute, 50/Tag      4/Tag[CR]GLM flash          Konto           pro Minute             variabel[CR]NVIDIA NIM         NVIDIA-Konto    pro Minute             variabel[CR]Cloudflare KI      Konto           10.000 Neuronen/Tag    10/Tag[CR]DeepL Free         Konto + Karte   500.000 Zeichen/Monat  20/Monat[CR]Microsoft F0       Konto + Karte   2 Mio. Zeichen/Monat   80/Monat[CR]LibreTranslate     eigener Server  unbegrenzt             -[CR](*) Google kann deine Verbindung eine Zeit lang bremsen.[CR]2 Stunden Video: etwa 50.000 Zeichen, 20 KI-Anfragen.[CR]OpenRouter: 1.000 Anfragen/Tag nach Kauf von 10 Credits.[CR]OVHcloud mit Schlüssel (bezahltes Projekt): 400 Anfragen/Minute.[CR]Über dem Gratiskontingent: abgelehnt, oder berechnet bei Abrechnung.[CR]Opensubtitles and more folgt von selbst den Limits Ihres Tarifs."
 
 msgctxt "#33226"
 msgid "OpenSubtitles: %d download left today without an account. A free account gives 20 a day (Settings > Sources)."
@@ -3362,3 +3362,515 @@ msgstr "Oder %s > %s übersetzen (%s)"
 msgctxt "#33522"
 msgid "Or translate the video's track %s > %s"
 msgstr "Oder Spur des Videos %s > %s übersetzen"
+
+msgctxt "#33523"
+msgid "Opensubtitles and more VoiceOver is a test version: disable Opensubtitles and more to use it (both cannot run together)"
+msgstr "Opensubtitles and more VoiceOver ist eine Testversion: Opensubtitles and more deaktivieren, um sie zu nutzen (beide können nicht gleichzeitig laufen)"
+
+msgctxt "#33524"
+msgid "Voice-over"
+msgstr "Voice-over"
+
+msgctxt "#33525"
+msgid "Technical test"
+msgstr "Technischer Test"
+
+msgctxt "#33526"
+msgid "Sound test over the video"
+msgstr "Tontest während des Videos"
+
+msgctxt "#33527"
+msgid "Plays 3 tones over the video, as the voice-over will. Run it during a video, from here or from More options in the subtitle window: it starts once the video plays again."
+msgstr "Spielt 3 Töne über dem Video ab, wie es der Voice-over tun wird. Während eines Videos starten, von hier oder über Weitere Optionen im Untertitelfenster: Er beginnt, sobald das Video weiterläuft."
+
+msgctxt "#33528"
+msgid "Kodi plays the sounds of add-ons over a video only when \"Play GUI sounds\" is set to \"Always\" (Settings > System > Audio). Set it to Always now?"
+msgstr "Kodi spielt Töne von Add-ons während eines Videos nur ab, wenn \"GUI-Klänge abspielen\" auf \"Immer\" steht (Einstellungen > System > Audio). Jetzt auf Immer stellen?"
+
+msgctxt "#33529"
+msgid "Audio passthrough is on: while Dolby or DTS sound goes untouched to the amplifier, Kodi cannot add any other sound (Settings > System > Audio > Allow passthrough)."
+msgstr "Audio-Passthrough ist an: Solange Dolby- oder DTS-Ton unverändert an den Verstärker geht, kann Kodi keinen anderen Ton hinzufügen (Einstellungen > System > Audio > Passthrough erlauben)."
+
+msgctxt "#33530"
+msgid "No video is playing: the tones are played anyway. For the real test, run it again during a video."
+msgstr "Kein Video läuft: Die Töne werden trotzdem abgespielt. Für den echten Test während eines Videos erneut ausführen."
+
+msgctxt "#33531"
+msgid "Did you hear 3 tones?"
+msgstr "Hast du 3 Töne gehört?"
+
+msgctxt "#33532"
+msgid "Sound test OK: the voice-over can be heard over this video."
+msgstr "Tontest erfolgreich: Der Voice-over ist bei diesem Video zu hören."
+
+msgctxt "#33533"
+msgid "No tone heard: check Settings > System > Audio (Play GUI sounds: Always, passthrough off) and the volume."
+msgstr "Kein Ton gehört: Einstellungen > System > Audio prüfen (GUI-Klänge: Immer, Passthrough aus) sowie die Lautstärke."
+
+msgctxt "#33534"
+msgid "Voice-over: sound test"
+msgstr "Voice-over: Tontest"
+
+msgctxt "#33535"
+msgid "Voice-over sound test: close the windows and let the video play, the test starts in 2 seconds."
+msgstr "Voice-over-Tontest: Fenster schließen und das Video laufen lassen, der Test beginnt 2 Sekunden später."
+
+msgctxt "#33536"
+msgid "Voice-over sound test not started: the video did not play again."
+msgstr "Voice-over-Tontest nicht gestartet: Das Video lief nicht weiter."
+
+msgctxt "#33537"
+msgid "Kodi plays no add-on sound while Settings > Interface > Skin > \"Navigation sounds\" is \"None\". Use Kodi's own sounds? (Kodi then makes a sound when browsing)"
+msgstr "Kodi spielt keine Add-on-Töne ab, solange Einstellungen > Benutzeroberfläche > Skin > \"Navigationsklänge\" auf \"Keine\" steht. Die Klänge von Kodi verwenden? (Kodi gibt dann beim Navigieren Töne aus)"
+
+msgctxt "#33538"
+msgid "Which sounds did you hear? (none ticked: nothing heard)"
+msgstr "Welche Töne hast du gehört? (keiner angehakt: nichts gehört)"
+
+msgctxt "#33539"
+msgid "Kodi's navigation sound (click)"
+msgstr "Navigationsklang von Kodi (Klick)"
+
+msgctxt "#33540"
+msgid "High tone (48 kHz stereo)"
+msgstr "Hoher Ton (48 kHz Stereo)"
+
+msgctxt "#33541"
+msgid "Lower tone (44.1 kHz mono)"
+msgstr "Tieferer Ton (44,1 kHz Mono)"
+
+msgctxt "#33542"
+msgid "The volume of Kodi's interface sounds is %s (Settings > System > Audio, Advanced level): add-on sounds are played at that volume. Set it to 100%%?"
+msgstr "Die Lautstärke der Oberflächenklänge von Kodi steht auf %s (Einstellungen > System > Audio, Stufe Erweitert): Add-on-Töne werden so laut abgespielt. Auf 100 %% stellen?"
+
+msgctxt "#33543"
+msgid "Voice"
+msgstr "Stimme"
+
+msgctxt "#33544"
+msgid "Voice service"
+msgstr "Sprachdienst"
+
+msgctxt "#33545"
+msgid "Microsoft Azure"
+msgstr "Microsoft Azure"
+
+msgctxt "#33546"
+msgid "Google Cloud"
+msgstr "Google Cloud"
+
+msgctxt "#33547"
+msgid "Azure Speech key"
+msgstr "Azure-Speech-Schlüssel"
+
+msgctxt "#33548"
+msgid "Azure portal: create a \"Speech\" resource (free F0 tier available), then copy one of its keys and its region."
+msgstr "Azure-Portal: eine \"Speech\"-Ressource anlegen (kostenlose Stufe F0 verfügbar), dann einen ihrer Schlüssel und ihre Region kopieren."
+
+msgctxt "#33549"
+msgid "Azure Speech region"
+msgstr "Azure-Speech-Region"
+
+msgctxt "#33550"
+msgid "The region of your Speech resource, as shown in the Azure portal (Keys and Endpoint > Location/Region). The key works only in that region."
+msgstr "Die Region deiner Speech-Ressource, wie im Azure-Portal angezeigt (Schlüssel und Endpunkt > Standort/Region). Der Schlüssel funktioniert nur in dieser Region."
+
+msgctxt "#33551"
+msgid "Google Cloud key"
+msgstr "Google-Cloud-Schlüssel"
+
+msgctxt "#33552"
+msgid "Google Cloud console: enable the \"Cloud Text-to-Speech API\" in a project, then create an API key (Credentials). A free monthly allowance is included."
+msgstr "Google-Cloud-Konsole: in einem Projekt die \"Cloud Text-to-Speech API\" aktivieren, dann einen API-Schlüssel erstellen (Anmeldedaten). Ein monatliches Gratiskontingent ist enthalten."
+
+msgctxt "#33553"
+msgid "Voices: %s"
+msgstr "Stimmen: %s"
+
+msgctxt "#33554"
+msgid "Voice"
+msgstr "Stimme"
+
+msgctxt "#33555"
+msgid "Chosen with \"Choose the voice\". Empty: the first voice of your language."
+msgstr "Mit \"Stimme wählen\" ausgewählt. Leer: die erste Stimme deiner Sprache."
+
+msgctxt "#33556"
+msgid "Choose the voice"
+msgstr "Stimme wählen"
+
+msgctxt "#33557"
+msgid "The service that reads the subtitles aloud, with your own key. \"Choose the voice\" lists the voices of your language."
+msgstr "Der Dienst, der die Untertitel vorliest, mit deinem eigenen Schlüssel. \"Stimme wählen\" zeigt die Stimmen deiner Sprache."
+
+msgctxt "#33558"
+msgid "Speed"
+msgstr "Geschwindigkeit"
+
+msgctxt "#33559"
+msgid "Reading speed: 100 = normal."
+msgstr "Lesegeschwindigkeit: 100 = normal."
+
+msgctxt "#33560"
+msgid "Test the voice"
+msgstr "Stimme testen"
+
+msgctxt "#33561"
+msgid "Voice service: %s"
+msgstr "Sprachdienst: %s"
+
+msgctxt "#33562"
+msgid "Reads a sentence in your language with the chosen voice."
+msgstr "Liest einen Satz in deiner Sprache mit der gewählten Stimme."
+
+msgctxt "#33563"
+msgid "Enter the key (and for Azure the region) of the voice service first."
+msgstr "Zuerst den Schlüssel (bei Azure auch die Region) des Sprachdienstes eingeben."
+
+msgctxt "#33564"
+msgid "No voice for %s at this service."
+msgstr "Keine Stimme für %s bei diesem Dienst."
+
+msgctxt "#33566"
+msgid "Voice: %s"
+msgstr "Stimme: %s"
+
+msgctxt "#33567"
+msgid "Read the subtitles aloud"
+msgstr "Untertitel vorlesen"
+
+msgctxt "#33568"
+msgid "During playback, the subtitle shown (translation or subtitle read as is) is read by the chosen voice, over the sound of the video. While it is on, the passthrough is turned off (the amplifier receives the sound decoded by Kodi); it is put back when it is turned off."
+msgstr "Während der Wiedergabe wird der angezeigte Untertitel (Übersetzung oder unverändert geladen) von der gewählten Stimme über dem Ton des Videos vorgelesen. Solange es an ist, ist Passthrough aus (der Verstärker erhält von Kodi dekodierten Ton); beim Ausschalten wird es zurückgesetzt."
+
+msgctxt "#33569"
+msgid "Minutes prepared ahead"
+msgstr "Im Voraus vorbereitete Minuten"
+
+msgctxt "#33570"
+msgid "The lines of the next minutes are prepared in the background and kept: watching again costs nothing."
+msgstr "Die Sätze der nächsten Minuten werden im Hintergrund vorbereitet und behalten: erneutes Ansehen kostet nichts."
+
+msgctxt "#33571"
+msgid "Voice-over: %s"
+msgstr "Voice-over: %s"
+
+msgctxt "#33572"
+msgid "Voice-over stopped: %s"
+msgstr "Voice-over gestoppt: %s"
+
+msgctxt "#33573"
+msgid "Voice-over stopped: %s%% of the free monthly characters of the %s voices are used (counted on this device). It starts again next month; a voice of another kind can be chosen."
+msgstr "Voice-over gestoppt: %s %% der kostenlosen Zeichen des Monats für die %s-Stimmen sind verbraucht (auf diesem Gerät gezählt). Er startet nächsten Monat wieder; eine Stimme anderer Art kann gewählt werden."
+
+msgctxt "#33574"
+msgid "(free: %s/month)"
+msgstr "(gratis: %s/Monat)"
+
+msgctxt "#33575"
+msgid "Speed up long lines"
+msgstr "Lange Sätze beschleunigen"
+
+msgctxt "#33576"
+msgid "A line too long for the time it has before the next one is read faster (up to 1.5 times), so that the voices never overlap."
+msgstr "Ein Satz, der für die Zeit bis zum nächsten zu lang ist, wird schneller gelesen (bis zu 1,5-mal), damit sich die Stimmen nie überlagern."
+
+msgctxt "#33581"
+msgid "Other languages..."
+msgstr "Andere Sprachen..."
+
+msgctxt "#33582"
+msgid "Languages"
+msgstr "Sprachen"
+
+msgctxt "#33583"
+msgid "Chain the lines (never skip one)"
+msgstr "Sätze aneinanderreihen (keinen überspringen)"
+
+msgctxt "#33584"
+msgid "A line that comes while another one is read waits for its end instead of being skipped (up to 5 seconds late, then the voice catches up)."
+msgstr "Ein Satz, der kommt, während ein anderer gelesen wird, wartet dessen Ende ab, statt übersprungen zu werden (bis zu 5 Sekunden Verspätung, dann holt die Stimme auf)."
+
+msgctxt "#33585"
+msgid "Cache size (MB)"
+msgstr "Cachegröße (MB)"
+
+msgctxt "#33586"
+msgid "Lines kept on the device to read them again without asking the service. Over this size, the oldest ones go; lines unused for 30 days go too."
+msgstr "Auf dem Gerät behaltene Sätze, um sie ohne erneute Anfrage beim Dienst wieder vorzulesen. Über dieser Größe werden die ältesten entfernt; seit 30 Tagen unbenutzte ebenfalls."
+
+msgctxt "#33587"
+msgid "Clear the voice-over cache"
+msgstr "Voice-over-Cache leeren"
+
+msgctxt "#33588"
+msgid "Removes every line kept: they will be asked to the service again."
+msgstr "Entfernt alle behaltenen Sätze: Sie werden erneut beim Dienst angefragt."
+
+msgctxt "#33589"
+msgid "Voice-over cache cleared: %s MB freed."
+msgstr "Voice-over-Cache geleert: %s MB freigegeben."
+
+msgctxt "#33593"
+msgid "Voice-over: Kodi's sound settings adjusted for the voice (put back after the video)."
+msgstr "Voice-over: Toneinstellungen von Kodi für die Stimme angepasst (nach dem Video zurückgesetzt)."
+
+msgctxt "#33594"
+msgid "Adjust Kodi's sound settings during the voice-over"
+msgstr "Toneinstellungen von Kodi während des Voice-overs anpassen"
+
+msgctxt "#33595"
+msgid "Passthrough off while the voice-over is on (put back when it is turned off); during a video with a subtitle to read: interface sounds Always, navigation sounds on, their volume 100%, put back after the video."
+msgstr "Passthrough aus, solange das Voice-over an ist (beim Ausschalten zurückgesetzt); während eines Videos mit vorzulesendem Untertitel: Oberflächenklänge Immer, Navigationsklänge an, ihre Lautstärke 100 %, nach dem Video zurückgesetzt."
+
+msgctxt "#33596"
+msgid "How the voice-over works"
+msgstr "So funktioniert das Voice-over"
+
+msgctxt "#33598"
+msgid "Voice-over: Kodi's sound settings stop the voice (interface sounds or passthrough). See \"How the voice-over works\" in the Voice-over tab."
+msgstr "Voice-over: Die Toneinstellungen von Kodi verhindern die Stimme (Oberflächenklänge oder Passthrough). Siehe \"So funktioniert das Voice-over\" im Reiter Voice-over."
+
+msgctxt "#33599"
+msgid "Step by step: what it does, creating a Google or Azure account and key, Kodi's sound, free allowances."
+msgstr "Schritt für Schritt: was es macht, Google- oder Azure-Konto und Schlüssel anlegen, der Ton von Kodi, Gratiskontingente."
+
+msgctxt "#33600"
+msgid "Turning the voice-over on turns the audio passthrough off"
+msgstr "Das Voice-over schaltet das Audio-Passthrough aus"
+
+msgctxt "#33601"
+msgid "What it is and how to start"
+msgstr "Was es ist und erste Schritte"
+
+msgctxt "#33602"
+msgid "[B]What the voice-over does[/B][CR]During a video, the subtitle shown on screen (a translation made by Opensubtitles and more, or a subtitle loaded as is) is read aloud by a natural voice, over the sound of the video, like the voice-over of a documentary.[CR][CR][B]What you need[/B][CR]A free account with a voice service, Google Cloud or Microsoft Azure. It gives you a key (a long code) to enter in this tab. The next pages give the steps.[CR][CR][B]Getting started[/B][CR]1. Voice service: choose Google Cloud or Microsoft Azure, then enter your key (and for Azure its region).[CR]2. Choose the voice: the list shows the voices of your language. \"Other languages...\" sets the voice of another language.[CR]3. Test the voice: you hear a sentence in your language.[CR]4. Turn on \"Read the subtitles aloud\".[CR]5. Start a video, open the subtitles and choose or translate a subtitle with Opensubtitles and more: the voice starts after a few seconds.[CR][CR][B]During the video[/B][CR]The next minutes are prepared in the background and kept on the device: watching a passage again costs nothing. Long lines are read a little faster so that they end in time. With \"Chain the lines\", no line is skipped. A pause or a jump stops the voice."
+msgstr "[B]Was das Voice-over macht[/B][CR]Während eines Videos wird der angezeigte Untertitel (eine Übersetzung von Opensubtitles and more oder ein unverändert geladener Untertitel) von einer natürlichen Stimme über dem Ton des Videos vorgelesen, wie die Sprecherstimme einer Dokumentation.[CR][CR][B]Was du brauchst[/B][CR]Ein kostenloses Konto bei einem Sprachdienst, Google Cloud oder Microsoft Azure. Es gibt dir einen Schlüssel (einen langen Code), den du in diesem Reiter eingibst. Die nächsten Seiten zeigen die Schritte.[CR][CR][B]Erste Schritte[/B][CR]1. Sprachdienst: Google Cloud oder Microsoft Azure wählen, dann den Schlüssel eingeben (bei Azure auch die Region).[CR]2. Stimme wählen: Die Liste zeigt die Stimmen deiner Sprache. \"Andere Sprachen...\" legt die Stimme einer anderen Sprache fest.[CR]3. Stimme testen: Du hörst einen Satz in deiner Sprache.[CR]4. \"Untertitel vorlesen\" einschalten.[CR]5. Ein Video starten, die Untertitel öffnen und einen Untertitel mit Opensubtitles and more wählen oder übersetzen: Die Stimme beginnt nach einigen Sekunden.[CR][CR][B]Während des Videos[/B][CR]Die nächsten Minuten werden im Hintergrund vorbereitet und auf dem Gerät behalten: Eine Stelle erneut anzusehen kostet nichts. Lange Sätze werden etwas schneller gelesen, damit sie rechtzeitig enden. Mit \"Sätze aneinanderreihen\" wird kein Satz übersprungen. Pause oder Sprung stoppt die Stimme."
+
+msgctxt "#33603"
+msgid "Google Cloud: account and key"
+msgstr "Google Cloud: Konto und Schlüssel"
+
+msgctxt "#33604"
+msgid "[B]1. Create the account[/B][CR]On a computer or a phone, go to console.cloud.google.com and sign in with your Google account (Gmail). Accept the terms.[CR][CR][B]2. Create a project[/B][CR]At the top of the page, click the list of projects, then \"New project\". Give it a name (for example \"Kodi voice\") and create it. Check that it is selected at the top.[CR][CR][B]3. Turn on billing[/B][CR]Menu (three lines, top left) > Billing > link a billing account (a bank card is asked). Google requires it even to stay within the free allowance; nothing is charged below it (see \"Free allowances and costs\").[CR][CR][B]4. Turn on the voice service[/B][CR]Menu > APIs and services > Library. Search \"Cloud Text-to-Speech API\", open it and click \"Enable\".[CR][CR][B]5. Create the key[/B][CR]Menu > APIs and services > Credentials > \"Create credentials\" > \"API key\". Copy the key shown (it starts with AIza). No \"service account\" is needed: if Google offers one, leave that page and use Credentials.[CR]Advised: \"Edit API key\" > \"Restrict key\" > tick only \"Cloud Text-to-Speech API\" > Save.[CR][CR][B]6. In Kodi[/B][CR]Voice-over tab > Voice service: Google Cloud > Google Cloud key: enter the key. Then Choose the voice and Test the voice.[CR][CR][B]If it does not work[/B][CR]403 with \"not enabled\" or \"has not been used\": step 4 is missing, or was done less than a few minutes ago.[CR]403 with \"billing\": step 3 is missing.[CR]400 \"API key not valid\": the key was not copied exactly."
+msgstr "[B]1. Konto anlegen[/B][CR]Am Computer oder Handy console.cloud.google.com öffnen und mit dem Google-Konto (Gmail) anmelden. Die Bedingungen akzeptieren.[CR][CR][B]2. Projekt anlegen[/B][CR]Oben auf der Seite die Projektliste anklicken, dann \"Neues Projekt\". Einen Namen geben (z. B. \"Kodi Stimme\") und anlegen. Prüfen, dass es oben ausgewählt ist.[CR][CR][B]3. Abrechnung aktivieren[/B][CR]Menü (drei Striche, oben links) > Abrechnung > ein Rechnungskonto verknüpfen (eine Bankkarte wird verlangt). Google verlangt es auch, um im Gratiskontingent zu bleiben; darunter wird nichts berechnet (siehe \"Gratiskontingente und Kosten\").[CR][CR][B]4. Sprachdienst aktivieren[/B][CR]Menü > APIs und Dienste > Bibliothek. \"Cloud Text-to-Speech API\" suchen, öffnen und \"Aktivieren\" klicken.[CR][CR][B]5. Schlüssel anlegen[/B][CR]Menü > APIs und Dienste > Anmeldedaten > \"Anmeldedaten erstellen\" > \"API-Schlüssel\". Den angezeigten Schlüssel kopieren (er beginnt mit AIza). Kein \"Dienstkonto\" nötig: Wenn Google eins anbietet, die Seite verlassen und Anmeldedaten nutzen.[CR]Empfohlen: \"API-Schlüssel bearbeiten\" > \"Schlüssel einschränken\" > nur \"Cloud Text-to-Speech API\" anhaken > Speichern.[CR][CR][B]6. In Kodi[/B][CR]Reiter Voice-over > Sprachdienst: Google Cloud > Google-Cloud-Schlüssel: den Schlüssel eingeben. Dann Stimme wählen und Stimme testen.[CR][CR][B]Wenn es nicht klappt[/B][CR]403 mit \"not enabled\" oder \"has not been used\": Schritt 4 fehlt oder ist erst wenige Minuten her.[CR]403 mit \"billing\": Schritt 3 fehlt.[CR]400 \"API key not valid\": Der Schlüssel wurde nicht genau kopiert."
+
+msgctxt "#33605"
+msgid "Microsoft Azure: account and key"
+msgstr "Microsoft Azure: Konto und Schlüssel"
+
+msgctxt "#33606"
+msgid "[B]1. Create the account[/B][CR]Go to azure.microsoft.com, choose \"Try Azure for free\" and sign in with a Microsoft account (Outlook, Hotmail...) or create one. A phone number and a bank card are asked to check who you are; the free tier used here (F0) is never charged.[CR][CR][B]2. Create the voice resource[/B][CR]In the Azure portal (portal.azure.com), search \"Speech\" in the top bar, open \"Speech services\", then \"Create\":[CR]- Resource group: \"Create new\", any name.[CR]- Region: one near you (for example West Europe or France Central).[CR]- Name: any name.[CR]- Pricing tier: \"Free F0\".[CR]Then \"Review + create\" > \"Create\", and wait for the end.[CR][CR][B]3. Copy the key and the region[/B][CR]Open the resource > \"Keys and Endpoint\": copy \"KEY 1\" and the \"Location/Region\" (for example westeurope).[CR][CR][B]4. In Kodi[/B][CR]Voice-over tab > Voice service: Microsoft Azure > Azure Speech key: the key > Azure Speech region: choose it in the list (for example West Europe). Then Choose the voice and Test the voice.[CR][CR][B]If it does not work[/B][CR]401: the key or the region is wrong (the region must be the one of this resource).[CR]With the F0 tier, Azure stops answering once the 0.5 million free characters of the month are used, until the next month: nothing is charged."
+msgstr "[B]1. Konto anlegen[/B][CR]azure.microsoft.com öffnen, \"Azure kostenlos testen\" wählen und mit einem Microsoft-Konto (Outlook, Hotmail...) anmelden oder eins anlegen. Telefonnummer und Bankkarte werden zur Identitätsprüfung verlangt; die hier genutzte Gratisstufe (F0) wird nie berechnet.[CR][CR][B]2. Sprachressource anlegen[/B][CR]Im Azure-Portal (portal.azure.com) oben \"Speech\" suchen, \"Speech-Dienste\" öffnen, dann \"Erstellen\":[CR]- Ressourcengruppe: \"Neu erstellen\", beliebiger Name.[CR]- Region: eine in deiner Nähe (z. B. Germany West Central oder West Europe).[CR]- Name: beliebig.[CR]- Tarif: \"Free F0\".[CR]Dann \"Überprüfen + erstellen\" > \"Erstellen\" und das Ende abwarten.[CR][CR][B]3. Schlüssel und Region kopieren[/B][CR]Die Ressource öffnen > \"Schlüssel und Endpunkt\": \"SCHLÜSSEL 1\" und \"Standort/Region\" kopieren (z. B. germanywestcentral).[CR][CR][B]4. In Kodi[/B][CR]Reiter Voice-over > Sprachdienst: Microsoft Azure > Azure-Speech-Schlüssel: der Schlüssel > Azure-Speech-Region: in der Liste wählen. Dann Stimme wählen und Stimme testen.[CR][CR][B]Wenn es nicht klappt[/B][CR]401: Schlüssel oder Region falsch (die Region muss die dieser Ressource sein).[CR]Mit der Stufe F0 antwortet Azure nicht mehr, sobald die 0,5 Millionen Gratiszeichen des Monats verbraucht sind, bis zum nächsten Monat: Es wird nichts berechnet."
+
+msgctxt "#33607"
+msgid "Kodi's sound"
+msgstr "Der Ton von Kodi"
+
+msgctxt "#33608"
+msgid "[B]Why settings change[/B][CR]Kodi plays the voice as an interface sound (like the click of the menus). To hear it over a video, Kodi needs:[CR]- \"Play GUI sounds\" set to Always (Settings > System > Audio);[CR]- navigation sounds turned on (Settings > Interface > Skin);[CR]- the passthrough turned off: with it, the Dolby / DTS sound goes untouched to the amplifier and nothing can be added to it.[CR][CR][B]What Opensubtitles and more does for you[/B][CR]With \"Adjust Kodi's sound settings\" (on):[CR]- the passthrough is turned off as soon as \"Read the subtitles aloud\" is turned on, and put back when it is turned off (between two videos). Meanwhile the amplifier receives the sound decoded by Kodi: it may show PCM or multichannel instead of Dolby Atmos / DTS.[CR]- the interface sounds are set only during a video with a subtitle to read, and put back after it. The clicks of the menus may be heard during the video.[CR]If Kodi stops suddenly, the settings are put back at its next start.[CR][CR][B]Devices[/B][CR]On some systems (seen on Windows), Kodi plays no interface sound during a video: the voice is not heard there. The Fire TV and other Android devices work.[CR][CR][B]Technical test[/B][CR]\"Sound test over the video\" plays sounds over a video and tells which setting is in the way."
+msgstr "[B]Warum sich Einstellungen ändern[/B][CR]Kodi spielt die Stimme als Oberflächenklang ab (wie das Klicken der Menüs). Damit sie über einem Video zu hören ist, braucht Kodi:[CR]- \"GUI-Klänge abspielen\" auf Immer (Einstellungen > System > Audio);[CR]- eingeschaltete Navigationsklänge (Einstellungen > Benutzeroberfläche > Skin);[CR]- ausgeschaltetes Passthrough: damit geht der Dolby- / DTS-Ton unverändert an den Verstärker und nichts kann hinzugefügt werden.[CR][CR][B]Was Opensubtitles and more für dich tut[/B][CR]Mit \"Toneinstellungen von Kodi anpassen\" (an):[CR]- Passthrough wird ausgeschaltet, sobald \"Untertitel vorlesen\" an ist, und beim Ausschalten zurückgesetzt (zwischen zwei Videos). Solange erhält der Verstärker von Kodi dekodierten Ton: Er zeigt evtl. PCM oder Mehrkanal statt Dolby Atmos / DTS.[CR]- Die Oberflächenklänge werden nur während eines Videos mit vorzulesendem Untertitel eingestellt und danach zurückgesetzt. Das Klicken der Menüs kann während des Videos zu hören sein.[CR]Stoppt Kodi plötzlich, werden die Einstellungen beim nächsten Start zurückgesetzt.[CR][CR][B]Geräte[/B][CR]Auf manchen Systemen (unter Windows gesehen) spielt Kodi während eines Videos keine Oberflächenklänge ab: Die Stimme ist dort nicht zu hören. Fire TV und andere Android-Geräte funktionieren.[CR][CR][B]Technischer Test[/B][CR]\"Tontest während des Videos\" spielt Töne über einem Video ab und zeigt, welche Einstellung stört."
+
+msgctxt "#33609"
+msgid "Free allowances and costs"
+msgstr "Gratiskontingente und Kosten"
+
+msgctxt "#33610"
+msgid "[B]Free each month[/B][CR]Google Cloud: 4 million characters for the WaveNet and Standard voices, 1 million for Neural2 and Chirp HD.[CR]Microsoft Azure (F0 tier): 0.5 million characters; beyond, Azure stops answering and nothing is charged.[CR]An episode of 45 minutes is about 25,000 characters, a film of 2 hours about 60,000. Choose the voice shows the free allowance of each voice.[CR][CR][B]Protection in Opensubtitles and more[/B][CR]The characters sent are counted each month on this device for each kind of voice: the voice-over stops at 98% of the free allowance (setting Free quota usage threshold; turn Limit to the free quota off with a paid plan) and starts again the next month (a voice of another kind can be chosen meanwhile). Lines heard again come from the cache and cost nothing. If the same key is used on several devices, each one counts only its own.[CR][CR][B]Budget alert (Google, advised)[/B][CR]console.cloud.google.com > Menu > Billing > Budgets and alerts > Create budget: your project, amount 1 euro, e-mail alerts. An alert stops nothing but warns you by e-mail.[CR][CR][B]Prices beyond (Google, December 2026)[/B][CR]WaveNet and Standard: 4 dollars per million characters; Neural2: 16; Chirp HD: 30. Check the current prices on Google's Text-to-Speech pricing page."
+msgstr "[B]Jeden Monat gratis[/B][CR]Google Cloud: 4 Millionen Zeichen für die WaveNet- und Standard-Stimmen, 1 Million für Neural2 und Chirp HD.[CR]Microsoft Azure (Stufe F0): 0,5 Millionen Zeichen; darüber antwortet Azure nicht mehr und es wird nichts berechnet.[CR]Eine Folge von 45 Minuten sind etwa 25.000 Zeichen, ein Film von 2 Stunden etwa 60.000. Stimme wählen zeigt das Gratiskontingent jeder Stimme.[CR][CR][B]Schutz in Opensubtitles and more[/B][CR]Die gesendeten Zeichen werden jeden Monat auf diesem Gerät für jede Stimmenart gezählt: Das Voice-over stoppt bei 98% des Gratiskontingents (Einstellung Nutzungsschwelle des Gratiskontingents; mit einem kostenpflichtigen Tarif Auf das Gratiskontingent begrenzen ausschalten) und startet im nächsten Monat wieder (eine Stimme anderer Art kann solange gewählt werden). Erneut gehörte Sätze kommen aus dem Cache und kosten nichts. Wird derselbe Schlüssel auf mehreren Geräten genutzt, zählt jedes nur seine eigenen.[CR][CR][B]Budgetalarm (Google, empfohlen)[/B][CR]console.cloud.google.com > Menü > Abrechnung > Budgets und Benachrichtigungen > Budget erstellen: dein Projekt, Betrag 1 Euro, Benachrichtigungen per E-Mail. Ein Alarm stoppt nichts, warnt dich aber per E-Mail.[CR][CR][B]Preise darüber (Google, Dezember 2026)[/B][CR]WaveNet und Standard: 4 Dollar pro Million Zeichen; Neural2: 16; Chirp HD: 30. Aktuelle Preise auf der Text-to-Speech-Preisseite von Google prüfen."
+
+msgctxt "#33611"
+msgid "West Europe (westeurope)"
+msgstr "West Europe (westeurope)"
+
+msgctxt "#33612"
+msgid "North Europe (northeurope)"
+msgstr "North Europe (northeurope)"
+
+msgctxt "#33613"
+msgid "France Central (francecentral)"
+msgstr "France Central (francecentral)"
+
+msgctxt "#33614"
+msgid "Germany West Central (germanywestcentral)"
+msgstr "Germany West Central (germanywestcentral)"
+
+msgctxt "#33615"
+msgid "Italy North (italynorth)"
+msgstr "Italy North (italynorth)"
+
+msgctxt "#33616"
+msgid "Norway East (norwayeast)"
+msgstr "Norway East (norwayeast)"
+
+msgctxt "#33617"
+msgid "Sweden Central (swedencentral)"
+msgstr "Sweden Central (swedencentral)"
+
+msgctxt "#33618"
+msgid "Switzerland North (switzerlandnorth)"
+msgstr "Switzerland North (switzerlandnorth)"
+
+msgctxt "#33619"
+msgid "Switzerland West (switzerlandwest)"
+msgstr "Switzerland West (switzerlandwest)"
+
+msgctxt "#33620"
+msgid "UK South (uksouth)"
+msgstr "UK South (uksouth)"
+
+msgctxt "#33621"
+msgid "UK West (ukwest)"
+msgstr "UK West (ukwest)"
+
+msgctxt "#33622"
+msgid "East US (eastus)"
+msgstr "East US (eastus)"
+
+msgctxt "#33623"
+msgid "East US 2 (eastus2)"
+msgstr "East US 2 (eastus2)"
+
+msgctxt "#33624"
+msgid "Central US (centralus)"
+msgstr "Central US (centralus)"
+
+msgctxt "#33625"
+msgid "North Central US (northcentralus)"
+msgstr "North Central US (northcentralus)"
+
+msgctxt "#33626"
+msgid "South Central US (southcentralus)"
+msgstr "South Central US (southcentralus)"
+
+msgctxt "#33627"
+msgid "West Central US (westcentralus)"
+msgstr "West Central US (westcentralus)"
+
+msgctxt "#33628"
+msgid "West US (westus)"
+msgstr "West US (westus)"
+
+msgctxt "#33629"
+msgid "West US 2 (westus2)"
+msgstr "West US 2 (westus2)"
+
+msgctxt "#33630"
+msgid "West US 3 (westus3)"
+msgstr "West US 3 (westus3)"
+
+msgctxt "#33631"
+msgid "Canada Central (canadacentral)"
+msgstr "Canada Central (canadacentral)"
+
+msgctxt "#33632"
+msgid "Canada East (canadaeast)"
+msgstr "Canada East (canadaeast)"
+
+msgctxt "#33633"
+msgid "Brazil South (brazilsouth)"
+msgstr "Brazil South (brazilsouth)"
+
+msgctxt "#33634"
+msgid "Australia East (australiaeast)"
+msgstr "Australia East (australiaeast)"
+
+msgctxt "#33635"
+msgid "Central India (centralindia)"
+msgstr "Central India (centralindia)"
+
+msgctxt "#33636"
+msgid "East Asia (eastasia)"
+msgstr "East Asia (eastasia)"
+
+msgctxt "#33637"
+msgid "Southeast Asia (southeastasia)"
+msgstr "Southeast Asia (southeastasia)"
+
+msgctxt "#33638"
+msgid "Japan East (japaneast)"
+msgstr "Japan East (japaneast)"
+
+msgctxt "#33639"
+msgid "Japan West (japanwest)"
+msgstr "Japan West (japanwest)"
+
+msgctxt "#33640"
+msgid "Korea Central (koreacentral)"
+msgstr "Korea Central (koreacentral)"
+
+msgctxt "#33641"
+msgid "UAE North (uaenorth)"
+msgstr "UAE North (uaenorth)"
+
+msgctxt "#33642"
+msgid "Qatar Central (qatarcentral)"
+msgstr "Qatar Central (qatarcentral)"
+
+msgctxt "#33643"
+msgid "South Africa North (southafricanorth)"
+msgstr "South Africa North (southafricanorth)"
+
+msgctxt "#33644"
+msgid "Help: How the voice-over works"
+msgstr "Hilfe: So funktioniert das Voice-over"
+
+msgctxt "#33645"
+msgid "Reading"
+msgstr "Vorlesen"
+
+msgctxt "#33646"
+msgid "Cache"
+msgstr "Cache"
+
+msgctxt "#33647"
+msgid "Test the connection"
+msgstr "Verbindung testen"
+
+msgctxt "#33648"
+msgid "Checks the key (and for Azure the region) with the voice service."
+msgstr "Prüft den Schlüssel (bei Azure auch die Region) beim Sprachdienst."
+
+msgctxt "#33649"
+msgid "Connection OK: %s voices available."
+msgstr "Verbindung OK: %s Stimmen verfügbar."
+
+msgctxt "#33650"
+msgid "Maximum speed-up (%)"
+msgstr "Maximale Beschleunigung (%)"
+
+msgctxt "#33651"
+msgid "How much faster a long line may be read, compared with the chosen speed: 150 = up to 1.5 times. Higher: fewer lines skipped, but faster speech."
+msgstr "Wie viel schneller ein langer Satz als die gewählte Geschwindigkeit gelesen werden darf: 150 = bis zu 1,5-mal. Höher: weniger übersprungene Sätze, aber schnellere Stimme."
+
+msgctxt "#33653"
+msgid "Free quota usage threshold"
+msgstr "Nutzungsschwelle des Gratiskontingents"
+
+msgctxt "#33654"
+msgid "The voice-over stops when the characters sent this month reach this share of the free allowance of the kind of voice, and starts again next month. 98% by default. At 100%, Google charges beyond the allowance; Azure (F0) stops answering."
+msgstr "Das Voice-over stoppt, wenn die diesen Monat gesendeten Zeichen diesen Anteil des Gratiskontingents der Stimmenart erreichen, und startet nächsten Monat wieder. Standard: 98 %. Bei 100 % berechnet Google alles darüber hinaus; Azure (F0) antwortet nicht mehr."
+
+msgctxt "#33655"
+msgid "Free quota used this month"
+msgstr "Gratiskontingent, diesen Monat verbraucht"
+
+msgctxt "#33656"
+msgid "The free characters a month of the kind of voice chosen, and those sent this month from this device. The voice services give no count to a key: Opensubtitles and more counts what it sends (lines from the cache cost nothing). Updated after each video and when a voice is chosen."
+msgstr "Die kostenlosen Zeichen pro Monat der gewählten Stimmenart und die diesen Monat von diesem Gerät gesendeten. Die Sprachdienste nennen einem Schlüssel keinen Verbrauch: Opensubtitles and more zählt, was es sendet (Sätze aus dem Cache kosten nichts). Aktualisiert nach jedem Video und bei der Wahl einer Stimme."
+
+msgctxt "#33657"
+msgid "%s: %s of %s used (%s%%)"
+msgstr "%s: %s von %s verbraucht (%s %%)"
+
+msgctxt "#33658"
+msgid "Choose the voice to see its free allowance"
+msgstr "Wählen Sie die Stimme, um ihr Gratiskontingent zu sehen"
+
+msgctxt "#33659"
+msgid "Limit to the free quota"
+msgstr "Auf das Gratiskontingent begrenzen"
+
+msgctxt "#33660"
+msgid "On: the voice-over stops at the threshold below, so nothing is charged. Turn it off with a paid plan (Azure Standard S0, or Google with billing accepted beyond the free characters): Opensubtitles and more then never stops the voice-over and keeps counting the characters."
+msgstr "Ein: Das Voice-over stoppt bei der unten gewählten Schwelle, es wird nichts berechnet. Mit einem kostenpflichtigen Tarif ausschalten (Azure Standard S0 oder Google mit akzeptierter Abrechnung über die Gratiszeichen hinaus): Opensubtitles and more stoppt das Voice-over dann nie und zählt die Zeichen weiter."

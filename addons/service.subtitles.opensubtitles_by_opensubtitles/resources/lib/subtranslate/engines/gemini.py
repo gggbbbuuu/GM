@@ -28,7 +28,9 @@ class GeminiEngine(LLMEngine):
         LLMEngine.__init__(self, config, http)
         self._use_thinking_level = True
         self._busy_model = None  # set when the chosen model is overloaded (503)
-        self.min_interval = 60.0 / FREE_RPM * 1.05  # free tier: about 15 requests per minute (0.27.0)
+        # Free tier: about 15 requests per minute (0.27.0). 2026-12-02 (user request: a paid tier not slowed
+        # down): not paced until Google refuses a request of the free tier ("free_tier" in its answer).
+        self.min_interval = 0.0
 
     @property
     def api_key(self):
@@ -49,7 +51,9 @@ class GeminiEngine(LLMEngine):
             raise ModelGoneError("Gemini: model %r not found" % self.model)  # another one takes over (0.31.0)
         if resp.status == 429:
             if re.search(r"per ?day|PerDay", body):
-                raise QuotaError("Gemini: daily free quota exhausted")
+                raise QuotaError("Gemini: daily quota exhausted")
+            if "free_tier" in body:  # the free tier: its pace from now on
+                self.min_interval = 60.0 / FREE_RPM * 1.05
             raise RateLimitError("Gemini: too many requests", retry_after=_retry_delay(resp))
         if resp.status >= 500:
             raise RateLimitError("Gemini: %s (HTTP %d)" % (_google_message(body) or "service unavailable", resp.status))

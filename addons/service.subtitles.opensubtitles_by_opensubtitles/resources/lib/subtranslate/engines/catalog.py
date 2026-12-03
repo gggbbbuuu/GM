@@ -12,7 +12,10 @@ class Service(object):
                  enabled=False, url_editable=False, strings=None):
         self.id = id
         self.name = name
-        self.section = section  # ai_free, ai_paid, ai_local, free, paid, local
+        # ai_free / free: no account, never charged; ai_quota / quota: free up to a quota, paid beyond when the
+        # user turns billing on (2026-12-02, user request: "free" said of services that can be paid); ai_paid /
+        # paid: trial credits at most; ai_local / local: the user's own computer.
+        self.section = section
         self.priority = priority  # default position in the chain (1 = tried first)
         self.kind = kind  # engine class: openai (OpenAI-compatible), or the engine id
         self.url = url  # address of an OpenAI-compatible service
@@ -32,23 +35,23 @@ class Service(object):
 SERVICES = [
     Service("claude", "Claude (Anthropic)", "ai_paid", 1, kind="claude", model="claude-opus-5-5"),
     Service("openai", "OpenAI", "ai_paid", 2, url="https://api.openai.com/v1", model="gpt-4o-mini"),
-    Service("gemini", "Gemini (Google)", "ai_free", 3, kind="gemini", model="gemini-flash-lite-latest"),
+    Service("gemini", "Gemini (Google)", "ai_quota", 3, kind="gemini", model="gemini-flash-lite-latest"),
     Service("deepseek", "DeepSeek", "ai_paid", 4, url="https://api.deepseek.com/v1", model="deepseek-chat"),
-    Service("mistral", "Mistral", "ai_paid", 5, url="https://api.mistral.ai/v1", model="mistral-small-latest"),
+    Service("mistral", "Mistral", "ai_paid", 5, url="https://api.mistral.ai/v1", model="mistral-small-latest"),  # no free plan any more (user, 2026-12-02)
     Service("xai", "xAI (Grok)", "ai_paid", 6, url="https://api.x.ai/v1", model="grok-3-mini"),
     Service("together", "Together AI", "ai_paid", 9, url="https://api.together.xyz/v1",
             model="meta-llama/Llama-3.3-70B-Instruct-Turbo"),
     Service("custom", "OpenAI-compatible", "ai_paid", 10, key=False, url_editable=True),
-    Service("deepl", "DeepL", "paid", 11, kind="deepl"),
-    Service("azure", "Microsoft Translator", "paid", 12, kind="azure"),
+    Service("deepl", "DeepL", "quota", 11, kind="deepl"),
+    Service("azure", "Microsoft Translator", "quota", 12, kind="azure"),
     Service("ollama", "Ollama", "ai_local", 13, url="http://localhost:11434/v1", model="qwen2.5:7b", key=False,
             url_editable=True),
     Service("lmstudio", "LM Studio", "ai_local", 14, url="http://localhost:1234/v1", key=False, url_editable=True),
     Service("google", "Google Translate", "free", 15, kind="google", key=False, enabled=True),
     Service("mozhi", "Mozhi", "free", 16, kind="mozhi", key=False, enabled=True),
-    Service("groq", "Groq", "ai_free", 17, url="https://api.groq.com/openai/v1", model="openai/gpt-oss-120b"),  # 0.37.0~beta17: llama gone
+    Service("groq", "Groq", "ai_quota", 17, url="https://api.groq.com/openai/v1", model="openai/gpt-oss-120b"),  # 0.37.0~beta17: llama gone
     Service("cerebras", "Cerebras", "ai_paid", 18, url="https://api.cerebras.ai/v1", model="llama-3.3-70b"),
-    Service("openrouter", "OpenRouter", "ai_free", 19, url="https://openrouter.ai/api/v1",
+    Service("openrouter", "OpenRouter", "ai_quota", 19, url="https://openrouter.ai/api/v1",
             model="google/gemma-4-31b-it:free"),
     Service("libretranslate", "LibreTranslate", "local", 24, kind="libretranslate", key=False),
     Service("mymemory", "MyMemory", "free", 25, kind="mymemory", key=False, enabled=True),
@@ -57,14 +60,14 @@ SERVICES = [
             model="qwen-plus", strings=(33070, 33073)),
     Service("kimi", "Kimi (Moonshot)", "ai_paid", 8, url="https://api.moonshot.ai/v1", model="kimi-latest",
             strings=(33071, 33074)),
-    Service("glm", "GLM (Z.ai)", "ai_free", 20, url="https://api.z.ai/api/paas/v4", model="glm-4.5-flash",
+    Service("glm", "GLM (Z.ai)", "ai_quota", 20, url="https://api.z.ai/api/paas/v4", model="glm-4.5-flash",
             strings=(33072, 33075)),
     # 0.27.0 (user request): more free AI. Cloudflare needs the account id; OVH works without a key
     # (2 requests per minute and per model), a key raises the limit. 0.32.0 (user decision): OVH on by
     # default, after Google and Mozhi and before MyMemory (5,000 characters a day without an e-mail).
-    Service("nvidia", "NVIDIA NIM", "ai_free", 21, url="https://integrate.api.nvidia.com/v1",
+    Service("nvidia", "NVIDIA NIM", "ai_quota", 21, url="https://integrate.api.nvidia.com/v1",
             model="nvidia/nemotron-3.5-super-vl-120b-a12b", strings=(33130, 33133)),
-    Service("cloudflare", "Cloudflare Workers AI", "ai_free", 22,
+    Service("cloudflare", "Cloudflare Workers AI", "ai_quota", 22,
             url="https://api.cloudflare.com/client/v4/accounts/{account}/ai/v1",
             model="@cf/mistralai/mistral-small-3.1-24b-instruct", strings=(33131, 33134)),
     Service("ovh", "OVHcloud AI Endpoints", "ai_free", 23, url="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
@@ -90,7 +93,7 @@ def order(priorities):
     return [s.id for s in sorted(SERVICES, key=lambda s: (priorities.get(s.id, s.priority), s.priority))]
 
 
-FREE_SECTIONS = ("ai_free", "free", "ai_local", "local")
+FREE_SECTIONS = ("ai_free", "free", "ai_quota", "quota", "ai_local", "local")  # nothing to pay to start
 
 
 def menu_order():

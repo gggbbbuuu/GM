@@ -177,6 +177,8 @@
             <options>
               <option label="33084">auto</option>
               <option label="33012">gemini</option>
+              <option label="33018">deepl</option>
+              <option label="33019">azure</option>
               <option label="33020">ollama</option>
               <option label="33021">lmstudio</option>
               <option label="33022">google</option>
@@ -198,8 +200,6 @@
               <option label="33071">kimi</option>
               <option label="33016">together</option>
               <option label="33017">custom</option>
-              <option label="33018">deepl</option>
-              <option label="33019">azure</option>
               <option label="33025">cerebras</option>
               <option label="33186">siliconflow</option>
             </options>
@@ -215,6 +215,8 @@
             <options>
               <option label="33084">auto</option>
               <option label="33012">gemini</option>
+              <option label="33018">deepl</option>
+              <option label="33019">azure</option>
               <option label="33020">ollama</option>
               <option label="33021">lmstudio</option>
               <option label="33022">google</option>
@@ -236,8 +238,6 @@
               <option label="33071">kimi</option>
               <option label="33016">together</option>
               <option label="33017">custom</option>
-              <option label="33018">deepl</option>
-              <option label="33019">azure</option>
               <option label="33025">cerebras</option>
               <option label="33186">siliconflow</option>
             </options>
@@ -1001,6 +1001,92 @@
       </group>
     </category>
     <category id="ai" label="33000" help="">
+      <group id="8" label="33184">
+        <setting id="ovh_enabled" type="boolean" label="33159" help="33135">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="ovh_api_key" type="string" label="32065" help="33138" parent="ovh_enabled">
+          <level>0</level>
+          <default></default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32065</heading>
+            <hidden>true</hidden>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_test" type="action" label="32032" help="32033" parent="ovh_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,ovh)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_model" type="string" label="32063" help="33050" parent="ovh_enabled">
+          <level>0</level>
+          <default>Mistral-Small-3.2-24B-Instruct-2506</default>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>32063</heading>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+            <dependency type="enable">
+              <condition operator="is" setting="ovh_enabled">false</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_choose_model" type="action" label="33089" help="33090" parent="ovh_enabled">
+          <level>0</level>
+          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,ovh)</data>
+          <constraints>
+            <allowempty>true</allowempty>
+          </constraints>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+        <setting id="ovh_priority" type="integer" label="33007" help="33051" parent="ovh_enabled">
+          <level>0</level>
+          <default>23</default>
+          <constraints>
+            <minimum>1</minimum>
+            <step>1</step>
+            <maximum>30</maximum>
+          </constraints>
+          <control type="spinner" format="integer"/>
+          <dependencies>
+            <dependency type="visible">
+              <condition operator="is" setting="ovh_enabled">true</condition>
+            </dependency>
+          </dependencies>
+        </setting>
+      </group>
       <group id="2" label="33162">
         <setting id="gemini_enabled" type="boolean" label="33159" help="33032">
           <level>0</level>
@@ -1528,92 +1614,6 @@
           <dependencies>
             <dependency type="visible">
               <condition operator="is" setting="cloudflare_enabled">true</condition>
-            </dependency>
-          </dependencies>
-        </setting>
-      </group>
-      <group id="8" label="33184">
-        <setting id="ovh_enabled" type="boolean" label="33159" help="33135">
-          <level>0</level>
-          <default>true</default>
-          <control type="toggle"/>
-        </setting>
-        <setting id="ovh_api_key" type="string" label="32065" help="33138" parent="ovh_enabled">
-          <level>0</level>
-          <default></default>
-          <constraints>
-            <allowempty>true</allowempty>
-          </constraints>
-          <control type="edit" format="string">
-            <heading>32065</heading>
-            <hidden>true</hidden>
-          </control>
-          <dependencies>
-            <dependency type="visible">
-              <condition operator="is" setting="ovh_enabled">true</condition>
-            </dependency>
-          </dependencies>
-        </setting>
-        <setting id="ovh_test" type="action" label="32032" help="32033" parent="ovh_enabled">
-          <level>0</level>
-          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,test,ovh)</data>
-          <constraints>
-            <allowempty>true</allowempty>
-          </constraints>
-          <control type="button" format="action">
-            <close>true</close>
-          </control>
-          <dependencies>
-            <dependency type="visible">
-              <condition operator="is" setting="ovh_enabled">true</condition>
-            </dependency>
-          </dependencies>
-        </setting>
-        <setting id="ovh_model" type="string" label="32063" help="33050" parent="ovh_enabled">
-          <level>0</level>
-          <default>Mistral-Small-3.2-24B-Instruct-2506</default>
-          <constraints>
-            <allowempty>true</allowempty>
-          </constraints>
-          <control type="edit" format="string">
-            <heading>32063</heading>
-          </control>
-          <dependencies>
-            <dependency type="visible">
-              <condition operator="is" setting="ovh_enabled">true</condition>
-            </dependency>
-            <dependency type="enable">
-              <condition operator="is" setting="ovh_enabled">false</condition>
-            </dependency>
-          </dependencies>
-        </setting>
-        <setting id="ovh_choose_model" type="action" label="33089" help="33090" parent="ovh_enabled">
-          <level>0</level>
-          <data>RunScript(special://home/addons/service.subtitles.opensubtitles_by_opensubtitles/tools.py,models,ovh)</data>
-          <constraints>
-            <allowempty>true</allowempty>
-          </constraints>
-          <control type="button" format="action">
-            <close>true</close>
-          </control>
-          <dependencies>
-            <dependency type="visible">
-              <condition operator="is" setting="ovh_enabled">true</condition>
-            </dependency>
-          </dependencies>
-        </setting>
-        <setting id="ovh_priority" type="integer" label="33007" help="33051" parent="ovh_enabled">
-          <level>0</level>
-          <default>23</default>
-          <constraints>
-            <minimum>1</minimum>
-            <step>1</step>
-            <maximum>30</maximum>
-          </constraints>
-          <control type="spinner" format="integer"/>
-          <dependencies>
-            <dependency type="visible">
-              <condition operator="is" setting="ovh_enabled">true</condition>
             </dependency>
           </dependencies>
         </setting>

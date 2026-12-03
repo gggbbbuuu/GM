@@ -392,10 +392,26 @@ def show_ai_help():
         xbmcgui.Dialog().textviewer("%s - %s" % (ADDON_NAME, tr(title_id)), tr(text_id))
 
 
+# feature/lektor (VoiceOver 0.6.2, user request: detailed help for everyone): the pages of the voice-over help.
+VOICE_HELP_PAGES = [(33601, 33602), (33603, 33604), (33605, 33606), (33607, 33608), (33609, 33610)]
+
+
+def show_voice_help():
+    """Menu of the voice-over help pages; back to the menu after each page."""
+    while True:
+        index = xbmcgui.Dialog().select(tr(33596), [tr(title) for title, _ in VOICE_HELP_PAGES])
+        if index < 0:
+            return
+        title_id, text_id = VOICE_HELP_PAGES[index]
+        xbmcgui.Dialog().textviewer("%s - %s" % (ADDON_NAME, tr(title_id)), tr(text_id))
+
+
 def show_help(topic):
     """One page of the detailed help (settings > Help)."""
     if topic == "ai":
         return show_ai_help()
+    if topic == "voiceover":
+        return show_voice_help()
     title_id, text_id = HELP_TOPICS.get(topic, HELP_TOPICS["start"])
     if topic == "limits":  # columns aligned with spaces: fixed-width font
         xbmcgui.Dialog().textviewer("%s - %s" % (ADDON_NAME, tr(title_id)), tr(text_id), usemono=True)
@@ -445,6 +461,26 @@ def run(argv=None):
         if service_running():
             notify_service("cards_now", {})
             notify(tr(33346), time_ms=4000, in_box=True)
+    elif action == "voiceover_test":  # feature/lektor, step 1: can a sound be heard over the video?
+        from .common import notify_service, service_running
+        from .voiceover import ask
+
+        ask(service_running, notify_service)
+    elif action in ("vo_choose", "vo_test", "vo_connect"):  # feature/lektor, step 2: the voice
+        from . import voiceover
+
+        if action == "vo_choose":
+            voiceover.choose_voice()
+        elif action == "vo_connect":  # 0.41.2: "Test the connection"
+            voiceover.test_connection()
+        else:
+            voiceover.test_voice()
+        voiceover.refresh_quota()  # 2026-12-02: the free allowance of the voice chosen
+        reopen_settings("voiceover")
+    elif action == "vo_clear":  # feature/lektor 0.5.3: "Clear the voice-over cache"
+        from . import voiceover
+
+        notify(tr(voiceover.CACHE_CLEARED, "%.1f" % (voiceover.clear_cache() / 1048576.0)))
     elif action == "help":
         show_help(argv[2] if len(argv) > 2 else "start")
     elif action == "clear_cache":

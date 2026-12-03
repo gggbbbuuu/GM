@@ -15,13 +15,45 @@ import time
 log = logging.getLogger("subtranslate")
 
 URL = "https://repo-mcfly.lexik.net/stats/use.txt"
-USED = ("a", "cards", "ear", "eng", "lang", "err")  # a video is sent when SubTranslate did one of these
+USED = ("a", "cards", "ear", "eng", "lang", "err", "vo")  # a video is sent when SubTranslate did one of these
 SUBTITLE_ACTIONS = ("asis", "pair", "translate", "bitrans", "track")  # each one shows another subtitle
-NAMES = ("eng", "cai")  # service names: one spelling ("Gemini", "gemini" -> "gemini")
+NAMES = ("eng", "cai", "engset", "custhost")  # service names: one spelling ("Gemini", "gemini" -> "gemini")
 SEQ_MAX = 10
 LANGS_MAX = 5
 ID_FILE = "install.json"
 TIMEOUT = 5
+
+
+_PRIVATE_SUFFIXES = (".local", ".lan", ".home", ".internal", ".localdomain", ".home.arpa", ".intranet", ".corp")
+
+
+def custom_host(url):
+    """2026-12-02 (user request: which service the "OpenAI-compatible" one is): the host name of its address, and
+    nothing else (no scheme, port, path, query or user name). A server at home or on a private network (an IP
+    address of a private range, localhost, a name without a dot, .local, .lan...) is only ``private``: never the
+    user's own address. Empty when there is no address."""
+    import ipaddress
+
+    try:
+        from urllib.parse import urlsplit
+    except ImportError:  # pragma: no cover - Python 2
+        from urlparse import urlsplit
+    url = (url or "").strip()
+    if not url:
+        return ""
+    try:
+        host = (urlsplit(url if "//" in url else "//" + url).hostname or "").strip(".").lower()
+    except ValueError:
+        return ""
+    if not host:
+        return ""
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        if "." not in host or host == "localhost" or host.endswith(_PRIVATE_SUFFIXES):
+            return "private"
+        return host[:100]
+    return "private" if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved) else "ip"
 
 
 def enabled(settings):

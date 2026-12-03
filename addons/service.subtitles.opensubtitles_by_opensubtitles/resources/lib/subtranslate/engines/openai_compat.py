@@ -28,7 +28,12 @@ WORKING_FIRST = {"nvidia": ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/ne
 # Requests per minute of the free offers (0.27.0): requests are spaced out accordingly, so that a free
 # service is not refused in the middle of a film. The limits a service announces in its answers
 # (ratelimit headers) are followed too, and they are higher with a paid key.
-FREE_RPM = {"ovh": 2, "groq": 30, "openrouter": 20, "nvidia": 40, "mistral": 60, "cloudflare": 300}
+FREE_RPM = {"ovh": 2, "groq": 30, "openrouter": 20, "nvidia": 40, "cloudflare": 300}  # Mistral: paid only (2026-12-02)
+# 2026-12-02 (user request: no slowing down to the free limits with a paid plan; nothing tells the plan to a
+# key): these services are not paced from the start; their first "too many requests" says the limit of the plan
+# ("requests per minute (RPM): Limit 30"), followed from then on.
+PACED_AFTER_LIMIT = ("groq",)
+_RPM_LIMIT = re.compile(r"requests per minute \(RPM\): Limit (\d+)", re.I)
 SLOW_RPM = 5  # at most this many requests per minute: more lines in each request
 SLOW_BATCH = 150
 
@@ -83,6 +88,8 @@ class OpenAICompatEngine(LLMEngine):
         self.preset = preset
         self.next_allowed = 0.0  # time before which the service asked not to be called (ratelimit headers)
         rpm = self.free_rpm(config)
+        if rpm and self.id in PACED_AFTER_LIMIT:
+            rpm = None  # 2026-12-02: a paid plan is not slowed down; the pace is learnt from the first refusal
         if rpm:
             self.min_interval = 60.0 / rpm * 1.05
             if rpm <= SLOW_RPM and not int(config.get("batch_size") or 0) > SLOW_BATCH:
@@ -247,6 +254,10 @@ class OpenAICompatEngine(LLMEngine):
         if resp.status == 429:
             if "insufficient_quota" in body or re.search(r"per day|\(TPD\)|\(RPD\)|daily", body, re.I):
                 raise QuotaError("%s: daily quota exhausted" % self.name)
+            if self.id in PACED_AFTER_LIMIT:  # the plan's limit, followed from now on
+                found = _RPM_LIMIT.search(body)
+                rpm = int(found.group(1)) if found else FREE_RPM.get(self.id, 30)
+                self.min_interval = max(self.min_interval, 60.0 / max(1, rpm) * 1.05)
             raise RateLimitError("%s: too many requests" % self.name, retry_after=_retry_after(resp))
         if resp.status >= 500:
             raise RateLimitError("%s: service unavailable (HTTP %d)" % (self.name, resp.status))

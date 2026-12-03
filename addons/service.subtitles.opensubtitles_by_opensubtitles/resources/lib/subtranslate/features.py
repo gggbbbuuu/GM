@@ -10,3 +10,6 @@ CONTEXT_CARDS = True
 # of the help are not shown.
 # Opensubtitles and more: off. Nothing is sent to the server of SubTranslate (user decision).
 USAGE_STATS = False
+# feature/lektor (prototype): the voice-over ("Voice-over" tab, More options > Voice-over: sound test).
+# Opensubtitles and more: off (user decision). Nothing of it is shown, read or sent.
+SPOKEN = False

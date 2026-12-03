@@ -10,7 +10,7 @@ import xbmcaddon
 import xbmcgui
 import xbmcvfs
 
-from .. import engines, languages
+from .. import engines, features, languages
 from ..cache import Cache
 from . import ADDON_ID
 
@@ -346,7 +346,9 @@ class Settings(object):
         self.notify = a.getSettingBool("notify")
         self.cache_enabled = a.getSettingBool("cache_enabled")
         self.debug = a.getSettingBool("debug")
-        self.usage_stats = False  # Opensubtitles and more: no usage statistics (no such setting)
+        # 0.40.5~beta4; feature/lektor: not read when left out of the build (no such setting: Kodi logged
+        # "EXCEPTION: Invalid setting type" at each start of the VoiceOver variant)
+        self.usage_stats = bool(_setting(a, "Bool", "usage_stats", True)) if features.USAGE_STATS else False
         self.formality = a.getSettingString("formality") or "default"
         self.progress_mode = a.getSettingString("progress_mode") or "ask"
         self.first_window_minutes = a.getSettingInt("first_window_minutes") or 2
