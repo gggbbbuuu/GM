@@ -24,6 +24,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
         self._sync_activities_list = [
             # (title, (remote, keys), local_activities_key, func)
             ("Hidden Shows", ("shows", "hidden_at"), "hidden_sync", self._sync_hidden),
+            # a drop or restore moves shows.dropped_at, not hidden_at (live-probed 2026-12-02)
+            ("Dropped Shows", ("shows", "dropped_at"), "hidden_sync", self._sync_hidden),
             (
                 "Watched Shows",
                 ("episodes", "watched_at"),
@@ -224,7 +226,11 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
 
                 last_activity_update = remote_activities
 
-                if activity[1] is not None:
+                # an install from before 3.9.284 has no dropped rows until something changes: read them once
+                fill = activity[0] == "Dropped Shows" and not self.fetchone(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name='dropped_filled'"
+                )
+                if activity[1] is not None and not fill:
                     for key in activity[1]:
                         last_activity_update = last_activity_update[key]
                     if not self.requires_update(last_activity_update, self.activities[activity[2]]):
@@ -308,6 +314,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                 ("progress_watched_reset",),
                 ("progress_collected",),
                 ("recommendations",),
+                ("dropped",),
             ]
 
             self._queue_with_progress(self._fetch_hidden_section, sections)
@@ -322,6 +329,8 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
                     for i in value
                 ),
             )
+            self.execute_sql("CREATE TABLE IF NOT EXISTS dropped_filled (id INTEGER PRIMARY KEY)")
+            self.execute_sql("INSERT OR REPLACE INTO dropped_filled(id) VALUES(1)")
         except ActivitySyncFailure:
             raise
         except Exception as e:

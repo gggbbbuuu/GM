@@ -98,9 +98,13 @@ schema = {
 }
 
 
+_STATUS_MIGRATED = set()  # db files that have the status tables (outside `schema`: a schema change would empty the whole database)
+
+
 class WeTrakrSyncDatabase(Database):
     def __init__(self):
         super().__init__(g.WETRAKR_SYNC_DB_PATH, schema)
+        self._migrate_status_tables()
 
         self.activities = {}
         self.refresh_activities()
@@ -108,12 +112,42 @@ class WeTrakrSyncDatabase(Database):
         if self.activities is None:
             self.set_base_activities()
 
+    def _migrate_status_tables(self):
+        if self._db_file in _STATUS_MIGRATED:
+            return
+        self.execute_sql(
+            "CREATE TABLE IF NOT EXISTS status_lists (media_type TEXT NOT NULL, tmdb_id INTEGER NOT NULL, status TEXT NOT NULL, "
+            "PRIMARY KEY(media_type, tmdb_id, status))"
+        )
+        self.execute_sql("CREATE TABLE IF NOT EXISTS status_stamp (id INTEGER PRIMARY KEY, stamp TEXT)")
+        _STATUS_MIGRATED.add(self._db_file)
+
+    # region on hold / dropped
+    def has_status(self, media_type, tmdb_id, status):
+        return bool(tmdb_id) and bool(
+            self.fetchone("SELECT 1 FROM status_lists WHERE media_type=? AND tmdb_id=? AND status=?", (media_type, tmdb_id, status))
+        )
+
+    def set_status(self, media_type, tmdb_id, status, listed):
+        """Write-through after one of our own writes. A title is moved onto one of the two lists (off the other)."""
+        if not tmdb_id or media_type not in ("movie", "show") or status not in ("hold", "dropped"):
+            return
+        if not listed:
+            self.execute_sql("DELETE FROM status_lists WHERE media_type=? AND tmdb_id=? AND status=?", (media_type, tmdb_id, status))
+            return
+        self.execute_sql("DELETE FROM status_lists WHERE media_type=? AND tmdb_id=?", (media_type, tmdb_id))
+        self.execute_sql("INSERT OR REPLACE INTO status_lists(media_type, tmdb_id, status) VALUES(?, ?, ?)", (media_type, tmdb_id, status))
+
+    def reset_status_stamp(self):
+        self.execute_sql("DELETE FROM status_stamp")
+
     def refresh_activities(self):
         self.activities = self.fetchone("SELECT * FROM activities WHERE sync_id=1")
 
     def set_base_activities(self):
         """Resets the stamps (the journal mark and the ratings stamp fall back to their '' default): the next sync reads the watched marks, the
         resume points and the ratings in full"""
+        self.execute_sql("DELETE FROM status_stamp")
         self.execute_sql("REPLACE INTO activities(sync_id, watched_at, playback_at) VALUES(1, ?, ?)", (EPOCH, EPOCH))
         self.activities = self.fetchone("SELECT * FROM activities WHERE sync_id=1")
 
@@ -125,6 +159,7 @@ class WeTrakrSyncDatabase(Database):
                 return
 
         self.rebuild_database()
+        _STATUS_MIGRATED.discard(self._db_file)  # the rebuild dropped those tables
 
         from resources.lib.database.wetrakr_sync import activities
 
@@ -137,6 +172,8 @@ class WeTrakrSyncDatabase(Database):
         self.execute_sql("DELETE FROM bookmarks")
         self.execute_sql("DELETE FROM ratings")
         self.execute_sql("DELETE FROM planning")
+        self.execute_sql("DELETE FROM status_lists")
+        self.execute_sql("DELETE FROM status_stamp")
         self.execute_sql("DELETE FROM activities")
         self.set_base_activities()
 

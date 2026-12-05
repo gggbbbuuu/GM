@@ -219,6 +219,11 @@ class WeTrakrSyncDatabase(wetrakr_sync.WeTrakrSyncDatabase):
                     self._update_activity_record("planning_at", planning_stamp)  # the stamp read BEFORE the lists were read
                 except ActivitySyncFailure as e:
                     g.log(f"Failed to sync the WeTrakr Plan to Watch list: {e}", "error")
+            if planning_stamp is not None:  # the same stamps move on every change of On Hold / Dropped (live-probed 2026-12-02)
+                try:
+                    self._sync_status(planning_stamp)
+                except ActivitySyncFailure as e:
+                    g.log(f"Failed to sync the WeTrakr On Hold / Dropped lists: {e}", "error")
             if ratings_now is not None and ratings_now != self.activities.get("ratings_at"):
                 try:
                     ratings_count = self._sync_ratings(self.activities.get("ratings_at"))
@@ -422,6 +427,26 @@ class WeTrakrSyncDatabase(wetrakr_sync.WeTrakrSyncDatabase):
             raise
         except Exception as e:
             raise ActivitySyncFailure(e) from e
+
+    def _sync_status(self, stamp):
+        """Which titles are On Hold (shows) or Dropped (shows and movies); full replace, only once every list was read completely."""
+        row = self.fetchone("SELECT stamp FROM status_stamp WHERE id=1")
+        if row and row["stamp"] == stamp:
+            return
+        rows = set()
+        for status, media_type in (("hold", "show"), ("dropped", "show"), ("dropped", "movie")):
+            for entry in self._read(f"/sync/tracking/{status}/{media_type}s"):
+                tmdb_id = _int((entry.get("ids") or {}).get("tmdb"))
+                if tmdb_id:
+                    rows.add((media_type, tmdb_id, status))
+        self.execute_sql("DELETE FROM status_lists")
+        if rows:
+            self.execute_sql("INSERT OR REPLACE INTO status_lists(media_type, tmdb_id, status) VALUES(?, ?, ?)", list(rows))
+        self.execute_sql("INSERT OR REPLACE INTO status_stamp(id, stamp) VALUES(1, ?)", (stamp,))
+        g.log(f"WeTrakrSync: On Hold / Dropped - {len(rows)} titles", "info")
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("wetrakr", self)
 
     def _sync_planning(self):
         """The read of the list (_sync_planning_remote), then the adds still waiting to be sent are on it again (3.9.250)."""

@@ -913,6 +913,41 @@ class TraktAPI(ApiBase):
         """
         return self.session.delete(self._endpoint(url), headers=self._get_headers(), timeout=10)
 
+    @staticmethod
+    def _stats_all_zero(stats):
+        """Trakt can answer users/me/stats with HTTP 200 and every count 0 for an account that has history"""
+        if not isinstance(stats, dict) or not stats:
+            return False
+        return not any(
+            (stats.get(group) or {}).get(key)
+            for group, key in (
+                ("movies", "watched"), ("movies", "collected"), ("shows", "watched"), ("shows", "collected"),
+                ("episodes", "watched"), ("ratings", "total"),
+            )
+        )
+
+    @staticmethod
+    def _count_account(fetch):
+        """Counts from the account's lists. {} when nothing could be counted or everything is 0"""
+        counted = {}
+        for name, path, one in (
+            ("movies_watched", "sync/watched/movies", True), ("movies_collected", "sync/collection/movies", True),
+            ("shows_watched", "sync/watched/shows", True), ("shows_collected", "sync/collection/shows", True),
+            ("episode_plays", "sync/history/episodes", True), ("ratings", "sync/ratings", False),
+        ):
+            try:
+                response = fetch(path, limit=1) if one else fetch(path)
+                if response is None or response.status_code != 200:
+                    continue
+                total = response.headers.get("X-Pagination-Item-Count")
+                if total is None and not one:
+                    total = len(response.json())
+                if total is not None:
+                    counted[name] = int(total)
+            except Exception:
+                continue
+        return counted if any(counted.values()) else {}
+
     def account_info_to_dialog(self):
         """
         Shows the signed-in Trakt account (username, time zone, join date, private/VIP flags and, when the profile
@@ -964,7 +999,17 @@ class TraktAPI(ApiBase):
                 f"VIP:  {vip}",
             ]
             stats, stats_error = _fetch("users/me/stats")
-            if isinstance(stats, dict):
+            counted = self._count_account(self.get) if self._stats_all_zero(stats) else None
+            if counted:
+                value = lambda name: f"{counted[name]:,}" if name in counted else "N/A"
+                items += [
+                    f"Ratings given:  {value('ratings')}",
+                    f"Movies:  {value('movies_collected')} collected, {value('movies_watched')} watched",
+                    f"Shows:  {value('shows_collected')} collected, {value('shows_watched')} watched",
+                    f"Episode plays:  {value('episode_plays')}",
+                    "Counted from your lists",
+                ]
+            elif isinstance(stats, dict):
                 movies = stats.get("movies") or {}
                 shows = stats.get("shows") or {}
                 episodes = stats.get("episodes") or {}

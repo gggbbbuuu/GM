@@ -194,7 +194,8 @@ class TraktContextMenu:
             # Trakt's own _hide_item, which only offers its "Dropped" picker option for
             # mediatype == "tvshow" too.
             if item_type == "tvshow":
-                self.dialog_list.append(g.get_language_string(31544))
+                dropped = MDBListSyncDatabase().is_dropped(info.get("tmdb_id"))
+                self.dialog_list.append(g.get_language_string(31813 if dropped else 31544))
 
             options.update(
                 {
@@ -244,6 +245,10 @@ class TraktContextMenu:
                     },
                     g.get_language_string(31544): {
                         "method": self._mdblist_drop_show,
+                        "info_key": "info",
+                    },
+                    g.get_language_string(31813): {
+                        "method": self._mdblist_undrop_show,
                         "info_key": "info",
                     },
                 }
@@ -388,14 +393,20 @@ class TraktContextMenu:
                         "info_key": "info",
                     }
                 if wetrakr_target[0] == "show":  # 3.9.194: Put on hold, shows only (WeTrakr refuses it on a movie), one way (restore from the On Hold list)
-                    self.dialog_list.append(g.get_language_string(wetrakr_manager.STR_HOLD))
-                    options[g.get_language_string(wetrakr_manager.STR_HOLD)] = {"method": manager.put_on_hold, "info_key": "info"}
+                    held = wetrakr_manager.status_gate(wetrakr_db, wetrakr_target, "hold")
+                    hold_text = g.get_language_string(wetrakr_manager.STR_UNHOLD if held else wetrakr_manager.STR_HOLD)
+                    self.dialog_list.append(hold_text)
+                    options[hold_text] = {"method": manager.remove_from_hold if held else manager.put_on_hold, "info_key": "info"}
                 if wetrakr_target[0] in ("show", "movie"):  # Drop: one way, restore from the Dropped Shows / Dropped Movies list (movies 3.9.234)
-                    drop_text = g.get_language_string(
-                        wetrakr_manager.STR_DROP_MOVIE if wetrakr_target[0] == "movie" else wetrakr_manager.STR_DROP
-                    )
+                    dropped = wetrakr_manager.status_gate(wetrakr_db, wetrakr_target, "dropped")
+                    if dropped:
+                        drop_text = g.get_language_string(wetrakr_manager.STR_UNDROP)
+                    else:
+                        drop_text = g.get_language_string(
+                            wetrakr_manager.STR_DROP_MOVIE if wetrakr_target[0] == "movie" else wetrakr_manager.STR_DROP
+                        )
                     self.dialog_list.append(drop_text)
-                    options[drop_text] = {"method": manager.drop_show, "info_key": "info"}
+                    options[drop_text] = {"method": manager.remove_from_dropped if dropped else manager.drop_show, "info_key": "info"}
                 rate_text = wetrakr_manager.rate_label(wetrakr_db, wetrakr_target)  # 'Change rating (WeTrakr: X)' from the local copy while rated
                 self.dialog_list.append(rate_text)
                 options[rate_text] = {"method": manager.rate, "info_key": "info"}
@@ -1133,8 +1144,14 @@ class TraktContextMenu:
             sections_display = [g.get_language_string(30297), g.get_language_string(30298)]
             sections = ["progress_watched", "calendar"]
             if item_information['mediatype'] == "tvshow":
-                sections_display.append(g.get_language_string(31483))
-                sections.append("dropped")
+                show_id = item_information.get("trakt_show_id", item_information['trakt_id'])
+                if show_id in TraktSyncDatabase().get_hidden_items("dropped"):
+                    sections_display.append(g.get_language_string(31814))
+                    sections.append("undrop")
+                elif self._has_watched_episodes(show_id):
+                    # Trakt accepts a drop of an unwatched show but never lists it, so it could not be undone (live-probed 2026-12-02)
+                    sections_display.append(g.get_language_string(31483))
+                    sections.append("dropped")
             selection = xbmcgui.Dialog().select(
                 f"{g.ADDON_NAME}: {g.get_language_string(30299)}",
                 sections_display,
@@ -1142,6 +1159,10 @@ class TraktContextMenu:
             if selection == -1:
                 return
             section = sections[selection]
+
+        if section == "undrop":
+            self._undrop_trakt_show(item_information)
+            return
 
         self.trakt_api.post_json(
             f"users/hidden/{section}",
@@ -1160,6 +1181,25 @@ class TraktContextMenu:
             g.ADDON_NAME,
             g.get_language_string(30300).format(sections_display[selection]),
         )
+        g.trigger_widget_refresh()
+
+    @staticmethod
+    def _has_watched_episodes(trakt_show_id):
+        from resources.lib.database.trakt_sync.hidden import TraktSyncDatabase
+
+        row = TraktSyncDatabase().fetchone("SELECT watched_episodes FROM shows WHERE trakt_id=?", (trakt_show_id,))
+        return bool(row and row["watched_episodes"])
+
+    def _undrop_trakt_show(self, item_information):
+        from resources.lib.database.trakt_sync.hidden import TraktSyncDatabase
+
+        response = self.trakt_api.post_json("users/hidden/dropped/remove", self._info_to_trakt_object(item_information, True))
+        if not response:
+            g.notification(g.ADDON_NAME, g.get_language_string(30287))
+            return
+        TraktSyncDatabase().remove_item("dropped", item_information.get("trakt_show_id", item_information['trakt_id']))
+        g.container_refresh()
+        g.notification(g.ADDON_NAME, g.get_language_string(31812))
         g.trigger_widget_refresh()
 
     def _remove_playback_history(self, item_information):
@@ -1405,11 +1445,36 @@ class TraktContextMenu:
             g.log(_write_log("mdblist", "drop show on MDBList", response))
             return
 
+        self._write_mdblist_dropped(item_information, True)
         g.notification(
             f"{g.ADDON_NAME}: {self.header_text}",
             g.get_language_string(31545),
         )
         g.container_refresh()  # 3.9.236: Next Up and In Progress leave dropped shows out, the open list is read again
+        g.trigger_widget_refresh()
+
+    @staticmethod
+    def _write_mdblist_dropped(item_information, dropped):
+        from resources.lib.database.mdblist_sync import MDBListSyncDatabase
+
+        MDBListSyncDatabase().set_dropped(item_information.get("tmdb_id"), dropped)
+
+    def _mdblist_undrop_show(self, item_information):
+        payload = self._info_to_mdblist_object(item_information)
+        if payload is None:
+            return
+        response = self.mdblist_api.post_json("sync/dropped/remove", payload)
+        if not response:
+            from resources.lib.modules import outbox
+
+            if not outbox.saved_recently("mdblist"):
+                g.notification(f"{g.ADDON_NAME}: {self.header_text}", g.get_language_string(30287))
+                g.log(_write_log("mdblist", "restore a dropped show on MDBList", response))
+                return
+        else:
+            self._write_mdblist_dropped(item_information, False)  # not_found = it was not dropped there
+            g.notification(f"{g.ADDON_NAME}: {self.header_text}", g.get_language_string(31812))
+        g.container_refresh()
         g.trigger_widget_refresh()
 
     def _mdblist_clear_playback_entries(self, item_information):
@@ -1828,9 +1893,34 @@ class TraktContextMenu:
         key = TraktContextMenu._simkl_response_key(mediatype)
         return bool(response) and (response.get(result_key) or {}).get(key, 0) > 0
 
+    def _simkl_numbering_ok(self, item_information, action):
+        """3.9.281: a season or an episode marked or unmarked from Simkl's own menu goes to Simkl with TMDb's numbers, and Simkl numbers some
+        shows differently, so another season or episode would be marked or removed there. The same check as the copy from another service
+        (cross_sync._simkl_season_agrees: the season exists on both sides with about the same episode count; _simkl_episode_agrees: the
+        same episode by title and air date). Anything that cannot be checked is refused: nothing is sent, the usual failure note is shown.
+        Movies and whole shows need none."""
+        mediatype = item_information["mediatype"]
+        if mediatype not in ("season", "episode"):
+            return True
+        from resources.lib.modules import cross_sync
+
+        show_id, season = item_information["tmdb_show_id"], item_information["season"]
+        if mediatype == "season":
+            agrees = cross_sync._simkl_season_agrees(show_id, season)
+            what = f"season {season}"
+        else:
+            agrees = cross_sync._simkl_episode_agrees(show_id, season, item_information["episode"])
+            what = f"season {season} episode {item_information['episode']}"
+        if not agrees:
+            g.log(f"simkl menu: {what} of tv {show_id} not {action} on Simkl - Simkl numbers it differently, or it could not be checked", "info")
+            g.notification(f"{g.ADDON_NAME}: {self.header_text}", g.get_language_string(30287))
+        return agrees
+
     def _simkl_mark_watched(self, item_information):
         payload = self._info_to_simkl_object(item_information)
         if payload is None:
+            return
+        if not self._simkl_numbering_ok(item_information, "marked watched"):
             return
         if item_information["mediatype"] == "tvshow":
             # 3.9.278: a bare show through sync/history does nothing for a show on Plan to Watch, Hold or Dropped (live-probed 2026-12-01: HTTP 201,
@@ -1878,6 +1968,8 @@ class TraktContextMenu:
     def _simkl_mark_unwatched(self, item_information):
         payload = self._info_to_simkl_object(item_information)
         if payload is None:
+            return
+        if not self._simkl_numbering_ok(item_information, "removed"):
             return
         response = self.simkl_api.post_json("sync/history/remove", payload)
         if not self._confirm_simkl_write(response, item_information["mediatype"], "deleted"):

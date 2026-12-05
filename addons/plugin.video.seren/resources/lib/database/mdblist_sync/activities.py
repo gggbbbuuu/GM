@@ -113,6 +113,11 @@ class MDBListSyncDatabase(mdblist_sync.MDBListSyncDatabase):
                 g.log(f"Failed to sync MDBList list items: {e}", "error")
 
             try:
+                self._sync_dropped(remote_activities.get("dropped_at"))
+            except ActivitySyncFailure as e:
+                g.log(f"Failed to sync MDBList dropped shows: {e}", "error")
+
+            try:
                 self.refresh_membership()
             except Exception as e:
                 g.log(f"MDBList: could not refresh the watchlist / collection membership: {e}", "warning")
@@ -120,6 +125,37 @@ class MDBListSyncDatabase(mdblist_sync.MDBListSyncDatabase):
             if watched_count or playback_count:
                 g.notification_unless_playing(g.ADDON_NAME, g.get_language_string(30953).format(watched_count, playback_count))
                 xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=widgetRefresh&playing=False")')
+
+    def _sync_dropped(self, stamp):
+        """Which shows are dropped (GET sync/dropped), read only when MDBList's dropped_at moved (it moves on a drop and on a restore,
+        live-probed 2026-12-02). A failed read keeps what is stored."""
+        if not stamp:
+            return  # nothing was ever dropped
+        row = self.fetchone("SELECT stamp FROM dropped_stamp WHERE id=1")
+        if row and row["stamp"] == stamp:
+            return
+        rows, offset = [], 0
+        for _ in range(50):
+            page = self.mdblist_api.get_json("sync/dropped", offset=offset, limit=1000)
+            if not isinstance(page, dict):
+                raise ActivitySyncFailure("sync/dropped could not be read")
+            for entry in page.get("shows") or []:
+                tmdb_id = ((entry.get("show") or {}).get("ids") or {}).get("tmdb")
+                if tmdb_id is not None:
+                    rows.append((int(tmdb_id),))
+            if not (page.get("pagination") or {}).get("has_more"):
+                break
+            offset += 1000
+        else:
+            raise ActivitySyncFailure("sync/dropped has more pages than expected")
+        self.execute_sql("DELETE FROM dropped_shows")
+        if rows:
+            self.execute_sql("INSERT OR REPLACE INTO dropped_shows(tmdb_id) VALUES(?)", rows)
+        self.execute_sql("INSERT OR REPLACE INTO dropped_stamp(id, stamp) VALUES(1, ?)", (stamp,))
+        g.log(f"MDBListSync: {len(rows)} dropped shows", "info")
+        from resources.lib.modules import outbox_overlay
+
+        outbox_overlay.apply("mdblist", self)
 
     def refresh_membership(self):
         """Watchlist and collection membership into mdblistMembership.db (3.9.134), two requests per periodic sync. A request that

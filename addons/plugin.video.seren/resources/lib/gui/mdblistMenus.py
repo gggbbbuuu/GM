@@ -1342,7 +1342,7 @@ class Menus:
                 tmdb_ids.append(tmdb_id)
 
         has_more = bool((response.get("pagination") or {}).get("has_more"))
-        if g.PAGE == 1:
+        if g.PAGE == 1 and g.get_bool_setting("general.dropped.restoreHeader", True):
             g.add_directory_item(
                 g.get_language_string(31547),
                 action="mdblistDroppedShowsRestore",
@@ -1399,9 +1399,11 @@ class Menus:
             return
 
         tmdb_ids = [entries[i][0] for i in selected]
-        self.mdblist_api.post_json(
-            "sync/dropped/remove", {"shows": [{"ids": {"tmdb": i}} for i in tmdb_ids]}
-        )
+        if self.mdblist_api.post_json("sync/dropped/remove", {"shows": [{"ids": {"tmdb": i}} for i in tmdb_ids]}):
+            from resources.lib.database.mdblist_sync import MDBListSyncDatabase
+
+            for tmdb_id in tmdb_ids:
+                MDBListSyncDatabase().set_dropped(tmdb_id, False)
 
         g.notification(g.ADDON_NAME, g.get_language_string(31549).format(len(tmdb_ids)))
         g.container_refresh()  # the Dropped Shows list the entry sits on reads MDBList again (3.9.195; it used to build the list under the Restore path)

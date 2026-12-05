@@ -5,8 +5,9 @@ Routes to the appropriate data source based on content type:
 - TV episodes     → TheIntroDB
 - Movies          → TheIntroDB
 
-Anime falls back to TheIntroDB if both AniSkip and Anime-Skip return nothing —
-TheIntroDB does have community submissions for popular anime via TMDB ids.
+For anime, TheIntroDB (which has community submissions for popular anime via TMDB ids) fills every segment type
+that is switched on (skip.intro/recap/credits/preview) and that AniSkip / Anime-Skip did not supply. It never
+overrides a type they found, and is not asked when nothing switched on is missing.
 
 The handler runs lookups in a background thread and exposes a unified
 `segments` dict with up to four keys (intro/recap/credits/preview), each
@@ -17,6 +18,18 @@ may be None for credits/preview when the segment runs to the end of the media.
 import threading
 
 from resources.lib.modules.globals import g
+
+
+def end_segment_plausible(start, duration):
+    """True when a credits/preview segment starting at `start` seconds lies in the second half of a video `duration`
+    seconds long. One in the first half is bad data (credits at 0:00 would open Playing Next or auto-skip at once);
+    an unknown duration (0/None) gives False."""
+    try:
+        duration = float(duration or 0)
+        start = float(start) if start is not None else 0.0
+    except (TypeError, ValueError):
+        return False
+    return duration > 0 and start >= duration * 0.5
 
 
 class SkipHandler:
@@ -103,12 +116,26 @@ class SkipHandler:
             return True
         return False
 
+    def _missing_enabled_types(self):
+        """Segment types switched on in the settings that no source has supplied yet."""
+        return [t for t in ("intro", "recap", "credits", "preview")
+                if t not in self.segments and g.get_bool_setting(f"skip.{t}")]
+
+    def _anime_credits_ok(self, start):
+        """Anime credits in the first half (by the metadata runtime) are dropped here, so TheIntroDB gets asked for
+        credits instead; unknown runtime keeps them (the player applies the same rule against the real length)."""
+        if not self._info.get("duration"):
+            return True
+        return end_segment_plausible(start, self._info.get("duration"))
+
     def _resolve(self):
         try:
             if self.is_anime and self.episode_number:
                 self._resolve_anime()
-                # If anime APIs found nothing, try TheIntroDB as a third source
-                if not self.segments:
+                # TheIntroDB fills every switched-on type the anime sources left open (never overrides one they found)
+                missing = self._missing_enabled_types()
+                if missing:
+                    g.log(f"SkipHandler: anime sources lack {missing}, asking TheIntroDB", "debug")
                     self._resolve_theintrodb()
             else:
                 self._resolve_theintrodb()
@@ -142,7 +169,7 @@ class SkipHandler:
             self.stingers_ready = True
 
     def _resolve_anime(self):
-        """Existing AniSkip + Anime-Skip path. Maps anime intro→intro, ed→credits."""
+        """AniSkip + Anime-Skip path. Maps anime op→intro, ed→credits, recap→recap."""
         try:
             from resources.lib.modules.anime.anilist_mapping import resolve_episode_entry
 
@@ -159,43 +186,55 @@ class SkipHandler:
                 self._try_aniskip(mal_id, entry_episode)
 
             if anilist_id and ("intro" not in self.segments or "credits" not in self.segments):
-                self._try_anime_skip(anilist_id, entry_episode)
+                self._try_anime_skip(anilist_id, entry_episode, self._is_first_entry(anilist_id, entry_episode))
 
         except Exception as e:
             g.log(f"SkipHandler anime resolve error: {e}", "debug")
 
     def _try_aniskip(self, mal_id, episode_number):
         try:
-            from resources.lib.modules.anime.aniskip import get_intro_times, get_outro_times
+            from resources.lib.modules.anime.aniskip import get_segments
 
-            i_start, i_end = get_intro_times(mal_id, episode_number)
-            if i_start is not None and i_end is not None and "intro" not in self.segments:
-                self.segments["intro"] = [(i_start, i_end)]
-                self.sources["intro"] = "aniskip"
-
-            o_start, o_end = get_outro_times(mal_id, episode_number)
-            if o_start is not None and o_end is not None and "credits" not in self.segments:
-                self.segments["credits"] = [(o_start, o_end)]
-                self.sources["credits"] = "aniskip"
+            for seg_type, (start, end) in get_segments(mal_id, episode_number).items():
+                if seg_type in self.segments:
+                    continue
+                if seg_type == "credits" and not self._anime_credits_ok(start):
+                    g.log(f"SkipHandler: AniSkip credits at {start}s lie in the first half, ignored", "debug")
+                    continue
+                self.sources[seg_type] = "aniskip"
+                self.segments[seg_type] = [(start, end)]
 
         except Exception as e:
             g.log(f"AniSkip lookup failed: {e}", "debug")
 
-    def _try_anime_skip(self, anilist_id, episode_number):
+    def _is_first_entry(self, anilist_id, entry_episode):
+        """True for an episode of TV season 1 in the show's first entry, numbered the same inside it."""
+        try:
+            from resources.lib.modules.anime.anilist_mapping import get_anime_ids_for_item
+
+            return (
+                int(self._info.get("season")) == 1
+                and int(entry_episode) == self.episode_number
+                and str(anilist_id) == str(get_anime_ids_for_item(self.item_information).get("anilist_id"))
+            )
+        except Exception:
+            return False
+
+    def _try_anime_skip(self, anilist_id, episode_number, first_entry=False):
         try:
             from resources.lib.modules.anime.anime_skip import get_skip_times
 
-            result = get_skip_times(anilist_id, episode_number)
+            result = get_skip_times(anilist_id, episode_number, first_entry)
             if not result:
                 return
 
             if "intro" not in self.segments and "intro" in result:
-                self.segments["intro"] = [(result["intro"]["start"], result["intro"]["end"])]
                 self.sources["intro"] = "anime_skip"
+                self.segments["intro"] = [(result["intro"]["start"], result["intro"]["end"])]
 
-            if "credits" not in self.segments and "outro" in result:
-                self.segments["credits"] = [(result["outro"]["start"], result["outro"]["end"])]
+            if "credits" not in self.segments and "outro" in result and self._anime_credits_ok(result["outro"]["start"]):
                 self.sources["credits"] = "anime_skip"
+                self.segments["credits"] = [(result["outro"]["start"], result["outro"]["end"])]
 
         except Exception as e:
             g.log(f"Anime-Skip lookup failed: {e}", "debug")
@@ -256,8 +295,8 @@ class SkipHandler:
                     start = seg.get("start") if seg.get("start") is not None else 0.0
                     end = seg.get("end")  # may be None for credits/preview
                     tuples.append((start, end))
-                self.segments[seg_type] = tuples
                 self.sources[seg_type] = "theintrodb"
+                self.segments[seg_type] = tuples
 
         except Exception as e:
             g.log(f"TheIntroDB lookup failed: {e}", "debug")

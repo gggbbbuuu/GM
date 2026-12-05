@@ -950,10 +950,11 @@ def dispatch(params):
 
         item_information = tools.get_item_information(action_args)
         if item_information:
-            # reason=prefetch (idle) / prefetch_next (queued by the player) come from modules/prefetch.py: own log
-            # wording, re-checked when the scrape starts (a queued scrape can be minutes old), no pop-ups
+            # reason=prefetch (idle) / prefetch_next (queued by the player) / prefetch_info (queued from an OpenInfo
+            # page) come from modules/prefetch.py: own log wording, re-checked when the scrape starts (a queued
+            # scrape can be minutes old), no pop-ups
             reason = params.get("reason")
-            label = "Prefetch" if reason in ("prefetch", "prefetch_next") else "Stale refresh"
+            label = "Prefetch" if reason in ("prefetch", "prefetch_next", "prefetch_info") else "Stale refresh"
             if label == "Prefetch":
                 from resources.lib.database.torrentCache import TorrentCache
                 from resources.lib.modules.prefetch import skip_reason
@@ -969,16 +970,29 @@ def dispatch(params):
             g.log(f"{label}: re-scraping trakt id {item_information.get('trakt_id')}", "info")
             refresher = Sources(item_information, background_refresh=True, quiet=label == "Prefetch")
             refresher.get_sources()
-            newest = refresher.torrent_cache.get_episode_release_expiry(item_information)
+            if item_information["info"]["mediatype"] == g.MEDIA_EPISODE:
+                noun, newest = "episode", refresher.torrent_cache.get_episode_release_expiry(item_information)
+            else:
+                noun, newest = "movie", refresher.torrent_cache.get_movie_release_expiry(item_information)
             g.log(
                 f"{label} completed: {len(refresher.sources_information['allTorrents'])} torrents found, "
                 + (
-                    f"newest stored release for the episode now expires in {(newest - time.time()) / 3600:.0f}h"
+                    f"newest stored release for the {noun} now expires in {(newest - time.time()) / 3600:.0f}h"
                     if newest
-                    else "no release stored for the episode"
+                    else f"no release stored for the {noun}"
                 ),
                 "info",
             )
+
+    elif action == "prefetchFromInfo":
+        # Queued by OpenInfo's own info dialog (AlarmClock, silent) while its page stays open: see
+        # modules/prefetch.prefetch_from_info. Never raises back into the caller - a bad id or no match just logs.
+        from resources.lib.modules import prefetch
+
+        try:
+            prefetch.prefetch_from_info(params.get("tmdb_id"), params.get("mediatype"))
+        except Exception as e:
+            g.log(f"Prefetch from info: failed: {e}", "warning")
 
     elif action == "authRealDebrid":
         from resources.lib.debrid import real_debrid

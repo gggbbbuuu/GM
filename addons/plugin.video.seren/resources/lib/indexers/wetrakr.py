@@ -14,8 +14,8 @@ from resources.lib.modules.globals import g
 
 # WeTrakr hands its app key (client ID) to the developer of each app. This one belongs to Minh's WeTrakr developer app (the same one
 # TMDb Helper uses); WeTrakr's developer confirmed (2026-11-22) that it may be embedded in the add-on. It is a public client ID: the sign-in
-# is the device flow, which needs the client ID only, and a client secret is never used or stored. The setting wetrakr.clientid
-# (expert level) overrides it for someone with their own WeTrakr developer app.
+# is the device flow, which needs the client ID only, and a client secret is never used or stored. The expert setting that could
+# override it was removed in 3.9.283.
 WETRAKR_CLIENT_ID = "90630f7b0f1ffa5d0b8079a22ebe2d6c"
 
 BASE_URL = "https://api.wetrakr.com"
@@ -99,9 +99,8 @@ class WeTrakrAPI:
 
     @property
     def client_id(self):
-        """The app key sent with every request: the one in the settings (an override for someone with their own WeTrakr developer
-        app), otherwise Seren's own, built in."""
-        return (g.get_setting("wetrakr.clientid", "") or "").strip() or WETRAKR_CLIENT_ID
+        """The app key sent with every request: Seren's own, built in."""
+        return WETRAKR_CLIENT_ID
 
     @property
     def access_token(self):
@@ -495,10 +494,7 @@ class WeTrakrAPI:
     def _device_failure(self, status):
         """The message for a failed sign-in step ('' for a status with no message of its own)"""
         if status in (401, 423):
-            message = g.get_language_string(31693)
-            if (g.get_setting("wetrakr.clientid", "") or "").strip():
-                message += " " + g.get_language_string(31698)
-            return message
+            return g.get_language_string(31693)
         return {
             404: g.get_language_string(31692),
             409: g.get_language_string(31692),

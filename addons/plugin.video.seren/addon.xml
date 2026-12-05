@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.seren" version="4.0.20" name="Seren" provider-name="Nixgates">
+<addon id="plugin.video.seren" version="4.0.21" name="Seren" provider-name="Nixgates">
     <requires>
         <import addon="xbmc.addon" version="17.9.910" />
         <import addon="xbmc.python" version="3.0.0" />
@@ -67,8 +67,8 @@
             <screenshot>resources/screenshots/screenshot-04.jpg</screenshot>
         </assets>
         <news>
-            Changelog 3.9.279
-[CHANGE] Trakt sign-in now uses the Production version of the Seren for Kodi Trakt app (the Development version only allows its owner and 16 invited people). A login made with the earlier app ids cannot refresh with the new one, so it is removed on the first start and Trakt shows signed out: sign in again once. The Seren for Kodi notice that Trakt requires is in the add-on description.
+            Changelog 3.9.294
+[CHANGE] The switch for the Restore rows now also hides &quot;Drop Shows&quot; (Trakt watchlist) and &quot;Restore Shows on Hold&quot; (WeTrakr).
         </news>
     </extension>
 </addon>

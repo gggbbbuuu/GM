@@ -20,17 +20,30 @@ ANIME_SKIP_HEADERS = {
 }
 
 
-def get_episode_ids(anilist_id, episode_number):
-    """Find Anime-Skip episode IDs for an anime episode.
+def _whole(value):
+    """The value as a whole number, or None (Anime-Skip has "13.5" specials, nulls and text)."""
+    try:
+        number = float(str(value))
+    except (TypeError, ValueError):
+        return None
+    return int(number) if number.is_integer() else None
+
+
+def get_episode_ids(anilist_id, episode_number, first_entry=False):
+    """Find Anime-Skip episode IDs for an anime episode, best candidate first.
 
     Args:
         anilist_id: AniList ID (string or int)
         episode_number: Episode number (int)
+        first_entry: True when the episode is in the show's first entry, TV season 1, with the same number inside it.
+            Only then are Anime-Skip's season "1" rows preferred, rows listed by absolute number alone accepted
+            (a show there can hold a whole franchise) and rows of other seasons dropped.
 
     Returns:
         list of Anime-Skip episode ID strings, or empty list
     """
-    if not anilist_id or not episode_number:
+    wanted = _whole(episode_number)
+    if not anilist_id or not wanted:
         return []
 
     query = """
@@ -39,6 +52,8 @@ def get_episode_ids(anilist_id, episode_number):
             episodes {
                 id
                 number
+                absoluteNumber
+                season
             }
         }
     }
@@ -57,15 +72,25 @@ def get_episode_ids(anilist_id, episode_number):
 
         data = response.json()
         shows = data.get("data", {}).get("findShowsByExternalId", [])
+        episodes = [ep for show in shows for ep in show.get("episodes", [])]
 
-        id_list = []
-        for show in shows:
-            for ep in show.get("episodes", []):
-                if ep.get("number") and int(ep["number"]) == int(episode_number):
-                    id_list.append(ep["id"])
-        return id_list
+        numbered = [ep for ep in episodes if _whole(ep.get("number")) == wanted]
+        if first_entry:
+            # A season 1 row whose absolute number says otherwise is really another season's episode: tried last
+            first = sorted(
+                (ep for ep in numbered if str(ep.get("season")) == "1"),
+                key=lambda ep: _whole(ep.get("absoluteNumber")) not in (None, wanted),
+            )
+            absolute = [
+                ep for ep in episodes
+                if ep.get("number") in (None, "")
+                and str(ep.get("season")) == "1"
+                and _whole(ep.get("absoluteNumber")) == wanted
+            ]
+            numbered = first + absolute or [ep for ep in numbered if ep.get("season") in (None, "")]
+        return [ep["id"] for ep in numbered]
 
-    except (requests.RequestException, ValueError, KeyError) as e:
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError) as e:
         g.log(f"Anime-Skip episode lookup error (AniList={anilist_id}, ep={episode_number}): {e}", "warning")
         return []
 
@@ -117,44 +142,29 @@ def get_timestamps(episode_ids):
     return []
 
 
-def get_skip_times(anilist_id, episode_number):
-    """Get intro and outro skip times from Anime-Skip.
-
-    Combines get_episode_ids + get_timestamps + parses typed timestamps
-    into intro/outro start/end pairs.
-
-    Args:
-        anilist_id: AniList ID (string or int)
-        episode_number: Episode number (int)
-
-    Returns:
-        dict with optional 'intro' and 'outro' keys, each containing
-        {'start': int, 'end': int} in seconds. Returns None if no data.
-    """
-    episode_ids = get_episode_ids(anilist_id, episode_number)
-    if not episode_ids:
-        return None
-
-    timestamps = get_timestamps(episode_ids)
-    if not timestamps:
-        return None
-
+def _parse(timestamps):
+    """Typed timestamps -> {"intro": {...}, "outro": {...}} (only what is complete), or None."""
     result = {}
     intro_start = None
     intro_end = None
     outro_start = None
     outro_end = None
 
-    for ts in timestamps:
+    # A real "Intro" marker wins over "Branding" (a studio logo, often at 0:00); it ends where the next marker begins
+    ordered = sorted((ts for ts in timestamps if ts.get("at") is not None), key=lambda ts: ts["at"])
+    real_intro = any(ts.get("type", {}).get("name") in ("Intro", "New Intro") for ts in ordered)
+    intro_names = ("Intro", "New Intro") if real_intro else ("Branding",)
+
+    for ts in ordered:
         ts_type = ts.get("type", {}).get("name", "")
         ts_at = ts.get("at")
         if ts_at is None:
             continue
 
         # Intro detection
-        if intro_start is None and ts_type in ("Intro", "New Intro", "Branding"):
+        if intro_start is None and ts_type in intro_names:
             intro_start = int(ts_at)
-        elif intro_start is not None and intro_end is None and ts_type == "Canon":
+        elif intro_start is not None and intro_end is None and (real_intro or ts_type == "Canon") and int(ts_at) > intro_start:
             intro_end = int(ts_at)
 
         # Outro detection
@@ -169,3 +179,24 @@ def get_skip_times(anilist_id, episode_number):
         result["outro"] = {"start": outro_start, "end": outro_end}
 
     return result if result else None
+
+
+def get_skip_times(anilist_id, episode_number, first_entry=False):
+    """Get intro and outro skip times from Anime-Skip.
+
+    The candidates of get_episode_ids are tried in order (at most 4) until one gives a complete intro or outro.
+
+    Args:
+        anilist_id: AniList ID (string or int)
+        episode_number: Episode number (int)
+        first_entry: see get_episode_ids
+
+    Returns:
+        dict with optional 'intro' and 'outro' keys, each containing
+        {'start': int, 'end': int} in seconds. Returns None if no data.
+    """
+    for episode_id in get_episode_ids(anilist_id, episode_number, first_entry)[:4]:
+        result = _parse(get_timestamps([episode_id]))
+        if result:
+            return result
+    return None

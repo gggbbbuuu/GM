@@ -4491,32 +4491,32 @@ msgid "Skip Intro"
 msgstr "Skip Intro"
 
 msgctxt "#30898"
-msgid "Show a Skip button when an intro segment is detected. Anime episodes use AniSkip + Anime-Skip; movies and live-action TV use TheIntroDB. Auto-skip can be enabled separately below."
-msgstr "Show a Skip button when an intro segment is detected. Anime episodes use AniSkip + Anime-Skip; movies and live-action TV use TheIntroDB. Auto-skip can be enabled separately below."
+msgid "Show a Skip button when an intro segment is detected. Anime episodes use AniSkip + Anime-Skip, and TheIntroDB fills in any switched-on segment type they lack; movies and live-action TV use TheIntroDB. Auto-skip can be enabled separately below."
+msgstr "Show a Skip button when an intro segment is detected. Anime episodes use AniSkip + Anime-Skip, and TheIntroDB fills in any switched-on segment type they lack; movies and live-action TV use TheIntroDB. Auto-skip can be enabled separately below."
 
 msgctxt "#30899"
 msgid "Skip Recap"
 msgstr "Skip Recap"
 
 msgctxt "#30900"
-msgid "Show a Skip button during \"Previously on…\" recap segments. Sourced from TheIntroDB community submissions. Coverage varies by show."
-msgstr "Show a Skip button during \"Previously on…\" recap segments. Sourced from TheIntroDB community submissions. Coverage varies by show."
+msgid "Show a Skip button during \"Previously on…\" recap segments. Anime episodes use AniSkip first; other content, and anime AniSkip lacks, use TheIntroDB community submissions. Coverage varies by show."
+msgstr "Show a Skip button during \"Previously on…\" recap segments. Anime episodes use AniSkip first; other content, and anime AniSkip lacks, use TheIntroDB community submissions. Coverage varies by show."
 
 msgctxt "#30901"
 msgid "Skip Credits / Outro"
 msgstr "Skip Credits / Outro"
 
 msgctxt "#30902"
-msgid "Show a Skip button during end credits or outro segments. For mid-file credits this skips to after the credits; when credits run to the end of the file it triggers the Playing Next dialog."
-msgstr "Show a Skip button during end credits or outro segments. For mid-file credits this skips to after the credits; when credits run to the end of the file it triggers the Playing Next dialog."
+msgid "Show a Skip button during end credits or outro segments. For mid-file credits this skips to after the credits; when credits run to the end of the file it triggers the Playing Next dialog. Credits that start in the first half of the video are ignored as bad data."
+msgstr "Show a Skip button during end credits or outro segments. For mid-file credits this skips to after the credits; when credits run to the end of the file it triggers the Playing Next dialog. Credits that start in the first half of the video are ignored as bad data."
 
 msgctxt "#30903"
 msgid "Skip Preview"
 msgstr "Skip Preview"
 
 msgctxt "#30904"
-msgid "Show a Skip button during next-episode preview teasers. Sourced from TheIntroDB. Coverage varies by show."
-msgstr "Show a Skip button during next-episode preview teasers. Sourced from TheIntroDB. Coverage varies by show."
+msgid "Show a Skip button during next-episode preview teasers. Sourced from TheIntroDB. Previews that start in the first half of the video are ignored. Coverage varies by show."
+msgstr "Show a Skip button during next-episode preview teasers. Sourced from TheIntroDB. Previews that start in the first half of the video are ignored. Coverage varies by show."
 
 msgctxt "#30905"
 msgid "Auto-Skip Intro (no prompt)"
@@ -8250,3 +8250,39 @@ msgstr "Save changes while a service is paused"
 msgctxt "#31802"
 msgid "When MDBList, Simkl or WeTrakr stops taking requests for the day, these changes are saved on this device and sent once the service answers again: a movie or episode you mark as watched or finish playing, ONE whole show or season you mark as watched or unwatched, a movie or episode you mark as unwatched (MDBList and WeTrakr; on Simkl also one episode), a rating or the removal of one, the resume point of ONE movie or episode (a pause, or a stop before the end; sent only if nothing was paused or watched on the service since), adding or removing ONE movie or show on the MDBList watchlist or collection or on Plan to Watch (Simkl, WeTrakr), adding or removing ONE movie or show on one of your own static MDBList lists (during a pause the picker offers the list names it read before; a removal is not sent if that list changed on MDBList since), and putting ONE title on Hold, Dropped or Watching (Drop show on MDBList). You are told once when the first change is saved and once when they are sent. Before an unwatched mark, a removal from the MDBList watchlist or collection or from Plan to Watch on Simkl, or a list change on Simkl is sent, the service is asked again: a title that was watched or moved to another list there in the meantime is not sent and you are told. Removed ratings, Hold or Dropped on WeTrakr, WeTrakr Plan to Watch removals and Drop show on MDBList are sent without that check. Watched and unwatched marks that cover several items at once (the Unwatched seasons and episodes lists) are saved one by one, up to 50 at a time (all or none). More than that at once, list or rating changes of several items, taking a title off Hold or Dropped and other removals are not saved. A saved change is dropped after 7 days, or if another account was signed in meanwhile. A title the service already has is not logged twice (MDBList only sets its watch date again). If the signed-in account cannot be identified, nothing is saved. A saved whole show or season is sent as you marked it and dated when it is sent (episodes that aired in between are included in a watched mark), the lists keep the old state until then, and later changes to that show are sent after it. A Simkl whole-show unwatch also removes the show's list and rating there; it is not sent if any show on the account was watched, rated, moved to another list or removed from a list since. Marking a whole show watched on Simkl through its Completed list is not sent if any show was moved to Plan to Watch, Hold or Dropped there since. Off (default): nothing is saved."
 msgstr "When MDBList, Simkl or WeTrakr stops taking requests for the day, these changes are saved on this device and sent once the service answers again: a movie or episode you mark as watched or finish playing, ONE whole show or season you mark as watched or unwatched, a movie or episode you mark as unwatched (MDBList and WeTrakr; on Simkl also one episode), a rating or the removal of one, the resume point of ONE movie or episode (a pause, or a stop before the end; sent only if nothing was paused or watched on the service since), adding or removing ONE movie or show on the MDBList watchlist or collection or on Plan to Watch (Simkl, WeTrakr), adding or removing ONE movie or show on one of your own static MDBList lists (during a pause the picker offers the list names it read before; a removal is not sent if that list changed on MDBList since), and putting ONE title on Hold, Dropped or Watching (Drop show on MDBList). You are told once when the first change is saved and once when they are sent. Before an unwatched mark, a removal from the MDBList watchlist or collection or from Plan to Watch on Simkl, or a list change on Simkl is sent, the service is asked again: a title that was watched or moved to another list there in the meantime is not sent and you are told. Removed ratings, Hold or Dropped on WeTrakr, WeTrakr Plan to Watch removals and Drop show on MDBList are sent without that check. Watched and unwatched marks that cover several items at once (the Unwatched seasons and episodes lists) are saved one by one, up to 50 at a time (all or none). More than that at once, list or rating changes of several items, taking a title off Hold or Dropped and other removals are not saved. A saved change is dropped after 7 days, or if another account was signed in meanwhile. A title the service already has is not logged twice (MDBList only sets its watch date again). If the signed-in account cannot be identified, nothing is saved. A saved whole show or season is sent as you marked it and dated when it is sent (episodes that aired in between are included in a watched mark), the lists keep the old state until then, and later changes to that show are sent after it. A Simkl whole-show unwatch also removes the show's list and rating there; it is not sent if any show on the account was watched, rated, moved to another list or removed from a list since. Marking a whole show watched on Simkl through its Completed list is not sent if any show was moved to Plan to Watch, Hold or Dropped there since. Off (default): nothing is saved."
+
+msgctxt "#31810"
+msgid "Remove from On Hold (WeTrakr)"
+msgstr ""
+
+msgctxt "#31811"
+msgid "Remove from Dropped (WeTrakr)"
+msgstr ""
+
+msgctxt "#31812"
+msgid "Removed from the list"
+msgstr ""
+
+msgctxt "#31813"
+msgid "Remove from Dropped (MDBList)"
+msgstr ""
+
+msgctxt "#31814"
+msgid "Remove from Dropped"
+msgstr ""
+
+msgctxt "#31815"
+msgid "Show \"Restore\" and \"Drop\" rows at the top of lists"
+msgstr ""
+
+msgctxt "#31816"
+msgid "Shows a row at the top of a list that changes several titles at once: Restore Dropped Shows or Movies (Trakt, MDBList, WeTrakr), Restore Shows on Hold (WeTrakr) and Drop Shows on the Trakt watchlist. Turn off to hide all of them. A single title can still be changed from its own menu."
+msgstr ""
+
+msgctxt "#31817"
+msgid "Prefetch sources when an OpenInfo page stays open"
+msgstr ""
+
+msgctxt "#31818"
+msgid "Queues the silent re-scrape for the movie, or its next-up episode, after about 8 seconds spent on its OpenInfo page. Uses provider and debrid requests for titles you may not end up playing."
+msgstr ""

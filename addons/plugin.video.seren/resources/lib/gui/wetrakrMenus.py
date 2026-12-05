@@ -300,7 +300,8 @@ class Menus:
         self._status_menu("planning", "movie")
 
     def dropped_movies(self):
-        self._restore_header("wetrakrDroppedMoviesRestore", 31787, 31788, "movies_watched")
+        if g.get_bool_setting("general.dropped.restoreHeader", True):
+            self._restore_header("wetrakrDroppedMoviesRestore", 31787, 31788, "movies_watched")
         self._status_menu("dropped", "movie")
 
     def watching_shows(self):
@@ -310,11 +311,13 @@ class Menus:
         self._status_menu("planning", "show")
 
     def hold_shows(self):
-        self._restore_header("wetrakrHoldShowsRestore", 31760, 31761, "shows_collected")
+        if g.get_bool_setting("general.dropped.restoreHeader", True):
+            self._restore_header("wetrakrHoldShowsRestore", 31760, 31761, "shows_collected")
         self._status_menu("hold", "show")
 
     def dropped_shows(self):
-        self._restore_header("wetrakrDroppedShowsRestore", 31759, 31548, "shows_watched")
+        if g.get_bool_setting("general.dropped.restoreHeader", True):
+            self._restore_header("wetrakrDroppedShowsRestore", 31759, 31548, "shows_watched")
         self._status_menu("dropped", "show")
 
     @staticmethod
@@ -369,6 +372,10 @@ class Menus:
         if read_outcome(response)[0] == "failed":
             g.notification(g.ADDON_NAME, g.get_language_string(30287))
             return
+        from resources.lib.database.wetrakr_sync import WeTrakrSyncDatabase
+
+        for tmdb_id in picked:
+            WeTrakrSyncDatabase().set_status(media_type, tmdb_id, status, False)
         g.notification(g.ADDON_NAME, g.get_language_string(done_id).format(len(picked)))
         g.container_refresh()  # the list the header sits on reads WeTrakr again
         g.trigger_widget_refresh()

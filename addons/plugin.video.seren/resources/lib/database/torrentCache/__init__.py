@@ -99,6 +99,17 @@ class TorrentCache(Database):
         newest = row.get("newest") if isinstance(row, dict) else (row[0] if row else None)
         return float(newest) if newest else None
 
+    def get_movie_release_expiry(self, item_meta):
+        """When the newest stored release row for this movie expires, or None."""
+        if not self.enabled or item_meta["info"]["mediatype"] != g.MEDIA_MOVIE:
+            return None
+        row = self.fetchone(
+            f"SELECT MAX(expires) AS newest FROM {MOVIE_CACHE_TYPE} "
+            f"WHERE trakt_id={int(item_meta['trakt_id'])} AND expires > {time.time()}"
+        )
+        newest = row.get("newest") if isinstance(row, dict) else (row[0] if row else None)
+        return float(newest) if newest else None
+
     def add_torrent(self, item_meta, torrent_objects, expiration=None, renew=True):
         """Store torrents for an item.
 

@@ -32,6 +32,9 @@ STR_FAILED = 31710
 STR_RATE_INPUT = 31711
 STR_HOLD = 31755  # "Put on hold (WeTrakr)" (3.9.194)
 STR_DROP = 31756  # "Drop Show (WeTrakr)"
+STR_UNHOLD = 31810  # "Remove from On Hold (WeTrakr)"
+STR_UNDROP = 31811  # "Remove from Dropped (WeTrakr)"
+STR_DONE_OFF_LIST = 31812  # "Removed from the list"
 STR_DONE_HOLD = 31757
 STR_DONE_DROP = 31758
 STR_DROP_MOVIE = 31791  # "Drop Movie (WeTrakr)" (3.9.234)
@@ -174,6 +177,14 @@ def planned_gate(db, target):
     cannot be read, or was never read, offers Add (WeTrakr answers 'existing' for a title already there)."""
     try:
         return bool(db.is_planned(target[0], target[1]))
+    except Exception:  # pylint: disable=broad-except
+        return False
+
+
+def status_gate(db, target, status):
+    """True when the LOCAL copy has the movie / show On Hold / Dropped (no request): the manager then offers the removal."""
+    try:
+        return bool(db.has_status(target[0], target[1], status))
     except Exception:  # pylint: disable=broad-except
         return False
 
@@ -477,8 +488,39 @@ class WeTrakrManager:
                 self._notify(STR_FAILED)
             return
         self._write_through_planned(target, False)  # a title moved to this list is off Plan to Watch
+        self._write_through_status(target, status, True)
         self._notify(STR_ALREADY if status_code == "already" else done_string)
         self._refresh()
+
+    def _write_through_status(self, target, status, listed):
+        try:
+            self.database().set_status(target[0], target[1], status, listed)
+        except Exception:  # pylint: disable=broad-except
+            g.log_stacktrace()
+
+    def _leave_status(self, info, status):
+        """Take the title off On Hold / Dropped: POST /sync/tracking/remove with the status (that list only; plays stay)."""
+        target = target_of(info)
+        if target is None or target[0] not in ("show", "movie"):
+            return
+        status_code, _ = self._write("POST", "/sync/tracking/remove", tracking_payload(target, status))
+        if status_code == "failed":
+            from resources.lib.modules import outbox
+
+            if outbox.saved_recently("wetrakr"):
+                self._refresh()
+            else:
+                self._notify(STR_FAILED)
+            return
+        self._write_through_status(target, status, False)
+        self._notify(STR_DONE_OFF_LIST)
+        self._refresh()
+
+    def remove_from_hold(self, info):
+        self._leave_status(info, "hold")
+
+    def remove_from_dropped(self, info):
+        self._leave_status(info, "dropped")
 
     def put_on_hold(self, info):
         self._set_show_status(info, "hold", STR_DONE_HOLD)

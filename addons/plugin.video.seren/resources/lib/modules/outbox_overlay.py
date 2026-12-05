@@ -94,6 +94,9 @@ def _paint_list(service, db, entry, listed):
     if service == "mdblist" and outbox.is_custom(entry):  # an own list: the rows the Add / Remove Custom List menu entries read
         (db.add_list_membership if listed else db.remove_list_membership)(int(str(entry["list"]).partition(":")[2]), tmdb, target)
         return True
+    if service == "mdblist" and entry.get("list") == "dropped":
+        db.set_dropped(tmdb, listed)
+        return True
     if service == "mdblist" and entry.get("list") not in ("watchlist", "collection"):
         return False  # Drop Show: no local list of its own
     if service == "mdblist":
@@ -103,7 +106,12 @@ def _paint_list(service, db, entry, listed):
         (store.add if listed else store.remove)(entry.get("list"), target, tmdb)
         return True
     if service == "wetrakr":
+        if entry.get("leaving"):  # a saved removal from On Hold / Dropped
+            db.set_status(target, tmdb, entry.get("leaving"), False)
+            return True
         db.set_planned(target, tmdb, listed and entry.get("to") not in ("hold", "dropped"))  # hold / dropped: the title left Plan to Watch
+        if entry.get("to") in ("hold", "dropped"):
+            db.set_status(target, tmdb, entry.get("to"), listed)
         return True
     return False
 
@@ -266,6 +274,7 @@ def reset_local(service):
     db = _db(service)
     if service == "mdblist":
         db.execute_sql("UPDATE activities SET watched_at=?, episode_watched_at=? WHERE sync_id=1", (db.base_date, db.base_date))
+        db.reset_dropped_stamp()
         db.refresh_activities()
     elif service == "simkl":
         db.execute_sql("UPDATE activities SET movies_completed_at=? WHERE sync_id=1", (db.base_date,))
@@ -274,3 +283,4 @@ def reset_local(service):
         db.reset_watched_stamp()
         db.reset_ratings_stamp()   # a rating dropped unsent is in the rating rows too: the next sync reads the ratings in full
         db.reset_planning_stamp()  # the same for a Plan to Watch add (MDBList's lists are read again on every periodic sync)
+        db.reset_status_stamp()

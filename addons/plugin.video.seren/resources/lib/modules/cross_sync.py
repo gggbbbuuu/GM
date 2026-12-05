@@ -302,8 +302,9 @@ def _push_watched_to_simkl(item_information, watched):
     if payload is None:
         return
     mediatype = item_information["mediatype"]
-    if mediatype == "episode" or (mediatype == "season" and not watched):
-        # Simkl numbers some shows' seasons differently: never mark or remove another episode there, or remove another season
+    if mediatype in ("episode", "season"):
+        # Simkl numbers some shows' seasons differently: never mark or remove another episode there, or mark or remove another season
+        # (3.9.280: a whole season is checked when it is marked watched too, as it already was when removed)
         show_id, season = item_information["tmdb_show_id"], item_information["season"]
         episode = item_information["episode"] if mediatype == "episode" else None
         agrees = _simkl_season_agrees(show_id, season) if episode is None else _simkl_episode_agrees(show_id, season, episode)

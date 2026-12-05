@@ -48,7 +48,7 @@ UNWATCH_SERVICES = tuple(UNWATCH_MEDIA)
 SAVED_STATUSES = {'simkl': ('plantowatch', 'hold', 'dropped', 'notinteresting', 'watching'), 'wetrakr': ('hold', 'dropped')}   # status changes of ONE title that are saved
 DROP_WORDS = ('dropped', 'notinteresting')   # Simkl names Dropped per login (the add-on tries one, then the other)
 DEFAULT_STATUS = {'simkl': 'plantowatch', 'wetrakr': 'planning'}
-REMOVAL_LISTS = (('mdblist', 'watchlist'), ('mdblist', 'collection'), ('simkl', 'watchlist'), ('wetrakr', 'watchlist'))   # lists where a removal of one title is saved
+REMOVAL_LISTS = (('mdblist', 'watchlist'), ('mdblist', 'collection'), ('simkl', 'watchlist'), ('wetrakr', 'watchlist'), ('mdblist', 'dropped'))   # lists where a removal of one title is saved
 
 _local = threading.local()
 
@@ -616,7 +616,7 @@ def _resume_id(service, item):
 ROUTES = {
     'mdblist': {'/sync/watched': 'watched', '/sync/watched/remove': 'remove', '/scrobble/stop': 'stop', '/scrobble/pause': 'pause', '/sync/ratings': 'rate',
                 '/sync/ratings/remove': 'unrate', '/watchlist/items/add': 'wl_add', '/watchlist/items/remove': 'wl_remove',
-                '/sync/collection': 'coll_add', '/sync/collection/remove': 'coll_remove', '/sync/dropped': 'drop'},
+                '/sync/collection': 'coll_add', '/sync/collection/remove': 'coll_remove', '/sync/dropped': 'drop', '/sync/dropped/remove': 'undrop'},
     'simkl': {'/sync/history': 'watched', '/sync/history/remove': 'remove', '/scrobble/stop': 'stop', '/scrobble/pause': 'pause', '/sync/ratings': 'rate',
               '/sync/ratings/remove': 'unrate', '/sync/add-to-list': 'status'},
     'wetrakr': {'/sync/tracking': 'watched', '/sync/tracking/remove': 'remove', '/sync/tracking/remove/all': 'remove',
@@ -673,7 +673,7 @@ def _rating_payload(service, entry):
 # ── Watchlist and collection adds ────────────────────────────────────────────────────────────────
 
 LIST_ROUTES = {'wl_add': ('watchlist', True), 'wl_remove': ('watchlist', False),
-               'coll_add': ('collection', True), 'coll_remove': ('collection', False), 'drop': ('dropped', True)}
+               'coll_add': ('collection', True), 'coll_remove': ('collection', False), 'drop': ('dropped', True), 'undrop': ('dropped', False)}
 LIST_TITLES = {'movie': 'movies', 'show': 'shows'}
 
 
@@ -1067,9 +1067,9 @@ def _list_payload(service, entry):
     if is_custom(entry):
         return {group: [{'tmdb': entry['tmdb']}]}                      # lists/{id}/items/add and /remove: the flat shape
     if entry.get('op') == 'remove':
-        if service == 'mdblist' and entry.get('list') != 'collection':
+        if service == 'mdblist' and entry.get('list') not in ('collection', 'dropped'):
             return {group: [{'tmdb': entry['tmdb']}]}                  # watchlist/items/remove takes the flat shape, like the add
-        extra = {'status': 'planning'} if service == 'wetrakr' else {}
+        extra = {'status': entry.get('leaving') or 'planning'} if service == 'wetrakr' else {}   # leaving: off On Hold / Dropped
         return {group: [{'ids': {'tmdb': entry['tmdb']}, **extra}]}
     if entry.get('list') == 'dropped':                                  # MDBList Drop Show (shows only, one way)
         return {group: [{'ids': {'tmdb': entry['tmdb']}, 'dropped_at': entry['watched_at'] + 'Z'}]}
@@ -1095,7 +1095,7 @@ LIST_PATHS = {'mdblist': {'watchlist': ('watchlist', 'items', 'add'), 'collectio
               'simkl': {'watchlist': ('sync', 'add-to-list')}, 'wetrakr': {'watchlist': ('sync', 'tracking')}}
 
 
-LIST_REMOVE_PATHS = {'mdblist': {'watchlist': ('watchlist', 'items', 'remove'), 'collection': ('sync', 'collection', 'remove')},
+LIST_REMOVE_PATHS = {'mdblist': {'watchlist': ('watchlist', 'items', 'remove'), 'collection': ('sync', 'collection', 'remove'), 'dropped': ('sync', 'dropped', 'remove')},
                      'simkl': {'watchlist': ('sync', 'history', 'remove')}, 'wetrakr': {'watchlist': ('sync', 'tracking', 'remove')}}
 
 
@@ -1195,7 +1195,7 @@ def playing_payload(entry):
 
 
 WATCHED_STAMPS = ('watched_at', 'season_watched_at', 'episode_watched_at')   # a removal moves only journal_at (live-checked for Seren 3.9.x): not a conflict
-MDBLIST_STAMPS = {'watchlist': ('watchlisted_at',), 'collection': ('collected_at',)}
+MDBLIST_STAMPS = {'watchlist': ('watchlisted_at',), 'collection': ('collected_at',), 'dropped': ('dropped_at',)}
 MDBLIST_ANY = WATCHED_STAMPS + ('watchlisted_at', 'collected_at', 'rated_at', 'dropped_at', 'paused_at', 'episode_paused_at', 'list_updated_at')
 SIMKL_RESUME = {'movies': ('playback', 'completed'), 'tv_shows': ('playback', 'watching', 'completed'), 'anime': ('playback', 'watching', 'completed')}
 # Simkl's account-wide stamps (shows and anime) that stop a saved whole-show change: a newer one may be this show's, and neither call can be undone
@@ -1626,9 +1626,10 @@ def _say(service, state, flag, message):
         meta[flag] = True
         return True
     if _update(change):
-        if flag == 'saved':
-            _popup_at[service] = time.monotonic()
-        api_limit._notify(f'{api_limit.ADDON_NAME}: {api_limit.NAMES[service]}', message)
+        shown = api_limit._notify(f'{api_limit.ADDON_NAME}: {api_limit.NAMES[service]}', message,
+                                  service=service, until=api_limit.blocked_until(service))
+        if shown and flag == 'saved':
+            _popup_at[service] = time.monotonic()   # only a pop-up really shown
 
 
 _saved_at = {}                    # service -> time of the last change saved in this process (the add-on's own "failed" message asks)
@@ -1878,6 +1879,8 @@ def _capture(service, method, url, body, params, account):
             return _capture_list(service, 'watchlist', kind == 'watched', body, account, state, name)
         elif kind == 'watched' and statuses and all(s in SAVED_STATUSES['wetrakr'] for s in statuses):
             return _capture_list(service, 'watchlist', True, body, account, state, name, to=statuses[0])    # hold, dropped: saved
+        elif kind == 'remove' and statuses and all(s in SAVED_STATUSES['wetrakr'] for s in statuses):
+            return _capture_list(service, 'watchlist', False, body, account, state, name, leaving=statuses[0])   # off hold / dropped
         elif kind == 'watched' and statuses and all(s not in ('watched', 'planning') for s in statuses):
             cancelled = _drop_list_adds(service, _titles(body))      # watching, waiting ...: the later choice wins
     if service == 'simkl' and kind == 'remove':
@@ -2051,6 +2054,8 @@ def _superseded(entries, service, kind, route, body):
             return titles + _removed_keys(entries, service, body) + _broader(entries, service, body, True)
         if statuses and all(s == 'planning' for s in statuses):
             return titles
+        if kind == 'remove' and statuses and all(s in SAVED_STATUSES['wetrakr'] for s in statuses):
+            return titles                                     # off On Hold / Dropped: plays and ratings stay
         if kind == 'watched' and statuses and all(s != 'watched' for s in statuses):
             return titles
     if kind == 'remove':

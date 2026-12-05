@@ -120,6 +120,8 @@ class MDBListSyncDatabase(Database):
         self.activities = self.fetchone("SELECT * FROM activities WHERE sync_id=1")
 
     def set_base_activities(self):
+        self.execute_sql("DELETE FROM dropped_stamp")
+        self.execute_sql("DELETE FROM dropped_shows")  # another account's drops must not stay
         self.execute_sql(
             "REPLACE INTO activities(sync_id, mdblist_username) VALUES(1, ?)",
             (g.get_setting("mdblist.username"),),
@@ -165,7 +167,23 @@ class MDBListSyncDatabase(Database):
         self.execute_sql(
             "CREATE INDEX IF NOT EXISTS idx_list_items_lookup ON list_items(tmdb_id, mediatype)"
         )
+        # which shows are dropped, and the dropped_at stamp the table was read at (outside `schema` for the same reason)
+        self.execute_sql("CREATE TABLE IF NOT EXISTS dropped_shows (tmdb_id INTEGER PRIMARY KEY)")
+        self.execute_sql("CREATE TABLE IF NOT EXISTS dropped_stamp (id INTEGER PRIMARY KEY, stamp TEXT)")
         _LIST_ITEMS_MIGRATED.add(self._db_file)
+
+    def is_dropped(self, tmdb_id):
+        return bool(tmdb_id) and bool(self.fetchone("SELECT 1 FROM dropped_shows WHERE tmdb_id=?", (int(tmdb_id),)))
+
+    def set_dropped(self, tmdb_id, dropped):
+        if not tmdb_id:
+            return
+        query = "INSERT OR REPLACE INTO dropped_shows(tmdb_id) VALUES(?)" if dropped else "DELETE FROM dropped_shows WHERE tmdb_id=?"
+        self.execute_sql(query, (int(tmdb_id),))
+
+    def reset_dropped_stamp(self):
+        """The next sync reads the dropped list again"""
+        self.execute_sql("DELETE FROM dropped_stamp")
 
     def get_list_membership_count(self, tmdb_id, mediatype):
         """Returns how many synced lists this item is currently in. Mirrors

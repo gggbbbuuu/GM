@@ -25,6 +25,8 @@ HOSTS = {'api.trakt.tv': 'trakt', 'auth.trakt.tv': 'trakt', 'apiz.trakt.tv': 'tr
 NAMES = {'trakt': 'Trakt', 'mdblist': 'MDBList', 'simkl': 'Simkl', 'wetrakr': 'WeTrakr'}
 
 SHORT_WAIT = 15            # a wait up to this long is left to the add-on's own handling (no shared pause, no notice)
+NOTICE_CAP = 3             # at most this many limit pop-ups per service in one limit period (user, 2026-12-03)
+LOCK_STALE = 20            # a notice lock file older than this belongs to a dead process
 NOTICE_WAIT = 600          # a pause at least this long is announced
 FIRST_BACKOFF = 60         # no wait given: 60 s, doubling ...
 MAX_BACKOFF = 900          # ... up to 15 minutes
@@ -71,12 +73,80 @@ def _icon():
         return ''
 
 
-def _notify(heading, message):
+def _notify(heading, message, service=None, until=0, opens=True):
+    """Shows a pop-up; with a service it is a limit pop-up and counts against NOTICE_CAP. Returns True when shown."""
+    try:
+        if service and not _claim_notice(service, until, opens):
+            return False
+    except Exception as exc:
+        _log(f'notice count not read ({type(exc).__name__}); shown')
     try:
         import xbmcgui
         xbmcgui.Dialog().notification(heading, message, _icon(), NOTICE_MS)
+        return True
     except Exception as exc:
         _log(f'notice not shown ({type(exc).__name__})')
+        return False
+
+
+def _notices_path(service):
+    return os.path.join(_folder(), f'api_limit_{service}_notices.json')
+
+
+def _claim_notice(service, until=0, opens=True):
+    """True when one more limit pop-up of this service may be shown. A period starts with the first counted pop-up and lasts until the
+    reset it names (a day when none is known; a later reset extends it). opens=False ("working again"): shown uncounted when no period
+    is open. One lock file, so every Kodi process shares the count."""
+    path = _notices_path(service)
+    lock = path + '.lock'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    handle = None
+    for _ in range(30):
+        try:
+            handle = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > LOCK_STALE:
+                    os.remove(lock)
+                    continue
+            except OSError:
+                pass
+        except PermissionError:          # Windows: the owner is deleting it right now
+            pass
+        time.sleep(0.05)
+    if handle is None:
+        _log(f'{service}: limit notice not shown (count locked)')
+        return False
+    try:
+        now = time.time()
+        try:
+            with open(path, 'r', encoding='utf-8') as fh:
+                rec = json.load(fh)
+        except (OSError, ValueError):
+            rec = {}
+        rec = rec if isinstance(rec, dict) else {}
+        end, count = float(rec.get('until') or 0), int(rec.get('count') or 0)
+        if not 0 < end - now <= MAX_PAUSE + 60:
+            end, count = 0, 0
+        if not end and not opens:
+            return True
+        if count >= NOTICE_CAP:
+            _log(f'{service}: limit notice suppressed ({NOTICE_CAP} shown until {clock(end)})')
+            return False
+        target = until if until and 0 < until - now <= MAX_PAUSE + 60 else now + MAX_PAUSE
+        temp = f'{path}.{os.getpid()}.tmp'
+        with open(temp, 'w', encoding='utf-8') as fh:
+            json.dump({'until': max(end, target), 'count': count + 1}, fh)
+        os.replace(temp, path)
+        _log(f'{service}: limit notice {count + 1}/{NOTICE_CAP}')
+        return True
+    finally:
+        os.close(handle)
+        try:
+            os.remove(lock)
+        except OSError:
+            pass
 
 
 def _path(service):
@@ -191,6 +261,10 @@ def paused_note():
 def clear(service):
     if load(service):
         save(service, {})
+    try:  # a new sign-in may be another account: count its pop-ups from the start
+        os.remove(_notices_path(service))
+    except OSError:
+        pass
 
 
 def _header(headers, name):
@@ -285,9 +359,9 @@ def refused(service, headers, body, keep_short=False):
         name = NAMES[service]
         if daily:
             limit = f'{name} daily limit reached' if not whose else f'{name}: {whose} used up'
-            _notify(f'{ADDON_NAME}: {name}', f'{limit}. Resets about {clock(until)}.')
+            _notify(f'{ADDON_NAME}: {name}', f'{limit}. Resets about {clock(until)}.', service=service, until=until)
         else:
-            _notify(f'{ADDON_NAME}: {name}', f'{name} paused until {clock(until)} (too many requests).')
+            _notify(f'{ADDON_NAME}: {name}', f'{name} paused until {clock(until)} (too many requests).', service=service, until=until)
     return int(until - time.time())
 
 
@@ -304,7 +378,7 @@ def accepted(service, url, headers):
             state.pop(key, None)
         save(service, state)
         _log(f'{service} is answering again')
-        _notify(f'{ADDON_NAME}: {NAMES[service]}', f'{NAMES[service]} is working again.')
+        _notify(f'{ADDON_NAME}: {NAMES[service]}', f'{NAMES[service]} is working again.', service=service, opens=False)
     elif counted and over and state.get('backoff'):
         state.pop('backoff', None)
         changed = True
@@ -319,7 +393,8 @@ def accepted(service, url, headers):
         when = f' Resets about {clock(time.time() + reset)}.' if reset and reset > 0 else ''
         label = f' ({whose})' if whose else ''
         _notify(f'{ADDON_NAME}: {NAMES[service]}',
-                f'{NAMES[service]}: {remaining:,} of {limit:,} requests left today{label}.{when}')
+                f'{NAMES[service]}: {remaining:,} of {limit:,} requests left today{label}.{when}',
+                service=service, until=(time.time() + reset) if reset and reset > 0 else 0)
         break
     if changed:
         save(service, state)

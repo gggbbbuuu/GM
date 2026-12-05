@@ -126,6 +126,8 @@ class SerenPlayer(xbmc.Player):
             "preview": g.get_bool_setting("skip.autoPreview"),
         }
         self._skip_offset = g.get_int_setting("skip.offset")
+        # (type, index) of credits/preview segments the first-half guard dropped, so each is logged once
+        self._skip_guard_logged = set()
         # Auto-skip counts down this many seconds on the overlay before seeking (0 = skip at once, as before 3.9.119)
         self._skip_countdown = max(0, min(15, g.get_int_setting("skip.autoCountdown", 5)))
         # Films with a scene during/after the credits get a "Stay seated" card as the credits begin
@@ -1503,6 +1505,8 @@ class SerenPlayer(xbmc.Player):
         if not self._skip_handler or not self._skip_handler.ready:
             return
 
+        from resources.lib.modules.skip.skip_handler import end_segment_plausible
+
         current = int(self.current_time)
         segments = self._skip_handler.segments
 
@@ -1539,6 +1543,12 @@ class SerenPlayer(xbmc.Player):
                 offset = base_offset
                 start, end = seg_tup
 
+                # Credits/preview in the first half of the video are bad data (at 0:00 they would open Playing Next or
+                # auto-skip at once): ignored, as is every one while the length of the video is unknown
+                if seg_type in ("credits", "preview") and not end_segment_plausible(start, self._skip_reference_duration()):
+                    self._log_skip_guard(seg_type, idx, start)
+                    continue
+
                 # credits/preview with end=None means "runs to end of media" — handle below
                 ends_at_media_end = end is None
                 if ends_at_media_end:
@@ -1555,6 +1565,24 @@ class SerenPlayer(xbmc.Player):
 
                 # We've entered the segment for the first time (or re-entered after seek-back)
                 self._dispatch_segment(seg_type, start, end, offset, ends_at_media_end)
+
+    def _skip_reference_duration(self):
+        """Video length in seconds for the credits guard: the player's, else the metadata runtime, else 0 (unknown)."""
+        try:
+            if self.total_time and float(self.total_time) > 0:
+                return float(self.total_time)
+        except (TypeError, ValueError):
+            pass
+        try:
+            return float((self.item_information.get("info") or {}).get("duration") or 0)
+        except (TypeError, ValueError, AttributeError):
+            return 0
+
+    def _log_skip_guard(self, seg_type, idx, start):
+        if (seg_type, idx) in self._skip_guard_logged:
+            return
+        self._skip_guard_logged.add((seg_type, idx))
+        g.log(f"Skip: {seg_type} segment at {start}s ignored (first half of the video, or its length unknown)", "debug")
 
     def _holds_credits_skip(self):
         """True for a film TMDB says has a scene during/after the credits, while the Stay seated card is switched on.

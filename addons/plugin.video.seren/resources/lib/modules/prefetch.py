@@ -1,11 +1,14 @@
 """Prefetch: keep the stored torrent results (Tier 0) of the episodes the user will probably play next warm.
 
-Three triggers, all queueing the existing silent torrent re-scrape (router action refreshTorrentCache, the one the stale
+Four triggers, all queueing the existing silent torrent re-scrape (router action refreshTorrentCache, the one the stale
 refresh uses) in its own interpreter, so a scrape never holds up the caller:
   * idle  - prefetch_next_up(), one step of cycleHousekeeping (every 13-17 min): the next-up episode of the most recently
             watched shows (Trakt; MDBList and Simkl when Trakt has nothing to queue). At most one show per cycle.
   * watching - prefetch_following_episode(), called by the player a minute into an episode: the episode after the playing
             one (into the next season at a season end).
+  * info dialog - prefetch_from_info(), queued by OpenInfo's own AlarmClock while its movie/show page stays open (a
+            couple of seconds after OpenInfo's own ~8 s dwell, so this delay is just a buffer): the movie itself, or a
+            show's next-up episode. A show with no next-up episode (never watched) is skipped, not scraped cold.
 Nothing here resolves or plays anything.
 """
 import json
@@ -16,12 +19,14 @@ import xbmc
 from resources.lib.common import tools
 from resources.lib.modules.globals import g
 
-# 4.0.16: background prefetch is off. Both triggers queue an AlarmClock RunPlugin, i.e. a new Seren interpreter that starts
+# 4.0.16: background prefetch is off. The triggers queue an AlarmClock RunPlugin, i.e. a new Seren interpreter that starts
 # 30-70 s later at a moment nothing controls and is torn down right after; an interpreter stopping while another add-on's
 # script starts is what deadlocks Kodi's Python here. Set True to bring the feature back.
 BACKGROUND_PREFETCH = False
 PREFETCH_SETTING = "scraping.prefetchNextUp"
 PLAYBACK_SETTING = "scraping.prefetchWhilePlaying"
+INFO_SETTING = "scraping.prefetchFromInfo"
+INFO_DELAY = "00:02"
 # How many of the most recently watched shows are looked at per cycle (the first one without stored results is queued).
 PREFETCH_CANDIDATES = 3
 # A show that was queued is left alone for this long, whether or not the scrape found anything.
@@ -43,8 +48,9 @@ _SCAN_KEY = "prefetch.serviceScan"
 
 def skip_reason(reason, playing, has_rows):
     """Decision made when a queued prefetch scrape starts: None = go ahead, else why it is skipped.
-    reason 'prefetch' (idle) must not run while a video plays; 'prefetch_next' (queued by the player) is meant to."""
-    if reason == "prefetch" and playing:
+    reason 'prefetch' (idle) and 'prefetch_info' (info dialog) must not run while a video plays; 'prefetch_next'
+    (queued by the player) is meant to."""
+    if reason in ("prefetch", "prefetch_info") and playing:
         return "playing"
     if has_rows:
         return "stored"
@@ -235,3 +241,59 @@ def prefetch_following_episode(trakt_id):
         action_args["trakt_season_id"] = following["trakt_season_id"]
     _queue(action_args, PLAYBACK_DELAY, "prefetch_next", "seren.prefetchnext", now)
     return next_id
+
+
+def prefetch_from_info(tmdb_id, mediatype):
+    """Queued by OpenInfo's own AlarmClock while its movie/show page stays open. tmdb_id is the TMDb id of the
+    movie/show itself; mediatype is 'movie' or anything else (OpenInfo sends 'tvshow') for a show. Returns the
+    queued Trakt id, or None (setting/torrent cache off, something already playing, no Trakt match, a never-watched
+    show with no next-up episode, results already stored, or a recent guard)."""
+    if not BACKGROUND_PREFETCH:
+        return None
+    if not g.get_bool_setting(INFO_SETTING) or not g.get_bool_setting("general.torrentCache"):
+        return None
+    if xbmc.Player().isPlayingVideo():
+        return None
+    if not tmdb_id:
+        return None
+
+    from resources.lib.database.torrentCache import TorrentCache
+    from resources.lib.database.trakt_sync.shows import TraktSyncDatabase
+    from resources.lib.indexers.trakt import TraktAPI
+
+    is_movie = mediatype == "movie"
+    trakt_object = TraktAPI().search_by_tmdb_id(tmdb_id, "movie" if is_movie else "show")
+    trakt_id = trakt_object.get("trakt_id") if trakt_object else None
+    if not trakt_id:
+        g.log(f"Prefetch from info: no Trakt match for tmdb_id {tmdb_id} ({mediatype})", "debug")
+        return None
+
+    if is_movie:
+        action_args = {"mediatype": "movie", "trakt_id": trakt_id}
+    else:
+        next_up = next(
+            (row for row in TraktSyncDatabase().get_nextup_episodes() if row.get("trakt_show_id") == trakt_id),
+            None,
+        )
+        episode = (next_up or {}).get("episode")
+        episode_trakt_id = next_up.get("trakt_id") if next_up else None
+        if not next_up or episode is None or not episode_trakt_id:
+            g.log(f"Prefetch from info: no next-up episode for trakt show id {trakt_id} - skipping", "debug")
+            return None
+        action_args = {"mediatype": "episode", "trakt_id": episode_trakt_id, "trakt_show_id": trakt_id}
+        season_id = ((episode.get("trakt_object") or {}).get("info") or {}).get("trakt_season_id")
+        if season_id:
+            action_args["trakt_season_id"] = season_id
+
+    queue_id = action_args["trakt_id"]
+    now = time.time()
+    if _guarded(queue_id, now):
+        return None
+    item_information = tools.get_item_information(action_args)
+    if not item_information:
+        return None
+    if TorrentCache().get_torrents(item_information):
+        g.log(f"Prefetch from info: trakt id {queue_id} already has stored results - skipping", "debug")
+        return None
+    _queue(action_args, INFO_DELAY, "prefetch_info", "seren.prefetchinfo", now)
+    return queue_id

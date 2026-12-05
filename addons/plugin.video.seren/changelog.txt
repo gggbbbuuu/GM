@@ -1,3 +1,54 @@
+[B]3.9.294[/B]
+[CHANGE] The switch for the Restore rows now also hides "Drop Shows" (Trakt watchlist) and "Restore Shows on Hold" (WeTrakr).
+
+[B]3.9.293[/B]
+[FIX] After a movie prefetch the log no longer says that no release was stored when releases were stored.
+
+[B]3.9.292[/B]
+[CHANGE] "Prefetch sources when an OpenInfo page stays open" (Settings > Scraping) is now on by default.
+
+[B]3.9.291[/B]
+[NEW] "Prefetch sources when an OpenInfo page stays open" (Settings > Scraping, on by default): staying on a movie or TV info page in OpenInfo for about 8 seconds queues a silent background source scrape for that movie, or the show's next-up episode; a show with no next-up episode (never watched) is skipped. Uses provider and debrid requests for titles you may not end up playing.
+
+[B]3.9.290[/B]
+[FIX] Anime-Skip: the opening is taken from its Intro marker (up to the next marker), not from the studio logo before it.
+
+[B]3.9.289[/B]
+[FIX] Anime-Skip: an episode number like 13.5 no longer stops every lookup for the show; for the first season of a show, episodes listed only by absolute number are found, and entries from other seasons are no longer taken for the episode.
+[CHANGE] Skip settings help text now names AniSkip for anime recaps, TheIntroDB filling what the anime sources lack, and the first-half rule for credits and previews.
+
+[B]3.9.288[/B]
+[CHANGE] Anime skip times: AniSkip is asked once per episode for the opening, ending and recap, its "mixed" opening/ending entries included (a dedicated entry wins over a mixed one). A recap found there now gets the Skip Recap button.
+[CHANGE] Anime: every skip type that is switched on and that AniSkip / Anime-Skip do not have is now looked up on TheIntroDB too (until now TheIntroDB was asked only when they had nothing).
+[FIX] A credits or preview segment that starts in the first half of the video is ignored (bad data at 0:00 could open Playing Next or auto-skip at once), as is every one while the length of the video is unknown.
+
+[B]3.9.287[/B]
+[NEW] A switch (General) to hide the Restore Dropped Shows / Movies rows in dropped lists.
+[CHANGE] Shorter "Counted from your lists" line in Trakt Account Info.
+
+[B]3.9.286[/B]
+[CHANGE] Request-limit pop-ups (limit reached, paused, few requests left, change saved or not saved, working again) now stop after 3 per service until that service's limit resets; "working again" after a reset is always shown.
+
+[B]3.9.285[/B]
+[FIX] Trakt Account Info showing all zeros when Trakt's statistics come back empty: the counts are then taken from your lists.
+
+[B]3.9.284[/B]
+[NEW] The Drop and Hold entries now switch to "Remove from Dropped" / "Remove from On Hold" for a title that is already on that list: Trakt (the Dropped choice of Hide), MDBList and WeTrakr. Simkl's "Set Status (Simkl)" is unchanged.
+[CHANGE] The Trakt "Dropped" choice is offered only for a show with at least one watched episode: Trakt accepts a drop of an unwatched show but never lists it, so the add-on could not tell it is dropped.
+[NEW] With "Save changes while a service is paused" on, removing one title from MDBList's dropped list or from WeTrakr's on hold / dropped list is saved and sent later.
+
+[B]3.9.283[/B]
+[CHANGE] The optional "WeTrakr app key (client ID)" setting is removed: the add-on always uses its own built-in key, so you only need to authorize. If you had entered your own WeTrakr app key, sign in to WeTrakr again after this update.
+
+[B]3.9.282[/B]
+[CHANGE] No change in behaviour: the note of 3.9.281 now names the Simkl menu entries as they are written in the menu ("Mark as Watched (Simkl)" and "Mark as Unwatched (Simkl)"). TMDb Helper 7.5.102 fixes the message and local mark after a refusal.
+
+[B]3.9.281[/B]
+[CHANGE] Simkl's own menu entries "Mark as Watched (Simkl)" and "Mark as Unwatched (Simkl)" on a season or an episode now check first that Simkl numbers it like TMDb (a season must exist on both sides with about the same number of episodes, an episode must be the same episode by title and air date; the check the copy from another service already made). Until now the TMDb numbers were sent as they were, so on a show Simkl numbers differently another season or episode could be marked or removed there. A season or episode Simkl numbers differently, Specials, or one that cannot be checked is not sent and the usual failure message is shown. TMDb Helper works the same way from its 7.5.101.
+
+[B]3.9.280[/B]
+[CHANGE] With Cross-Service Sync on, marking a whole season as watched on Trakt or MDBList (or from WeTrakr) is now copied to Simkl only when Simkl has that season too, with about the same number of episodes as TMDb (the check that was already made when a season is unmarked). Until now the season was sent without a check, so on a show Simkl numbers differently it could mark the wrong episodes there. A season Simkl numbers differently, Specials, or one that cannot be checked is not sent. TMDb Helper works the same way from its 7.5.100.
+
 [B]3.9.279[/B]
 [CHANGE] Trakt sign-in now uses the Production version of the Seren for Kodi Trakt app (the Development version only allows its owner and 16 invited people). A login made with the earlier app ids (the deleted app, the Development app) cannot refresh with the new one, so it is removed on the first start and Trakt shows signed out: sign in again once. Your own Trakt app key, if you entered one in Seren's settings, is left alone.
 [CHANGE] The add-on description now carries the notice Trakt asks for: "Seren for Kodi uses Trakt but is not endorsed or certified by Trakt."

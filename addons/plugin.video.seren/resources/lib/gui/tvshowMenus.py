@@ -616,7 +616,7 @@ class Menus:
             hide_unaired=False,
             hide_watched=False,
         )
-        if g.PAGE == 1:
+        if g.PAGE == 1 and g.get_bool_setting("general.dropped.restoreHeader", True):
             g.add_directory_item(
                 g.get_language_string(31521),
                 action="traktWatchlistBulkDrop",
@@ -677,6 +677,7 @@ class Menus:
     def dropped_shows(self):
         paginate = not g.get_bool_setting("general.paginatetraktlists")
         hide_watched = g.get_bool_setting("trakt.dropped.hideWatched")
+        show_restore = g.get_bool_setting("general.dropped.restoreHeader", True)
         trakt_list = self.shows_database.extract_trakt_page(
             "users/hidden/dropped",
             type="show",
@@ -691,7 +692,7 @@ class Menus:
             # hide_watched can empty an otherwise non-empty Dropped Shows list (all dropped
             # shows fully watched). Surface the Restore action instead of dead-ending the
             # screen, since restoring is exactly what a user in that state needs to reach.
-            if hide_watched and g.PAGE == 1:
+            if hide_watched and g.PAGE == 1 and show_restore:
                 g.notification(g.ADDON_NAME, g.get_language_string(31528))
                 g.add_directory_item(
                     g.get_language_string(31480),
@@ -702,7 +703,7 @@ class Menus:
                 )
             g.cancel_directory()
             return
-        if g.PAGE == 1:
+        if g.PAGE == 1 and show_restore:
             g.add_directory_item(
                 g.get_language_string(31480),
                 action="traktDroppedShowsRestore",
