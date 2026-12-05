@@ -5,7 +5,6 @@ BSPlayer finds subtitles by the video fingerprint (hash + size), not by title
 or IMDb id: a search without fingerprint returns nothing. Results therefore
 match the exact video file (shown as "sync").
 """
-import queue
 import random
 import threading
 
@@ -38,6 +37,26 @@ NO_RESULT = "402"
 
 def _escape(text):
     return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+class _Answers(object):
+    """2026-12-04 (user's log: "No module named 'queue'" at the start, on Kodi for Windows): a few Kodi builds lack the
+    standard ``queue`` module; the answers of the servers are handed over with a condition instead."""
+
+    def __init__(self):
+        self._items = []
+        self._ready = threading.Condition()
+
+    def put(self, item):
+        with self._ready:
+            self._items.append(item)
+            self._ready.notify()
+
+    def get(self):
+        with self._ready:
+            while not self._items:
+                self._ready.wait()
+            return self._items.pop(0)
 
 
 class BSPlayerProvider(Provider):
@@ -81,7 +100,7 @@ class BSPlayerProvider(Provider):
     def _session(self):
         """``(url, token)`` of the first server that answers (several asked at the same time)."""
         servers = [URL % n for n in random.sample(SERVERS, min(self.attempts, len(SERVERS)))]
-        answers = queue.Queue()
+        answers = _Answers()
 
         def attempt(url):
             try:
