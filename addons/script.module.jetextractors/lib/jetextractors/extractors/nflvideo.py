@@ -48,7 +48,7 @@ class NflVideo(JetExtractor):
             if link.startswith('//'):
                 link = f'https:{link}'
                 
-            if any(x in link for x in ['nhlgamestoday', 'guidedesgemmes', 'guideanimaux', 'nfl-replays', 'nfl-video', 'basketball-video', 'nbaontv', 'gamesontvtoday', 'nbatraderumors', 'collegegamestoday']):
+            if any(x in link for x in ['mlbrumors', 'nhlgamestoday', 'guidedesgemmes', 'guideanimaux', 'nfl-replays', 'nfl-video', 'basketball-video', 'nbaontv', 'gamesontvtoday', 'nbatraderumors', 'collegegamestoday']):
                 r = fetch_page(link, referer=base_url)
                 _soup = bs(r, 'html.parser')
                 for iframe in _soup.find_all('iframe'):
@@ -75,6 +75,14 @@ class NflVideo(JetExtractor):
             else:
                 title = link.split('/')[2]
                 links.append(JetLink(link, name=title, resolveurl=True))
+        # Exclude YouTube only for college football replay pages.
+        if "college-football" in urlparse(url.address).path.lower():
+            youtube_domains = ("youtube.com", "youtu.be", "youtube-nocookie.com")
+            links = [link for link in links if not any(
+                (urlparse(link.address).hostname or "").lower() == domain
+                or (urlparse(link.address).hostname or "").lower().endswith("." + domain)
+                for domain in youtube_domains
+            )]
         return links
 
 
@@ -157,6 +165,12 @@ class CollegeVideo(NflVideo):
             parsed = urlparse(address)
             if parsed.scheme not in ("http", "https") or not parsed.hostname or address in seen:
                 return
+            # Exclude YouTube links from college football replays.
+            host = parsed.hostname.lower()
+            if any(host == domain or host.endswith("." + domain)
+                   for domain in ("youtube.com", "youtu.be", "youtube-nocookie.com")):
+                return
+
             seen.add(address)
             links.append(JetLink(address, name=parsed.hostname, resolveurl=True))
 
