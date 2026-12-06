@@ -43,6 +43,30 @@ def strip_episode(name):
     return cleaned or (name or "")
 
 
+_COUNTRY = {"us", "uk", "gb", "au", "ca", "nz"}  # "Paradise (US)": the same show
+_BRACKETS_RE = re.compile(r"\[[^\]]*\]")
+
+
+def show_part(name):
+    """Words of a subtitle name before its episode number ("paradise pd" in ``Paradise.PD.S01E02.srt``), without
+    a year, a country or a [tag]; [] when the name gives no show."""
+    stem = _BRACKETS_RE.sub(" ", os.path.splitext(os.path.basename(name or ""))[0])
+    starts = [m.start() for m in (regex.search(stem) for regex in _EPISODE_RES) if m]
+    if not starts:
+        return []
+    return [w for w in words(stem[:min(starts)]) if w not in _COUNTRY and not _YEAR_RE.fullmatch(w)]
+
+
+def other_show(subtitle_name, show):
+    """True when the name is clearly of another show: it holds every word of ``show`` and more ("Paradise PD" or
+    "Bird in Paradise" for "Paradise": 2026-12-06, user report)."""
+    part = show_part(subtitle_name)
+    mine = [w for w in words(show) if w not in _COUNTRY and not _YEAR_RE.fullmatch(w)]
+    if not part or not mine or "".join(part) == "".join(mine):
+        return False
+    return set(mine) < set(part)
+
+
 def parse_year(name):
     match = _YEAR_RE.search(name or "")
     return int(match.group(1)) if match else None
@@ -296,6 +320,7 @@ def match_score(subtitle_name, media):
     """Score of a subtitle name for ``media``; None when it is clearly another video.
 
     - another episode (different SxxEyy) or an episode for a movie: rejected;
+    - another show whose name holds the one played ("Paradise PD" for "Paradise"): rejected;
     - same episode: +10; similarity of the titles (Dice, words missing and extra count): up to +4; same year: +2,
       different year: -3; common release words (1080p, WEB, group...): up to +3.
     """
@@ -307,6 +332,8 @@ def match_score(subtitle_name, media):
     if media.is_episode:
         if episode is not None:
             if episode != (media.season, media.episode):
+                return None
+            if media.show and other_show(name, media.show):
                 return None
             score += 10
     elif episode is not None and (media.title or media.filename):

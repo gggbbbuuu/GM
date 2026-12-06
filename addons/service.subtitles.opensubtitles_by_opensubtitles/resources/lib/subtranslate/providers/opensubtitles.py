@@ -249,6 +249,8 @@ class OpenSubtitlesProvider(Provider):
             if media.is_episode:
                 attempts.append(dict(params, parent_imdb_id=number))
             attempts.append(dict(params, imdb_id=number))
+        elif media.tmdb.isdigit() and not media.is_episode:  # 2026-12-06: no IMDb id: the TMDb one of a movie
+            attempts.append(dict(params, tmdb_id=int(media.tmdb)))
         query = media.show if media.is_episode else media.title
         if query:
             extra = {"query": query}
