@@ -193,11 +193,68 @@ def getlocalip():
     s = s.getsockname()[0]
     return s
 
+# getexternalip asks ipify, then the plain-text fallbacks and last OpenDNS (one UDP packet: the A record of
+# myip.opendns.com is the address the question came from); all IPv4, so the IP always has the same form
+EXTERNAL_IP_DNS = ('208.67.222.222', '208.67.220.220')
+EXTERNAL_IP_FALLBACKS = ('https://checkip.amazonaws.com', 'https://ipv4.icanhazip.com', 'https://v4.ident.me')
+
+def _external_ip_dns(server, timeout=3):
+    import struct, random
+    qid = random.randint(0, 65535)
+    query = struct.pack('>HHHHHH', qid, 0x0100, 1, 0, 0, 0)
+    query += b''.join(bytes([len(x)]) + x.encode() for x in 'myip.opendns.com'.split('.')) + bytes(1) + struct.pack('>HH', 1, 1)
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.settimeout(timeout)
+    try:
+        s.sendto(query, (server, 53))
+        data = s.recv(512)
+    finally:
+        s.close()
+    rid, flags, qd, an = struct.unpack('>HHHH', data[:8])
+    if rid != qid or flags & 0x000F or an < 1:
+        raise ValueError('bad DNS answer')
+    pos = 12
+    for _ in range(qd):                     # skip the question
+        while data[pos]:
+            pos += data[pos] + 1
+        pos += 5
+    for _ in range(an):
+        if data[pos] & 0xC0 == 0xC0:        # name: pointer
+            pos += 2
+        else:
+            while data[pos]:
+                pos += data[pos] + 1
+            pos += 1
+        rtype, _cls, _ttl, rdlen = struct.unpack('>HHIH', data[pos:pos + 10])
+        pos += 10
+        if rtype == 1 and rdlen == 4:
+            return socket.inet_ntoa(data[pos:pos + 4])
+        pos += rdlen
+    raise ValueError('no A record')
+
 def getexternalip():
-    import json 
-    url = urllib.request.urlopen("https://api.ipify.org/?format=json", timeout=5)
-    data = json.loads(url.read().decode())
-    return str(data["ip"])
+    import json
+    err = None
+    try:
+        url = urllib.request.urlopen("https://api.ipify.org/?format=json", timeout=5)
+        data = json.loads(url.read().decode())
+        return str(data["ip"])
+    except Exception as e:
+        err = e
+    for u in EXTERNAL_IP_FALLBACKS:
+        try:
+            with urllib.request.urlopen(u, timeout=5) as r:
+                ip = r.read().decode().strip()
+            if re.match(r'^[0-9a-fA-F.:]{3,45}$', ip):
+                return ip
+        except Exception as e:
+            err = e
+    for server in EXTERNAL_IP_DNS:          # last: a VPN may redirect port 53 to its own resolver
+        try:
+            return _external_ip_dns(server)
+        except Exception as e:
+            err = e
+    raise err
 
 def MonthNumToName(num):
     if '01' in num:
