@@ -191,7 +191,9 @@ def rank(results, media, target, prefer_no_hi=True, provider_order=None, languag
         position = order.index(result.provider) if result.provider in order else len(order)
         lang = languages.normalize(result.language)
         preference = next((i for i, l in enumerate(preferred) if languages.same_language(l, lang)), len(preferred))
-        return (result.tier, direct, -result.match, result.hi, preference, -result.score, position)
+        # 2026-12-07 (SubTranslate 0.43.6, our order): the language of the target (Greek, not English) first, and in it
+        # the subtitles made for this video (sync icon) before the others
+        return (result.tier, direct, not result.sync, -result.match, result.hi, preference, -result.score, position)
 
     unique = []
     seen = {}  # signature -> place in ``unique``

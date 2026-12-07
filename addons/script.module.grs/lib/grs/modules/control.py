@@ -380,7 +380,12 @@ def addDir(name, url, mode, iconimage, fanart, description, content='', imdb_id=
     ok = True
     liz = xbmcgui.ListItem(name)
     liz.setArt({"icon": iconimage, "thumb": iconimage, "fanart": fanart})
-    liz.setInfo(type="Video", infoLabels={"Title": name, "Plot": description})
+    infotag = liz.getVideoInfoTag()
+    if hasattr(infotag, 'setTitle'):  # Kodi 20+
+        infotag.setTitle(name)
+        infotag.setPlot(description)
+    else:  # Kodi 19: το InfoTag δεν έχει setters
+        liz.setInfo(type="Video", infoLabels={"Title": name, "Plot": description})
     liz.setProperty('fanart_image', fanart)
     cm = []
     cm.append((lang(32020).encode('utf-8') if six.PY2 else lang(32020), "RunPlugin(%s?mode=17)" % init.sysaddon))
