@@ -36,8 +36,6 @@ from ..tools import debug_log
 
 if CRYPTO_LIB == 'cryptography':
     from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
-elif CRYPTO_LIB == 'python':
-    from .chacha20_fallback import decrypt_chacha20poly1305
 else:
     try:
         from Cryptodome.Cipher import ChaCha20_Poly1305
@@ -140,15 +138,23 @@ def mint(event_ref: str, timeout: int = 10) -> Optional[str]:
         cipher_bytes = _parse_response(r.content)
         raw = base64.b64decode(_obfuscation_decode(cipher_bytes) + b'=' * 3)
         nonce, ct = raw[:12], raw[12:]
-        if CRYPTO_LIB == 'cryptography':
-            stream_url = ChaCha20Poly1305(key.encode('utf-8')).decrypt(
-                nonce, ct, None).decode('utf-8').strip()
-        elif CRYPTO_LIB == 'python':
-            stream_url = decrypt_chacha20poly1305(
-                key.encode('utf-8'), nonce, ct).decode('utf-8').strip()
-        else:
+        # The issuer used to append a 16-byte Poly1305 tag; since ~2026-12-07
+        # the body is the bare ChaCha20 stream (no tag). Try AEAD first, then
+        # the raw stream so both generations keep working.
+        def _decrypt(payload, tag):
+            if CRYPTO_LIB == 'cryptography':
+                return ChaCha20Poly1305(key.encode('utf-8')).decrypt(
+                    nonce, payload, tag).decode('utf-8').strip()
             cipher = ChaCha20_Poly1305.new(key=key.encode('utf-8'), nonce=nonce)
-            stream_url = cipher.decrypt_and_verify(ct[:-16], ct[-16:]).decode('utf-8').strip()
+            return cipher.decrypt_and_verify(payload, tag).decode('utf-8').strip()
+
+        try:
+            stream_url = _decrypt(ct[:-16], ct[-16:])
+        except Exception:
+            stream_url = ChaCha20Poly1305(key.encode('utf-8')).decrypt(
+                nonce, ct, b'').decode('utf-8').strip() \
+                if CRYPTO_LIB == 'cryptography' else \
+                ChaCha20_Poly1305.new(key=key.encode('utf-8'), nonce=nonce).decrypt(ct).decode('utf-8').strip()
     except Exception as e:
         debug_log(f"[taifood_mint] mint decrypt failed for {event_ref}: {e}", xbmc.LOGWARNING)
         return None

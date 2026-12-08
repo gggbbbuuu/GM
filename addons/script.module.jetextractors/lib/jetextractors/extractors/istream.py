@@ -6,6 +6,50 @@ from ..util.jsunpack import detect, unpack
 from ..icons import icons
 from .._core import fetch_page, get_session
 
+
+def _unescape_url(u: str) -> str:
+    """Turn a JSON/JS-escaped URL into a plain one.
+
+    Embed pages emit the player source as e.g.
+        const SOURCE = "https:\\/\\/host\\/playlist\\/123\\/load-playlist";
+    Handing that to Kodi verbatim fails instantly (OpenFile on a literal
+    'https:\\/\\/...'), which is what broke the gooz/new-stream-embed chain.
+    """
+    if not u:
+        return u
+    u = u.replace("\\/", "/")
+    u = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), u)
+    u = u.replace("\\x26", "&").replace("\\x3d", "=")
+    while u.startswith("https:\\") or u.startswith("http:\\"):
+        u = u.replace("\\", "", 1)
+    return u.strip()
+
+
+def _find_player_source(html: str) -> Optional[str]:
+    """Pull the player's stream source (escaped or not) from an embed page."""
+    if not html:
+        return None
+    patterns = (
+        r'const\s+SOURCE\s*=\s*["\']([^"\']+)["\']',
+        r'\bSOURCE\s*[:=]\s*["\']([^"\']+)["\']',
+        r'\b(?:streamUrl|stream_url|playUrl|hlsUrl|hls_url)\s*[:=]\s*["\']([^"\']+)["\']',
+        r'const\s+source\s*=\s*["\']([^"\']+)["\']',
+        r'\bsource\s*[:=]\s*["\']([^"\']+)["\']',
+        r'\bfile\s*[:=]\s*["\']([^"\']+)["\']',
+    )
+    for pat in patterns:
+        m = re.search(pat, html, re.IGNORECASE)
+        if not m:
+            continue
+        url = _unescape_url(m.group(1))
+        if url.startswith("//"):
+            url = "https:" + url
+        if url.startswith("http") and ("playlist" in url or ".m3u8" in url
+                                      or "/play/" in url or "load-playlist" in url):
+            return url
+    return None
+
+
 class IStreamEast(JetExtractor):
     def __init__(self) -> None:
         self.domains = ["streameast.cool","gooz.aapmains.net","thestreameast.top"]
@@ -115,67 +159,70 @@ class IStreamEast(JetExtractor):
             "Connection": "keep-alive",
             "Upgrade-Insecure-Requests": "1",
         }
-        
+
         original_url = url.address
-        
+        # The player chain always wants the provider origin as Referer; the
+        # HLS master returns 403 with any other referer (verified 2026-12-08).
+        stream_headers = base_headers.copy()
+        stream_headers["Referer"] = f"https://{self.domains[1]}/"
+
         if "gooz.aapmains.net" in original_url or "new-stream-embed" in original_url:
-            stream_headers = base_headers.copy()
-            stream_headers["Referer"] = f"https://{self.domains[1]}/"
             try:
-                # Fetch the page to find the iframe src with query
                 r = get_session().get(original_url, timeout=self.timeout, headers=stream_headers)
-                iframe_match = re.search(r'<iframe[^>]+id="wp_player"[^>]+src="([^"]+)"', r.text, re.IGNORECASE)
-                if iframe_match:
-                    iframe_url = iframe_match.group(1)
-                    if not iframe_url.startswith("http"):
-                        iframe_url = "https://" + iframe_url.lstrip("/")
-                    # Fetch the iframe page and find iframes or m3u8
-                    resolved_list = find_iframes.find_iframes(iframe_url, "", [], [], stream_headers)
-                    if resolved_list:
-                        first = resolved_list[0]
-                        if isinstance(first, str):
-                            resolved = JetLink(first, headers=stream_headers, inputstream=JetInputstreamFFmpegDirect.default())
-                        else:
-                            resolved = first
-                else:
-                    # Fallback to scan for Clappr source in the iframe page
-                    clappr_match = re.search(r'const\s+source\s+=\s+"([^"]*)"', r.text, re.IGNORECASE)
-                    if clappr_match:
-                        m3u8_url = clappr_match.group(1)
-                        resolved = JetLink(m3u8_url, headers=stream_headers, inputstream=JetInputstreamFFmpegDirect.default())
-                if resolved:
-                    return resolved
+                if r.status_code == 200:
+                    # The player source is a JSON-escaped URL in a `const
+                    # SOURCE = "https:\\/\\/..."` (or a .m3u8); unescape it.
+                    src = _find_player_source(r.text)
+                    if src:
+                        return JetLink(src, headers=stream_headers,
+                                       inputstream=JetInputstreamFFmpegDirect.default())
+                    iframe_match = re.search(r'<iframe[^>]+id="wp_player"[^>]+src="([^"]+)"', r.text, re.IGNORECASE)
+                    if iframe_match:
+                        iframe_url = _unescape_url(iframe_match.group(1))
+                        if not iframe_url.startswith("http"):
+                            iframe_url = "https://" + iframe_url.lstrip("/")
+                        resolved_list = find_iframes.find_iframes(iframe_url, "", [], [], stream_headers)
+                        if resolved_list:
+                            first = resolved_list[0]
+                            if isinstance(first, str):
+                                return JetLink(_unescape_url(first), headers=stream_headers,
+                                               inputstream=JetInputstreamFFmpegDirect.default())
+                            return first
             except Exception:
                 pass
             return url
-        
-        stream_headers = base_headers.copy()
-        stream_headers["Referer"] = f"https://{self.domains[1]}/"
-        
+
         try:
             r = get_session().get(original_url, timeout=self.timeout, headers=base_headers)
-            
-            iframe_match = re.search(r'<iframe[^>]+id="wp_player"[^>]+src="([^"]+)"', r.text, re.IGNORECASE)
-            if not iframe_match:
-                iframe_match = re.search(r"document\.getElementById\('wp_player'\)\.src\s*=\s*'([^']+)'", r.text)
-            
-            if iframe_match:
-                iframe_url = iframe_match.group(1)
-                if not iframe_url.startswith("http"):
-                    iframe_url = "https://" + iframe_url.lstrip("/")
-                
-                resolved = find_iframes.find_iframes(iframe_url, "", [], [], stream_headers)
-                if resolved:
-                    first = resolved[0]
-                    if isinstance(first, str):
-                        return JetLink(first, headers=stream_headers, inputstream=JetInputstreamFFmpegDirect.default())
-                    return first
-            
+            if r.status_code == 200:
+                src = _find_player_source(r.text)
+                if src:
+                    return JetLink(src, headers=stream_headers,
+                                   inputstream=JetInputstreamFFmpegDirect.default())
+
+                iframe_match = re.search(r'<iframe[^>]+id="wp_player"[^>]+src="([^"]+)"', r.text, re.IGNORECASE)
+                if not iframe_match:
+                    iframe_match = re.search(r"document\.getElementById\('wp_player'\)\.src\s*=\s*'([^']+)'", r.text)
+
+                if iframe_match:
+                    iframe_url = _unescape_url(iframe_match.group(1))
+                    if not iframe_url.startswith("http"):
+                        iframe_url = "https://" + iframe_url.lstrip("/")
+
+                    resolved = find_iframes.find_iframes(iframe_url, "", [], [], stream_headers)
+                    if resolved:
+                        first = resolved[0]
+                        if isinstance(first, str):
+                            return JetLink(_unescape_url(first), headers=stream_headers,
+                                           inputstream=JetInputstreamFFmpegDirect.default())
+                        return first
+
             m3u8_link = m3u8_src.scan_page(original_url, html=r.text)
             if m3u8_link:
+                m3u8_link.address = _unescape_url(m3u8_link.address)
                 return m3u8_link
-                
+
         except Exception:
             pass
-        
+
         return url

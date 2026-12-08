@@ -43,6 +43,7 @@ class ReedStreams(JetExtractor):
 
     def __init__(self) -> None:
         self.domains = [
+            "alpha.reedstreams.pk",
             "reedstreams.to",
             "api.reedstreams.link",
             # Provider embeds returned in the match API (direct ?urls= support).
@@ -61,8 +62,31 @@ class ReedStreams(JetExtractor):
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         )
+        self.api_url = "https://api.reedstreams.link/api/matches/all"
+        self.site_base = "https://alpha.reedstreams.pk"
         self.player_ua = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
         self.smart_tv_ua = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/16.0 TV Safari/537.36"
+
+    @staticmethod
+    def _site_base(api_payload) -> str:
+        """Pick the live site host from the matches API.
+
+        Each match id maps to <site>/match/<id>; when sources carry absolute
+        URLs on a different host (e.g. alpha.reedstreams.pk) use that host so
+        the derived match URL and the player origin stay consistent.
+        """
+        try:
+            for match in api_payload or []:
+                for src in match.get("sources") or []:
+                    for key in ("embedUrl", "stream_url"):
+                        val = src.get(key) or ""
+                        host = urlparse(val).netloc.lower()
+                        if host.endswith("reedstreams.pk") or host.endswith("reedstreams.to"):
+                            return f"https://{host}"
+        except Exception:
+            pass
+        return "https://alpha.reedstreams.pk"
+
 
     def _session(self) -> requests.Session:
         s = requests.Session()
@@ -79,14 +103,24 @@ class ReedStreams(JetExtractor):
         return f"https://{self.domains[0]}/jetextractor/reedstreams?url={quote(embed_url, safe='')}&name={quote(name, safe='')}"
 
     @staticmethod
-    def _as_match_url(address: str) -> str:
-        """Map the site's /watch/<slug> page to the JSON API /match/<slug>."""
+    def _is_site_host(netloc: str) -> bool:
+        n = (netloc or "").lower()
+        return "reedstreams.to" in n or "reedstreams.pk" in n
+
+    def _as_match_url(self, address: str) -> str:
+        """Map the site's /watch/<slug> page to the JSON API /match/<slug>.
+
+        Only the plain user-facing page is mapped; /watch/game|alpha|charlie/
+        are the actual player pages and must be resolved as such.
+        """
         try:
             parsed = urlparse(address)
         except Exception:
             return address
-        if parsed.netloc.lower().endswith("reedstreams.to") and parsed.path.startswith("/watch/"):
-            return urlunparse(parsed._replace(path="/match/" + parsed.path[len("/watch/"):]))
+        if self._is_site_host(parsed.netloc) and parsed.path.startswith("/watch/"):
+            tail = parsed.path[len("/watch/"):]
+            if not tail.startswith(("game/", "alpha/", "charlie/")):
+                return urlunparse(parsed._replace(path="/match/" + tail))
         return address
 
     def _decode_proxy(self, address: str) -> str:
@@ -313,13 +347,157 @@ class ReedStreams(JetExtractor):
             debug_log(traceback.format_exc(), xbmc.LOGERROR)
             return None
 
+    def _extract_alpha_candidates(self, html: str) -> List[dict]:
+        """Pull the player's RAW_CANDIDATES array (DASH/ClearKey or HLS)."""
+        candidates = []
+        m = re.search(r"RAW_CANDIDATES\s*=\s*(\[.*?\])\s*;\s*(?:\n|const|var|let|async)", html, re.S)
+        if not m:
+            m = re.search(r"RAW_CANDIDATES\s*=\s*(\[.*?\}\])", html, re.S)
+        if not m:
+            return candidates
+        try:
+            data = json.loads(m.group(1))
+        except Exception as e:
+            debug_log(f"[ReedStreams] alpha RAW_CANDIDATES parse failed: {e}", xbmc.LOGWARNING)
+            return candidates
+        if not isinstance(data, list):
+            return candidates
+        for entry in data:
+            if not isinstance(entry, dict):
+                continue
+            url = (entry.get("streamUrl") or entry.get("stream_url") or "").strip()
+            if not url:
+                continue
+            if url.startswith("//"):
+                url = "https:" + url
+            candidates.append({
+                "url": url,
+                "kind": (entry.get("kind") or "").lower(),
+                "source": entry.get("source") or "",
+                "kid": entry.get("kid") or "",
+                "key": entry.get("key") or "",
+            })
+        return candidates
+
+    def _resolve_alpha(self, embed_url: str, headers: dict) -> Optional[JetLink]:
+        """Resolve an alpha.reedstreams.pk player page to a DASH/HLS link.
+
+        The watch/game, watch/alpha and watch/charlie pages ship the stream as
+        `RAW_CANDIDATES = [{streamUrl, kind, kid, key, source, ...}]`. Live
+        candidates are DASH `cenc` MPDs with the decryption key inlined
+        (ClearKey), which inputstream.adaptive plays natively via
+        drm_legacy. The page can carry several sources; when the opened URL
+        names one (`?embed=N`/source name) prefer it, otherwise take the first.
+        """
+        session = self._session()
+        try:
+            resp = session.get(embed_url, timeout=20)
+        except Exception as e:
+            debug_log(f"[ReedStreams] alpha page fetch failed: {e}", xbmc.LOGWARNING)
+            return None
+        if resp.status_code != 200:
+            debug_log(f"[ReedStreams] alpha page returned {resp.status_code}", xbmc.LOGWARNING)
+            return None
+
+        candidates = self._extract_alpha_candidates(resp.text)
+        if not candidates:
+            # Some alpha variants hide the player behind an iframe.
+            iframe = re.search(r'<iframe[^>]+src=["\']([^"\']+)["\']', resp.text, re.I)
+            if iframe:
+                inner = iframe.group(1)
+                if inner.startswith("//"):
+                    inner = "https:" + inner
+                inner = urljoin(embed_url, inner)
+                if inner != embed_url and self._is_site_host(urlparse(inner).netloc):
+                    debug_log(f"[ReedStreams] alpha player iframe: {inner}", xbmc.LOGINFO)
+                    return self._resolve_alpha(inner, headers)
+            debug_log(f"[ReedStreams] alpha page had no RAW_CANDIDATES: {embed_url}", xbmc.LOGWARNING)
+            return None
+
+        base = self.site_base or "https://alpha.reedstreams.pk"
+        picked = candidates[0]
+        # ?embed=N selects the Nth candidate on the page (the site's own
+        # behaviour); a matching source name in the URL wins when present.
+        qs = parse_qs(urlparse(embed_url).query)
+        try:
+            idx = int((qs.get("embed") or ["0"])[0])
+            if 0 <= idx < len(candidates):
+                picked = candidates[idx]
+        except (TypeError, ValueError):
+            pass
+
+        debug_log(f"[ReedStreams] alpha candidates: "
+                  f"{[(c['kind'], c['source']) for c in candidates]}", xbmc.LOGINFO)
+        path = urlparse(embed_url).path
+        hls_headers = {
+            "User-Agent": self.user_agent,
+            "Referer": embed_url,
+            "Origin": f"https://{urlparse(embed_url).netloc}",
+        }
+
+        if picked["kind"] == "hls":
+            stream_url = self._select_variant(session, picked["url"], hls_headers)
+            if not stream_url:
+                return None
+            proxy = get_stream_proxy(
+                "reedstreams", hls_headers,
+                options={
+                    "strip_png": True,
+                    "manifest_png_to_ts": True,
+                    "proxy_absolute_urls": True,
+                    "upstream_keep_alive": True,
+                    "prefetch_segments": True,
+                    "keep_alive": False,
+                    "user_agent": self.smart_tv_ua,
+                },
+            )
+            return JetLink(
+                proxy.get_proxy_url(stream_url, hls_headers),
+                headers=hls_headers,
+                inputstream=_ffmpegdirect_live(),
+            )
+
+        # DASH (cenc) with inline ClearKey.
+        stream_url = picked["url"]
+        manifest_headers = dict(hls_headers)
+        manifest_headers["Accept"] = "*/*"
+        inputstream = None
+        if picked["kid"] and picked["key"]:
+            inputstream = JetInputstreamAdaptive(
+                manifest_type="mpd",
+                manifest_headers=manifest_headers,
+                license_type="org.w3.clearkey",
+                license_key=f"{picked['kid']}:{picked['key']}",
+            )
+            debug_log(f"[ReedStreams] alpha DASH+ClearKey ({picked['source'] or path}): "
+                      f"{stream_url[:110]}", xbmc.LOGINFO)
+        else:
+            # DRM (Widevine/PlayReady) with no inlined key: unplayable here.
+            debug_log(f"[ReedStreams] alpha candidate '{picked['source']}' is DRM "
+                      f"protected with no ClearKey - skipping", xbmc.LOGWARNING)
+            for cand in candidates:
+                if cand["kid"] and cand["key"]:
+                    picked = cand
+                    stream_url = cand["url"]
+                    inputstream = JetInputstreamAdaptive(
+                        manifest_type="mpd",
+                        manifest_headers=manifest_headers,
+                        license_type="org.w3.clearkey",
+                        license_key=f"{cand['kid']}:{cand['key']}",
+                    )
+                    break
+            if inputstream is None:
+                return None
+
+        return JetLink(stream_url, headers=manifest_headers, inputstream=inputstream)
+
     def get_items(self, params: Optional[dict] = None, progress: Optional[JetExtractorProgress] = None) -> List[JetItem]:
         items = []
         if self.progress_init(progress, items):
             return items
 
         session = self._session()
-        api_url = "https://api.reedstreams.link/api/matches/all"
+        api_url = self.api_url
         
         try:
             debug_log(f"[ReedStreams] Fetching matches from {api_url}", xbmc.LOGINFO)
@@ -330,6 +508,12 @@ class ReedStreams(JetExtractor):
             
             matches = resp.json()
             debug_log(f"[ReedStreams] Got {len(matches)} matches", xbmc.LOGINFO)
+            # The per-match endpoint on the new host 401s, so carry the source
+            # list (already present in the list payload) on each item.
+            site_base = self._site_base(matches)
+            if site_base != self.site_base:
+                debug_log(f"[ReedStreams] live site host: {site_base}", xbmc.LOGINFO)
+            self.site_base = site_base
             
             for match in matches:
                 match_id = match.get("id", "")
@@ -337,14 +521,15 @@ class ReedStreams(JetExtractor):
                 category = match.get("category", "Sports")
                 date_ts = match.get("date", 0)
                 
-                # Build match page URL
-                match_url = f"https://reedstreams.to/match/{match_id}"
+                # Build match page URL on the current site host
+                match_url = f"{site_base}/match/{match_id}"
                 
                 # Create JetLink to match page (will be resolved in get_links)
                 link = JetLink(
                     address=match_url,
                     name=title,
                     links=True,  # This will trigger get_links()
+                    params={"sources": match.get("sources") or []},
                 )
                 
                 item = JetItem(
@@ -392,43 +577,52 @@ class ReedStreams(JetExtractor):
         session = self._session()
         max_retries = 3
         sources = []
-        for attempt in range(max_retries):
-            try:
-                debug_log(f"[ReedStreams] Fetching match data for {match_id} (attempt {attempt+1}/{max_retries})", xbmc.LOGINFO)
-                resp = session.get(match_url, timeout=self.timeout)
-                if resp.status_code != 200:
-                    debug_log(f"[ReedStreams] Match page returned status {resp.status_code}", xbmc.LOGWARNING)
+        carried = (url.params or {}).get("sources") if hasattr(url, "params") else None
+        if carried:
+            # Carried over from get_items: the new host's /match/<id> endpoint
+            # answers 401, so do not spend a request (or a dialog) on it.
+            sources = carried
+            debug_log(f"[ReedStreams] Using {len(sources)} carried sources for {match_id}", xbmc.LOGINFO)
+        else:
+            for attempt in range(max_retries):
+                try:
+                    debug_log(f"[ReedStreams] Fetching match data for {match_id} (attempt {attempt+1}/{max_retries})", xbmc.LOGINFO)
+                    resp = session.get(match_url, timeout=self.timeout)
+                    if resp.status_code != 200:
+                        debug_log(f"[ReedStreams] Match page returned status {resp.status_code}", xbmc.LOGWARNING)
+                        return links
+
+                    match_data = resp.json()
+                    sources = match_data.get("sources", [])
+                    debug_log(f"[ReedStreams] Got {len(sources)} sources", xbmc.LOGINFO)
+                    break  # Success, exit retry loop
+
+                except requests.exceptions.Timeout:
+                    debug_log(f"[ReedStreams] Timeout on attempt {attempt+1}/{max_retries}", xbmc.LOGWARNING)
+                    if attempt < max_retries - 1:
+                        import time
+                        time.sleep(2 ** attempt)  # Exponential backoff
+                        continue
+                    else:
+                        debug_log(f"[ReedStreams] All {max_retries} attempts timed out", xbmc.LOGERROR)
+                        return links
+                except Exception as e:
+                    debug_log(f"[ReedStreams] Error fetching match data: {e}", xbmc.LOGERROR)
+                    import traceback
+                    debug_log(traceback.format_exc(), xbmc.LOGERROR)
                     return links
-                
-                match_data = resp.json()
-                sources = match_data.get("sources", [])
-                debug_log(f"[ReedStreams] Got {len(sources)} sources", xbmc.LOGINFO)
-                break  # Success, exit retry loop
-                
-            except requests.exceptions.Timeout:
-                debug_log(f"[ReedStreams] Timeout on attempt {attempt+1}/{max_retries}", xbmc.LOGWARNING)
-                if attempt < max_retries - 1:
-                    import time
-                    time.sleep(2 ** attempt)  # Exponential backoff
-                    continue
-                else:
-                    debug_log(f"[ReedStreams] All {max_retries} attempts timed out", xbmc.LOGERROR)
-                    return links
-            except Exception as e:
-                debug_log(f"[ReedStreams] Error fetching match data: {e}", xbmc.LOGERROR)
-                import traceback
-                debug_log(traceback.format_exc(), xbmc.LOGERROR)
-                return links
         
         # Process sources
         try:
             for source in sources:
-                source_name = source.get("sourceName", source.get("source", "Unknown"))
-                embed_url = source.get("embedUrl", "")
-                provider = source.get("provider", "")
+                # New API shape: {name: "HD | NBCSN", source: "reed1",
+                # embedUrl/stream_url}. Older shape used sourceName/quality/
+                # language. Prefer the human-readable name.
+                source_name = (source.get("name") or source.get("sourceName")
+                               or source.get("source") or "Unknown")
+                embed_url = source.get("embedUrl") or source.get("stream_url") or ""
                 quality = source.get("quality", "")
                 language = source.get("language", "")
-                hd = source.get("hd", False)
                 
                 if not embed_url:
                     continue
@@ -481,7 +675,7 @@ class ReedStreams(JetExtractor):
         # source in site order until one produces a playable link.
         match_url = self._as_match_url(embed_url)
         parsed_embed = urlparse(match_url)
-        if "/match/" in parsed_embed.path and "reedstreams.to" in parsed_embed.netloc.lower():
+        if "/match/" in parsed_embed.path and self._is_site_host(parsed_embed.netloc):
             debug_log(f"[ReedStreams] Direct match page: {match_url}", xbmc.LOGINFO)
             for candidate in self.get_links(JetLink(address=match_url)):
                 resolved = self.get_link(candidate)
@@ -503,6 +697,16 @@ class ReedStreams(JetExtractor):
             parsed = urlparse(embed_url)
             host = parsed.netloc.lower()
             
+            # Handle the current Reed site players (alpha/charlie/game pages):
+            # DASH cenc + inline ClearKey in RAW_CANDIDATES.
+            if self._is_site_host(host) and (
+                    "/watch/" in parsed.path or "/embed/" in parsed.path):
+                debug_log(f"[ReedStreams] Resolving Reed player page: {embed_url}", xbmc.LOGINFO)
+                alpha_link = self._resolve_alpha(embed_url, headers)
+                if alpha_link is not None:
+                    return alpha_link
+                return None
+
             # Handle watchthematch.online (krishna provider).
             # The /embed/<id> token is base64 of the REAL embed URL; the old
             # /v1/channel/<id>/index.m3u8 construction returns 402 now.

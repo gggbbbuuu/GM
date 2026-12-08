@@ -225,6 +225,16 @@ class StreamProxy:
         # headers from segment requests when the target domain differs from
         # the manifest domain. Useful for CDNs that block cross-origin requests.
         self.segment_strip_origin = opts.get("segment_strip_origin", False)
+        # http_client (None): optional zero-arg factory returning a
+        # requests-compatible client (e.g. a curl_cffi browser-TLS session)
+        # used for upstream manifest/segment fetches. For hosts that gate
+        # streaming routes on the TLS/HTTP2 fingerprint, which the in-process
+        # requests stacks cannot reproduce. Clients must accept
+        # get(url, headers=..., timeout=..., stream=..., allow_redirects=...).
+        self.http_client = opts.get("http_client", None)
+        # http_client_hosts (None): when set, only upstream URLs whose netloc
+        # matches one of these strings use the http_client factory.
+        self.http_client_hosts = opts.get("http_client_hosts", None)
 
         self._server = None
         self._thread = None
@@ -578,10 +588,8 @@ class StreamProxy:
                         from .manifest_rewriter import _UrllibClient
                         request_client = _UrllibClient()
                     else:
-                        token_session = requests.Session()
-                        if proxy.browser_tls:
-                            token_session.verify = False
-                            token_session.mount("https://", _ProxyTLSAdapter())
+                        token_session = proxy._new_request_client(
+                            urls_to_try[0] if urls_to_try else None)
                         entry["session"] = token_session
                         request_client = token_session
 
@@ -777,11 +785,7 @@ class StreamProxy:
                             else:
                                 request_client_inner = entry.get("session")
                                 if request_client_inner is None:
-                                    request_client_inner = requests
-                                    if proxy.browser_tls:
-                                        request_client_inner = requests.Session()
-                                        request_client_inner.verify = False
-                                        request_client_inner.mount("https://", _ProxyTLSAdapter())
+                                    request_client_inner = proxy._new_request_client()
                             variant_headers = dict(proxy.default_headers)
                             variant_headers.update(headers)
                             variant_headers.setdefault("Accept", "*/*")
@@ -1046,11 +1050,7 @@ class StreamProxy:
                                 from .manifest_rewriter import _UrllibClient
                                 segment_client = _UrllibClient(proxy)
                             else:
-                                segment_client = requests
-                                if proxy.browser_tls:
-                                    segment_client = requests.Session()
-                                    segment_client.verify = False
-                                    segment_client.mount("https://", _ProxyTLSAdapter())
+                                segment_client = proxy._new_request_client()
 
                         # One connect retry: a CDN that intermittently blackholes
                         # new TCP connections (cdn.hdm1.net drops ~1 in N with a
@@ -1693,6 +1693,39 @@ class StreamProxy:
         set_active_proxy(self)
         return f"http://127.0.0.1:{port}/{self.name}/{token}.m3u8"
 
+    def _new_request_client(self, url=None):
+        """Build a client for upstream manifest/segment fetches.
+
+        `http_client_hosts` (option): only URLs whose netloc matches one of
+        these use the http_client factory; other hosts keep requests/
+        browser_tls. That keeps a browser-TLS client scoped to the gated CDN
+        while unrelated absolute URLs in the same manifest stay on the normal
+        stack.
+        """
+        if self.http_client is not None:
+            hosts = self.http_client_hosts
+            if not hosts or url is None:
+                use = True
+            else:
+                try:
+                    netloc = urlparse(url).netloc.lower()
+                except Exception:
+                    netloc = ""
+                use = any(h in netloc for h in hosts)
+            if use:
+                try:
+                    client = self.http_client()
+                    if client is not None:
+                        return client
+                except Exception as e:
+                    debug_log(f"[{self.name}] http_client factory failed: {e}",
+                              xbmc.LOGWARNING)
+        client = requests.Session() if self.browser_tls else requests
+        if self.browser_tls:
+            client.verify = False
+            client.mount("https://", _ProxyTLSAdapter())
+        return client
+
     @staticmethod
     def _manifest_has_encrypted_segs(body: str) -> bool:
         """True when every non-comment segment line is a base64url blob.
@@ -1828,11 +1861,7 @@ class StreamProxy:
                 if self.use_urllib:
                     request_client_inner = _UrllibClient()
                 else:
-                    request_client_inner = requests
-                    if self.browser_tls:
-                        request_client_inner = requests.Session()
-                        request_client_inner.verify = False
-                        request_client_inner.mount("https://", _ProxyTLSAdapter())
+                    request_client_inner = self._new_request_client()
                 variant_headers = dict(self.default_headers)
                 variant_headers.update(headers or {})
                 variant_headers.setdefault("Accept", "*/*")

@@ -3,6 +3,8 @@ import requests
 import re
 import json
 import base64
+import os
+import sys
 from typing import Optional, List, Union, Tuple
 import xbmc
 import time
@@ -34,6 +36,327 @@ try:
     _tls_session.mount("http://", _LowSecAdapter())
 except Exception:
     _tls_session = None
+
+# Browser-TLS transport (curl_cffi). Since ~2026-12-01 the thedaddy player
+# pages and the embed hosts refuse plain-python requests:
+#   - the site's player/casting/plus pages serve an ad-only shell (~600KB)
+#     instead of the real <iframe> embed unless the request looks like a real
+#     iframe navigation (Sec-Fetch-* headers + a player-page Referer),
+#   - dembed.st / wideiptv / hdm1 answer "This player only works when
+#     embedded." (403) without them,
+#   - the edge host runs a JA3/h2 gate on its streaming routes.
+# curl_cffi reproduces the browser TLS/HTTP2 fingerprint, so the embed pages of
+# the hosts in _BROWSER_TLS_HOSTS are fetched through it when it is installed.
+# Manifests, segments and API calls keep using requests/StreamProxy.
+_BROWSER_TLS_HOSTS = ("dembed.st", "wideiptv.top", "hdm1.net", "ksohls.ru",
+                      "vovoplay.com", "optimserve.shop", "wikisport.club",
+                      "matchora.to", "ehgembxe.cfd", "waterera.net")
+
+
+_TLS_VERSION = "0.9.0"
+_TLS_CFfi_VERSION = "1.17.1"
+# Per-platform wheel URLs (cp38-abi3). bucket -> (curl_cffi whl, cffi whl).
+# Only the bucket matching this device is downloaded, on first use.
+_TLS_WHEELS = {
+    "win_amd64": (
+        "https://files.pythonhosted.org/packages/e5/49/7207356b343d9aa3590461035eabcef838af4c8d042ddac687fce878a999/"
+        "curl_cffi-0.9.0-cp38-abi3-win_amd64.whl",
+        "https://files.pythonhosted.org/packages/2f/70/80c33b044ebc79527447fd4fbc5455d514c3bb840dede4455de97da39b4d/"
+        "cffi-1.17.1-cp38-cp38-win_amd64.whl",
+    ),
+    "android_arm64": (
+        "https://files.pythonhosted.org/packages/3d/7a/feda016a35e904f0e4f753d41677f343e63271373b9c3648183e8f29ca76/"
+        "curl_cffi-0.9.0-cp38-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+        "https://files.pythonhosted.org/packages/53/93/7e547ab4105969cc8c93b38a667b82a835dd2cc78f3a7dad6130cfd41e1d/"
+        "cffi-1.17.1-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+    ),
+    "linux_x86_64": (
+        "https://files.pythonhosted.org/packages/c1/2f/75c971a345737c330d98fe75f7ef538209d77aa3f1197752766566815bac/"
+        "curl_cffi-0.9.0-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "https://files.pythonhosted.org/packages/bb/19/b51af9f4a4faa4a8ac5a0e5d5c2522dcd9703d07fac69da34a36c4d960d3/"
+        "cffi-1.17.1-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    ),
+    "macos_x86_64": (
+        "https://files.pythonhosted.org/packages/2a/96/befafab403a12a25e9fca376da20512b5962a2bf5810921c2fd27c01e96f/"
+        "curl_cffi-0.9.0-cp38-abi3-macosx_10_9_x86_64.whl",
+        "https://files.pythonhosted.org/packages/48/08/15bf6b43ae9bd06f6b00ad8a91f5a8fe1069d4c9fab550a866755402724e/"
+        "cffi-1.17.1-cp38-cp38-macosx_10_9_x86_64.whl",
+    ),
+}
+_TLS_CERTIFI_WHEELS = (
+    "https://files.pythonhosted.org/packages/6d/39/"
+    "5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/"
+    "certifi-2026.11.20-py3-none-any.whl",
+)
+_TLS_DIST_INFO_FILES = ("METADATA", "WHEEL", "top_level.txt")
+
+
+def _tls_bucket():
+    """Return the wheel bucket name for this platform, or None."""
+    plat = sys.platform.lower()
+    try:
+        machine = os.uname().machine.lower()
+    except Exception:
+        machine = (os.environ.get("PROCESSOR_ARCHITECTURE") or "").lower()
+    if plat.startswith("win"):
+        return "win_amd64" if machine in ("amd64", "x86_64", "x64") else None
+    if plat.startswith("darwin"):
+        # no cp38 cffi wheel exists for arm64 -> requests fallback there
+        return "macos_x86_64" if machine not in ("arm64", "aarch64") else None
+    if plat.startswith("linux"):
+        return "android_arm64" if "ANDROID_ROOT" in os.environ else "linux_x86_64"
+    return None
+
+
+def _tls_cache_dir(bucket):
+    """Per-device addon-data dir for the extracted curl_cffi runtime."""
+    base = None
+    try:
+        import xbmcvfs
+        import xbmcaddon
+        base = xbmcvfs.translatePath(
+            xbmcaddon.Addon(id="script.module.jetextractors").getAddonInfo("profile"))
+    except Exception:
+        base = None
+    if not base:
+        base = os.path.join(os.path.expanduser("~"), ".kodi_backdoor2_tls")
+    return os.path.join(base, "backdoor2_tls", bucket)
+
+
+def _tls_ensure(bucket):
+    """Download+unzip this platform's curl_cffi wheels once; return dir.
+
+    The wheels are fetched on first use into the addon data dir so the
+    source tree carries no native binaries (~0 bytes). Any failure returns
+    None and the caller falls back to plain requests.
+    """
+    target = _tls_cache_dir(bucket)
+    # The extracted runtime is "ready" when the native backend is present.
+    if any(n.startswith("_cffi_backend") for n in _safe_listdir(target)) \
+            and os.path.isdir(os.path.join(target, "curl_cffi")):
+        return target
+    wheels = _TLS_WHEELS.get(bucket)
+    if not wheels:
+        return None
+    try:
+        if not os.path.isdir(target):
+            os.makedirs(target)
+        debug_log(f"[BkDr2] downloading browser-TLS runtime ({bucket}, "
+                  f"~{_bucket_mb(bucket)} MB) once", xbmc.LOGINFO)
+        cffi_whl, curl_whl = wheels[1], wheels[0]
+        for url in (curl_whl, cffi_whl) + _TLS_CERTIFI_WHEELS:
+            if not url:
+                continue
+            blob = _tls_fetch(url)
+            if not blob:
+                return None
+            _tls_extract(blob, target)
+        _tls_write_dist_info(target)
+        if not any(n.startswith("_cffi_backend") for n in _safe_listdir(target)):
+            return None
+        debug_log(f"[BkDr2] browser-TLS runtime ready: {target}", xbmc.LOGINFO)
+        return target
+    except Exception as e:
+        debug_log(f"[BkDr2] browser-TLS runtime download failed: {e}",
+                  xbmc.LOGWARNING)
+        return None
+
+
+def _safe_listdir(path):
+    try:
+        return os.listdir(path)
+    except Exception:
+        return []
+
+
+def _bucket_mb(bucket):
+    return {"win_amd64": 4, "macos_x86_64": 13,
+            "linux_x86_64": 21, "android_arm64": 20}.get(bucket, 20)
+
+
+def _tls_fetch(url):
+    try:
+        r = requests.get(url, timeout=(10, 120), verify=False)
+        if r.status_code == 200 and r.content:
+            return r.content
+        debug_log(f"[BkDr2] TLS runtime fetch {r.status_code} for {url[-40:]}",
+                  xbmc.LOGWARNING)
+    except Exception as e:
+        debug_log(f"[BkDr2] TLS runtime fetch error: {e}", xbmc.LOGWARNING)
+    return None
+
+
+def _tls_extract(blob, target):
+    import io
+    import zipfile
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        for name in z.namelist():
+            # keep only runtime packages (native modules + their python)
+            top = name.split("/", 1)[0]
+            if top not in ("curl_cffi", "cffi", "certifi", "pycparser") \
+                    and not name.startswith("_cffi_backend") \
+                    and not (top.startswith("curl_cffi-") and name.endswith(".dist-info/")):
+                continue
+            if name.endswith("/"):
+                continue
+            dest = os.path.join(target, name.replace("/", os.sep))
+            if not os.path.isdir(os.path.dirname(dest)):
+                os.makedirs(os.path.dirname(dest))
+            with open(dest, "wb") as fh:
+                fh.write(z.read(name))
+
+
+def _tls_write_dist_info(target):
+    """curl_cffi reads its own metadata at import; write a minimal one."""
+    try:
+        import io
+        import zipfile
+        di = os.path.join(target, f"curl_cffi-{_TLS_VERSION}.dist-info")
+        if os.path.isdir(di):
+            return
+        os.makedirs(di)
+        meta = ("Metadata-Version: 2.1\nName: curl_cffi\n"
+                f"Version: {_TLS_VERSION}\nSummary: curl_cffi (bundled)\n")
+        with open(os.path.join(di, "METADATA"), "w", encoding="utf-8") as fh:
+            fh.write(meta)
+        with open(os.path.join(di, "WHEEL"), "w", encoding="utf-8") as fh:
+            fh.write("Wheel-Version: 1.0\nGenerator: backdoor2\n"
+                     "Root-Is-Purelib: false\nTag: cp38-abi3\n")
+        with open(os.path.join(di, "top_level.txt"), "w", encoding="utf-8") as fh:
+            fh.write("curl_cffi\n")
+        ci = os.path.join(target, f"cffi-{_TLS_CFfi_VERSION}.dist-info")
+        if not os.path.isdir(ci):
+            os.makedirs(ci)
+            with open(os.path.join(ci, "METADATA"), "w", encoding="utf-8") as fh:
+                fh.write("Metadata-Version: 2.1\nName: cffi\n"
+                         f"Version: {_TLS_CFfi_VERSION}\nSummary: cffi (bundled)\n")
+    except Exception:
+        pass
+
+
+def _tls_bundle_dir():
+    """Return a ready-to-import curl_cffi directory for THIS platform, or None.
+
+    Prefers a per-platform bucket already present in the source tree (if one
+    was shipped), otherwise downloads it once into the addon data dir. A
+    device without a wheel (macOS-arm64) or a failed download returns None so
+    the extractor falls back to plain requests.
+    """
+    bucket = _tls_bucket()
+    if not bucket:
+        return None
+    base = os.path.dirname(os.path.abspath(__file__))
+    lib_dir = os.path.dirname(os.path.dirname(base))
+    local = os.path.join(lib_dir, "backdoor2_tls", bucket)
+    if os.path.isdir(local) and any(n.startswith("_cffi_backend")
+                                    for n in _safe_listdir(local)):
+        return local
+    return _tls_ensure(bucket)
+
+
+
+
+
+BrowserSession = None
+try:
+    _tls_dir = _tls_bundle_dir()
+    if _tls_dir and _tls_dir not in sys.path:
+        sys.path.insert(0, _tls_dir)
+    from curl_cffi import requests as _cffi_requests
+
+    class BrowserSession(object):
+        """Minimal requests-compatible wrapper over a curl_cffi Session.
+
+        `.cookies` and a few `requests`-style attributes are provided so the
+        existing code paths (r.text/.content/.status_code/.json()) work
+        unchanged.
+        """
+
+        def __init__(self):
+            self._s = _cffi_requests.Session(impersonate="chrome")
+
+        @property
+        def cookies(self):
+            return self._s.cookies
+
+        def request(self, method, url, headers=None, timeout=15, verify=False,
+                    **kwargs):
+            if isinstance(timeout, (tuple, list)):
+                # curl_cffi takes a single timeout in seconds.
+                timeout = timeout[1] if len(timeout) > 1 else timeout[0]
+            kwargs.pop("allow_redirects", None)
+            return self._s.request(method.lower(), url, headers=headers,
+                                   timeout=timeout, allow_redirects=True,
+                                   **kwargs)
+
+        def get(self, url, **kw):
+            return self.request("GET", url, **kw)
+
+        def post(self, url, **kw):
+            return self.request("POST", url, **kw)
+
+except Exception as _tls_err:
+    BrowserSession = None
+    try:
+        debug_log(f"[BkDr2] browser-TLS transport unavailable "
+                  f"({type(_tls_err).__name__}: {_tls_err}); using requests",
+                  xbmc.LOGDEBUG)
+    except Exception:
+        pass
+
+
+
+def _browser_session():
+    if BrowserSession is None:
+        return None
+    return BrowserSession()
+
+
+def _needs_browser_tls(url: str) -> bool:
+    """Only embed pages on the gated hosts go through curl_cffi."""
+    try:
+        netloc = urlparse(url).netloc.lower()
+    except Exception:
+        return False
+    return any(h in netloc for h in _BROWSER_TLS_HOSTS)
+
+
+# embed host -> time it answered with a real NXDOMAIN/DNS error. matchora.to
+# no longer resolves on many ISPs and a failed DNS lookup costs a full retry
+# ladder (~20s) on every open; skip the host for a while once seen.
+_dead_hosts = {}
+_DEAD_HOST_TTL = 1800
+
+
+def _note_host_dead(host: str) -> None:
+    _dead_hosts[host] = time.time()
+    debug_log(f"[BkDr2] embed host {host} unreachable, skipping for "
+              f"{_DEAD_HOST_TTL // 60} min", xbmc.LOGWARNING)
+
+
+def _is_host_dead(host: str) -> bool:
+    ts = _dead_hosts.get(host)
+    if not ts:
+        return False
+    if time.time() - ts > _DEAD_HOST_TTL:
+        _dead_hosts.pop(host, None)
+        return False
+    return True
+
+
+
+# Cross-site iframe navigation markers: this is exactly what a browser sends
+# for `<iframe src="...">` inside a third-party page and what the thedaddy
+# player pages + dembed.st use to gate their real content.
+_EMBED_FETCH_HEADERS = {
+    "Sec-Fetch-Dest": "iframe",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "cross-site",
+    "Sec-Fetch-User": "?1",
+    "Upgrade-Insecure-Requests": "1",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,"
+              "image/avif,image/webp,*/*;q=0.8",
+}
 
 _module_last_request_time = 0
 _events_cache = None
@@ -147,20 +470,30 @@ def _note_offair(resp, stream_url: str) -> None:
 
 
 def _note_edge_blocked(resp, stream_url: str) -> None:
-    """Record edge 403 'forbidden' on token/manifest routes (TLS-fingerprint WAF).
+    """Record edge 403s that retries cannot fix (TLS-fingerprint gate / ticket).
 
-    Pure python (Kodi) can never pass this gate; retries burn ~40s each and
-    dembed siblings resolve to the same edge host. Break the ladder and let
-    non-edge sibling players (matchora /api/play etc.) win instead.
+    Since 2026-12-01 the edge answers 403 `forbidden` to plain requests and
+    `{"error":"ticket","reason":"missing"}` to browser-TLS clients (the page
+    now only ships a Turnstile CHAL, no TICKET). Both are terminal for this
+    process: dembed siblings resolve to the same edge host, so break the
+    ladder and let non-edge sibling players win instead.
     """
     global _edge_blocked, _edge_waf_ts
     try:
-        if resp is not None and resp.status_code == 403 and \
-                (resp.content or b"")[:64].strip() == b"forbidden":
-            _edge_blocked = True
-            _edge_waf_ts = time.time()
-            debug_log(f"[BkDr2] edge WAF forbidden (browser-TLS gate), "
-                      f"not retrying: {stream_url[:100]}", xbmc.LOGWARNING)
+        if resp is None or resp.status_code != 403:
+            return
+        body = (resp.content or b"")[:128]
+        head = body.strip()
+        if head == b"forbidden":
+            reason = "forbidden"
+        elif b'"error":"ticket"' in body or b'ticket' in head.lower():
+            reason = "ticket"
+        else:
+            return
+        _edge_blocked = True
+        _edge_waf_ts = time.time()
+        debug_log(f"[BkDr2] edge WAF/ticket gate ({reason}), "
+                  f"not retrying: {stream_url[:100]}", xbmc.LOGWARNING)
     except Exception:
         pass
 
@@ -380,7 +713,19 @@ class BckDr2(JetExtractor):
 
     def _do_request(self, method: str, url: str, headers=None, timeout: Union[int, Tuple[int, int]] = 15, **kwargs):
         resp = None
-        if _tls_session is not None:
+        # Gated embed hosts only answer a browser-fingerprinted client; curl_cffi
+        # provides one. Everything else (and all streaming routes) stays on the
+        # requests-based stacks so StreamProxy behaves as before.
+        if _browser_session is not None and method.lower() == 'get' \
+                and _needs_browser_tls(url):
+            try:
+                resp = _browser_session.request(
+                    method, url, headers=headers, timeout=timeout,
+                    verify=False, **kwargs,
+                )
+            except Exception:
+                resp = None
+        if resp is None and _tls_session is not None:
             try:
                 resp = _tls_session.request(
                     method, url, headers=headers, timeout=timeout,
@@ -763,9 +1108,16 @@ class BckDr2(JetExtractor):
             timeout = 15
 
         for depth in range(max_depth):
+            if depth and _is_host_dead(urlparse(current_url).netloc):
+                debug_log(f"[BkDr2] skipping iframe hop, host known dead: "
+                          f"{current_url[:100]}", xbmc.LOGDEBUG)
+                break
             try:
                 r = self._do_request('get', current_url, headers=headers, timeout=timeout)
             except Exception as e:
+                if "getaddrinfo failed" in str(e) or "NameResolution" in type(e).__name__ \
+                        or "Could not resolve host" in str(e):
+                    _note_host_dead(urlparse(current_url).netloc)
                 debug_log(f"[BkDr2] Failed to fetch iframe {current_url}: {e}", xbmc.LOGWARNING)
                 break
 
@@ -784,10 +1136,14 @@ class BckDr2(JetExtractor):
 
             debug_log(f"[BkDr2] Following iframe depth {depth}: {iframe_src[:120]}", xbmc.LOGINFO)
             visited.add(_norm_stream_url(iframe_src))
+            # Browser iframe navigation markers: the thedaddy player pages and
+            # dembed.st return an ad-only shell / "only works when embedded"
+            # without them (since 2026-12-01).
             headers = {
                 "Referer": current_url,
                 "User-Agent": base_headers.get('User-Agent', self.user_agents[0]),
             }
+            headers.update(_EMBED_FETCH_HEADERS)
             current_url = iframe_src
 
         return r, current_url, headers
@@ -1517,8 +1873,9 @@ class BckDr2(JetExtractor):
             while True:
                 data = _api_json(resp)
                 if data is None:
+                    body = (resp.text or '')[:80]
                     debug_log(f"[BkDr2] matchora play api returned {resp.status_code}: "
-                              f"{(resp.text or '')[:80]}", xbmc.LOGWARNING)
+                              f"{body}", xbmc.LOGWARNING)
                     return [], False
                 if data.get('pp'):
                     pp = data['pp']
@@ -1637,6 +1994,13 @@ class BckDr2(JetExtractor):
                 "idle_timeout": (6, 12),
                 "segment_timeout": (5, 25),
             }
+            # cdn.hdm1.net now answers 403 "Streaming server" to manifest and
+            # segment requests from non-browser TLS (2026-12-08); the proxy
+            # must fetch through curl_cffi for this host only. When curl_cffi
+            # is unavailable on this platform the option is simply omitted.
+            if BrowserSession is not None:
+                proxy_options["http_client"] = BrowserSession
+                proxy_options["http_client_hosts"] = ("cdn.hdm1.net",)
 
             def _renew_hdm1_token():
                 try:
@@ -1832,8 +2196,11 @@ class BckDr2(JetExtractor):
         if not candidates:
             return None
 
-        # Order the walk by yield: wideiptv/player (works from plain python) ->
-        # casting (matchora) -> cast -> plus -> dembed-backed (all edge/WAF).
+        # Order the walk by yield. `player` (wideiptv -> cdn.hdm1.net) is the
+        # only chain that still resolves reliably from Kodi (2026-12-01), so
+        # try it first: casting (matchora) needs DNS that is dead on some
+        # ISPs, cast (waterera) answers 403, plus (ehgembxe) runs a WASM-gated
+        # manifest fetch, and stream/watch/hub all end at the edge gate.
         def _rank(link):
             addr = link.address
             if '/player/' in addr:
