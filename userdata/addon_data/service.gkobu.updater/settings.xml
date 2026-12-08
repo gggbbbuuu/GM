@@ -21,6 +21,6 @@
     <setting id="fix_madtitansports" default="true">true</setting>
     <setting id="fix_winner" default="true">true</setting>
     <setting id="gkobu_version_fixed">19</setting>
-    <setting id="lasttimecheck">2026-06-08 15:12:56.299222</setting>
+    <setting id="lasttimecheck">2026-12-08 02:08:35.144475</setting>
     <setting id="service_ver">19.5.2</setting>
 </settings>

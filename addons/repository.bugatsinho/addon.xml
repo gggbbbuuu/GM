@@ -15,10 +15,10 @@
         </dir>
         <dir>
             <info>https://raw.githubusercontent.com/jsergio123/zips/master/addons.xml.gz</info>
-			<checksum verify="sha256">https://raw.githubusercontent.com/jsergio123/zips/master/addons.xml.gz.sha256</checksum>
-			<datadir zip="true">https://raw.githubusercontent.com/jsergio123/zips/master/</datadir>
-			<artdir>https://raw.githubusercontent.com/jsergio123/zips/master/</artdir>
-			<hashes>sha256</hashes>
+            <checksum verify="sha256">https://raw.githubusercontent.com/jsergio123/zips/master/addons.xml.gz.sha256</checksum>
+            <datadir zip="true">https://raw.githubusercontent.com/jsergio123/zips/master/</datadir>
+            <artdir>https://raw.githubusercontent.com/jsergio123/zips/master/</artdir>
+            <hashes>sha256</hashes>
         </dir>
         <dir>
             <info compressed="false">https://raw.githubusercontent.com/Gujal00/smrzips/master/addons.xml</info>
@@ -35,9 +35,9 @@
         <summary>Bugatsinho repository</summary>
         <description>This repository contains Greek, Spanish and other addons!Read first each addon's description!</description>
         <assets>
-			<icon>icon.png</icon>
+            <icon>icon.png</icon>
             <fanart>fanart.jpg</fanart>
-		</assets>
+        </assets>
         <platform>all</platform>
     </extension>
 </addon>
