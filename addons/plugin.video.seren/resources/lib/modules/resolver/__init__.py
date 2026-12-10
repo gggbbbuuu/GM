@@ -83,6 +83,10 @@ def _stash_last_resolution(source, item_information, release_title):
     import time
     import xbmcvfs
 
+    # A pre-scrape only prepares the next episode: that is not "last played". The real play writes it.
+    if (g.REQUEST_PARAMS or {}).get('action') == 'preScrape':
+        return
+
     info = item_information.get('info', {}) or {}
     mediatype = info.get('mediatype', '')
     # For episodes use the SHOW's imdb_id (info has it under
@@ -189,6 +193,8 @@ class Resolver:
     torrent_resolve_failure_style = None
 
     def __init__(self):
+        # The source that produced the last stream link (a title alone does not say which debrid played it)
+        self.resolved_source = None
         self.torrent_resolve_failure_style = g.get_int_setting('general.resolvefailurehandling')
         sys.path.append(g.ADDON_USERDATA_PATH)
         self.return_data = None
@@ -278,6 +284,7 @@ class Resolver:
                     # Save winning title for reorder_sources() on next play.
                     if release_title:
                         g.set_setting('resolver.last_played_source', release_title)
+                    self.resolved_source = source
                     # Batch D / S13 — Feature #3: stash a tiny "last played" record
                     # for OpenInfo's dialog. Done here (right before `break`) so it
                     # only fires on a verified, going-to-be-played source — not on

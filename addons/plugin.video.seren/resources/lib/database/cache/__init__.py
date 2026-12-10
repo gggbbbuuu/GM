@@ -462,7 +462,8 @@ def use_cache(cache_hours=12):
             if func.__name__ == "get_sources":
                 overwrite_cache = kwargs.get("overwrite_cache", False)
                 # full_scrape only changes how thoroughly the list is built, so it shares the item's cache entry
-                kwargs_cache_value = {k: v for k, v in kwargs.items() if k not in ("overwrite_cache", "full_scrape")}
+                skipped = ("overwrite_cache", "full_scrape", "continuity_base", "stop_check")
+                kwargs_cache_value = {k: v for k, v in kwargs.items() if k not in skipped}
 
             else:
                 overwrite_cache = kwargs.pop("overwrite_cache", False)
@@ -486,6 +487,11 @@ def use_cache(cache_hours=12):
             if cached_data == CacheBase.NOT_CACHED:
                 fresh_result = func(*args, **kwargs)
                 if func.__name__ == "get_sources" and (not fresh_result or len(fresh_result[1]) == 0):
+                    return fresh_result
+                # A failed resolve (None) must not be cached: with the playback watchdog off, the pre-scrape's
+                # failure would otherwise be replayed as a failure when the real episode play reuses this same
+                # cache key, for up to cache_hours (SMR18).
+                if func.__name__ == "_resolve_with_title" and not fresh_result:
                     return fresh_result
                 try:
                     g.CACHE.set(

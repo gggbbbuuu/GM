@@ -5,6 +5,7 @@ import xbmc
 from resources.lib.database import simkl_sync
 from resources.lib.modules.exceptions import ActivitySyncFailure
 from resources.lib.modules.global_lock import GlobalLock
+from resources.lib.modules.inprocess import refresh_widgets_after_sync
 from resources.lib.modules.globals import g
 
 
@@ -212,7 +213,7 @@ class SimklSyncDatabase(simkl_sync.SimklSyncDatabase):
                     g.ADDON_NAME,
                     g.get_language_string(31084).format(movies_count + shows_count, playback_count),
                 )
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=widgetRefresh&playing=False")')
+                refresh_widgets_after_sync()
 
     def _sync_movies(self):
         """The read of the service (_sync_movies_remote), then the marks still waiting to be sent are shown as watched again (3.9.247)."""

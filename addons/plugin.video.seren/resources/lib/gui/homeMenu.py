@@ -48,7 +48,7 @@ class Menus:
             description=g.get_language_string(30370),
             menu_item=g.create_icon_dict("tools", g.ICONS_PATH),
         )
-        g.close_directory(g.CONTENT_MENU)
+        g.close_directory(g.CONTENT_MENU, switch_menu=True)
 
     @staticmethod
     def search_menu():
@@ -158,7 +158,7 @@ class Menus:
                 description=g.get_language_string(30385),
                 menu_item=g.create_icon_dict("test", g.ICONS_PATH),
             )
-        g.close_directory(g.CONTENT_MENU)
+        g.close_directory(g.CONTENT_MENU, switch_menu=True)
 
     @staticmethod
     def settings_tools():

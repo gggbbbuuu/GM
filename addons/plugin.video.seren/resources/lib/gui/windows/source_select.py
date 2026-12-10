@@ -10,7 +10,9 @@ from resources.lib.modules.exceptions import UnsupportedDebridProvider
 from resources.lib.modules.globals import g
 from resources.lib.modules.helpers import Resolverhelper
 from resources.lib.modules.helpers import SourcesHelper
+from resources.lib.modules import release_memory
 from resources.lib.modules.source_sorter import SourceSorter
+from resources.lib.modules.source_sorter import pin_state
 
 
 class SourceSelect(SourceWindow):
@@ -45,6 +47,17 @@ class SourceSelect(SourceWindow):
             if g.get_bool_setting("download.enabled"):
                 menu_items.append(("download", g.get_language_string(30473)))
             menu_items.append(("file_selection", g.get_language_string(30483)))
+            try:
+                state = pin_state(self.item_information, self.sources[self.position])
+            except Exception:
+                state = None
+            if state == "none":
+                menu_items.append(("pin", g.get_language_string(31819)))
+            elif state == "this":
+                menu_items.append(("unpin", g.get_language_string(31820)))
+            elif state == "other":
+                menu_items.append(("pin", g.get_language_string(31821)))
+                menu_items.append(("unpin", g.get_language_string(31822)))
             if self._filter_applied:
                 menu_items.append(("toggle_filter", g.get_language_string(30694)))
             else:
@@ -80,6 +93,10 @@ class SourceSelect(SourceWindow):
 
             elif action == "file_selection":
                 self._resolve_item(True)
+            elif action == "pin":
+                self._pin_source()
+            elif action == "unpin":
+                self._unpin_source()
             elif action == "toggle_filter":
                 self.toggle_filter()
 
@@ -110,6 +127,7 @@ class SourceSelect(SourceWindow):
             self.item_information,
             pack_select,
             overwrite_cache=pack_select,
+            manual_pick=True,
         )
 
         if self.stream_link is None or self.stream_link == "none":
@@ -119,6 +137,29 @@ class SourceSelect(SourceWindow):
         else:
             self.setProperty("instant_close", "true")
             self.close()
+
+    def _pin_source(self):
+        """M11: always use this release for this show. Explicit, so it overrides even a weak (tier 1-2) match."""
+        info = self.item_information["info"]
+        release_memory.pin(info["trakt_show_id"], self.sources[self.position], info.get("season"))
+        g.notification(g.ADDON_NAME, g.get_language_string(31823), time=2000, sound=False)
+        self._resort_after_pin_change()
+
+    def _unpin_source(self):
+        info = self.item_information["info"]
+        release_memory.unpin(info["trakt_show_id"])
+        g.notification(g.ADDON_NAME, g.get_language_string(31824), time=2000, sound=False)
+        self._resort_after_pin_change()
+
+    def _resort_after_pin_change(self):
+        """Re-order the list already on screen with the new pin state, without re-running filters or dedup
+        (those already happened; a pin/unpin changes only which release ranks first)."""
+        sorter = SourceSorter(self.item_information)
+        self.sources = sorter._sort_sources(self.sources)
+        if self._filter_applied and self._all_sources is not None:
+            self._all_sources = sorter._sort_sources(self._all_sources)
+        self.populate_sources_list()
+        self.set_default_focus(self.display_list, 2999, control_list_reset=True)
 
     def _full_scrape(self, max_timeout=False):
         """Ask every enabled scraper of every enabled tier (nothing ends the scrape early, stored releases are

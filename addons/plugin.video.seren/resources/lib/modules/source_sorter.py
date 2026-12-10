@@ -1,11 +1,123 @@
-from difflib import SequenceMatcher
+import re
 
 import xbmcgui
 
 from resources.lib.common.source_utils import get_accepted_resolution_set, is_foreign_release, build_user_language_sets, get_undesirables, is_undesirable
 from resources.lib.common.tools import FixedSortPositionObject, is_anime_by_genre
 from resources.lib.modules import release_groups
+from resources.lib.modules import release_memory
 from resources.lib.modules.globals import g
+
+
+_CRC_TAG_RE = re.compile(r"\[[0-9a-f]{8}\]")
+_VIDEO_EXT_RE = re.compile(r"\.(?:mkv|mp4|avi|m4v|ts)$")
+# Tried in this order: S01E02 / 1x02, a daily show's date, anime " - 07", "E07", a bare number before the quality tag.
+_EPISODE_MARKER_RES = tuple(
+    re.compile(p)
+    for p in (
+        r"(?<![a-z0-9])(?:s\d{1,2}[ ._-]?e\d{1,4}(?:-?e\d{1,4})*|\d{1,2}x\d{2,3})(?:v\d)?(?![a-z0-9])",
+        r"(?<!\d)(?:19|20)\d\d[ ._-]\d\d[ ._-]\d\d(?!\d)",
+        r" - \d{1,4}(?:v\d)?(?![a-z0-9])",
+        r"(?<![a-z0-9])ep?\d{2,4}(?:v\d)?(?![a-z0-9])",
+        r"(?<![a-z0-9.])\d{2,4}(?:v\d)?(?=[ ._\[\](-]+(?:\d{3,4}p(?![a-z0-9])))",
+    )
+)
+_TECH_TOKEN_RE = re.compile(
+    r"(?<![a-z0-9])(?:(?:f?hd)?\d{3,4}[pi]|4k|uhd|web[ ._-]?(?:dl|rip)|blu[ ._-]?ray|bdrip|brrip|hdtv|remux|x26[45]|h[ ._]?26[45]"
+    r"|hevc|av1|xvid|divx|dvdrip|hdrip)(?![a-z0-9])"
+)
+# Tags that tell releases apart and are sometimes written before the resolution, among the episode title words.
+_KEPT_TAG_RE = re.compile(
+    r"(?<![a-z0-9])(?:hdr10|hdr|dv|dovi|3d|extended|amzn|nf|dsnp|atvp|hulu|hmax|multi|dual|french|truefrench|subfrench"
+    r"|vostfr|german|ita|italian|spanish|latino|rus|hindi|korean)(?![a-z0-9])"
+)
+_TRAILING_NUMBER_RE = re.compile(r" - \d{1,4}(?:v\d)?[ \(\[]*$")
+_SEPARATORS_RE = re.compile(r"[ ._\-\[\]()]+")
+
+
+def _continuity_key(release_title):
+    """
+    A release name without what changes from one episode to the next: the episode number and the episode title.
+
+    Two episodes of one release (same group, quality and source tags) give the same key. A name with no episode
+    marker, such as a season pack, is only tidied, so it matches itself and nothing else.
+    """
+    name = _VIDEO_EXT_RE.sub("", _CRC_TAG_RE.sub("", str(release_title).lower()).strip())
+    parts = [name]
+    for marker_re in _EPISODE_MARKER_RES:
+        marker = marker_re.search(name)
+        if marker:
+            rest = name[marker.end():]
+            tech = _TECH_TOKEN_RE.search(rest)
+            # Some names carry the number twice ("Title - 06 (S01E06)"): drop the one left in front of the marker.
+            title = _TRAILING_NUMBER_RE.sub("", name[: marker.start()])
+            # With no quality tag after the marker, everything after it is kept.
+            if tech:
+                parts = [title, " ".join(_KEPT_TAG_RE.findall(rest[: tech.start()])), rest[tech.start():]]
+            else:
+                parts = [title, rest]
+            break
+    return "|".join(_SEPARATORS_RE.sub(" ", part).strip() for part in parts)
+
+
+def prepare_last(record):
+    """A stored release record, ready for repeated continuity_tier() calls: the normalised key plus its attributes."""
+    return {"norm": _continuity_key(record["title"]),
+            **{k: record.get(k, "") for k in ("hash", "group", "quality", "src", "codec", "hdr")}}
+
+
+def continuity_tier(last, source):
+    """
+    How closely a source continues the stored release, highest first:
+      4 same torrent hash, 3 same release (apart from episode number/title), 2 same group+quality+source+codec+HDR,
+      1 same group+quality only, 0 no match (including when the group or quality is unknown on either side).
+    """
+    if last["hash"] and str(source.get("hash") or "").lower() == last["hash"]:
+        return 4
+    if _continuity_key(source.get("release_title", "")) == last["norm"]:
+        return 3
+    a = release_memory.source_attributes(source)
+    if not last["group"] or a["group"] != last["group"] or not last["quality"] or a["quality"] != last["quality"]:
+        return 0
+    if (a["src"], a["codec"], a["hdr"]) == (last["src"], last["codec"], last["hdr"]):
+        return 2
+    return 1
+
+
+def continuity_match_state(item_information, sources):
+    """
+    (key of the release last played from this show, whether a source is close enough to skip a full rescrape), or
+    None when there is nothing to match: not an episode, the setting is off, or nothing has been played from the show.
+
+    The threshold is tier >= 3 (same hash, or the same release apart from episode number/title) — the same strictness
+    Phase 1's exact continuity-key match already had, so a mere same-group-and-quality source (tier 1/2) still lets
+    the background full scrape run, as tested at 3.9.296.
+    """
+    info = item_information["info"]
+    if info["mediatype"] != g.MEDIA_EPISODE or not g.get_bool_setting("general.lastreleasenamepriority"):
+        return None
+    record = release_memory.recall_pin(info['trakt_show_id']) or release_memory.recall_record(info['trakt_show_id'])
+    if not record:
+        return None
+    last = prepare_last(record)
+    return last["norm"], any(continuity_tier(last, s) >= 3 for s in sources)
+
+
+def pin_state(item_information, source):
+    """For the Source Select pin/unpin menu. None: hide (not an episode, the switch is off, or no show id).
+    "none": no pin exists. "this": a pin exists and this source matches it (tier >= 3). "other": a pin exists
+    for a different release. Lives here, not in release_memory, which source_sorter already imports (release_memory
+    cannot import source_sorter back without a cycle)."""
+    info = item_information.get("info") or {}
+    if info.get("mediatype") != g.MEDIA_EPISODE or not g.get_bool_setting("general.lastreleasenamepriority"):
+        return None
+    show_id = info.get("trakt_show_id")
+    if not show_id:
+        return None
+    pinned = release_memory.recall_pin(show_id)
+    if not pinned:
+        return "none"
+    return "this" if continuity_tier(prepare_last(pinned), source) >= 3 else "other"
 
 
 class SourceSorter:
@@ -314,12 +426,26 @@ class SourceSorter:
             10: self._get_release_group_sort_key,
         }
 
+        self._last_release = None
+        self._pinned = False
+        self._binge_enabled = g.get_bool_setting("general.bingePreferSeasonPack")
+        self._binge_insert_at = 0
+        has_continuity = False
+
         if self.mediatype == g.MEDIA_EPISODE and g.get_bool_setting("general.lastreleasenamepriority"):
-            self.last_release_name = g.get_runtime_setting(
-                f"last_resolved_release_title.{self.item_information['info']['trakt_show_id']}"
-            )
-            if self.last_release_name:
+            show_id = self.item_information['info']['trakt_show_id']
+            pinned = release_memory.recall_pin(show_id)
+            if pinned:
+                self._last_release = prepare_last(pinned)
+                self._pinned = True
                 sort_methods.append((self._get_last_release_name_sort_key, False))
+                has_continuity = True
+            else:
+                record = release_memory.recall_record(show_id)
+                if record:
+                    self._last_release = prepare_last(record)
+                    sort_methods.append((self._get_last_release_name_sort_key, False))
+                    has_continuity = True
 
         for i in range(1, 9):
             sm = g.get_int_setting(f"general.sortmethod.{i}")
@@ -339,6 +465,17 @@ class SourceSorter:
                 self._get_hdr_sort_order()
 
             sort_methods.append((sort_method_settings[sm], reverse))
+
+        # M9: where a promoted season pack would sit among the user's own configured levels (computed
+        # here, before anime/continuity/package are appended, so it only ever counts configured levels) -
+        # right before the first Size/Seeders level, or after the last configured level if neither is
+        # present, or at index 0 with no configured levels at all.
+        configured = sort_methods[1:] if has_continuity else sort_methods[:]
+        self._binge_insert_at = next(
+            (i for i, (m, _) in enumerate(configured)
+             if m in (self._get_size_sort_key, self._get_seeders_sort_key)),
+            len(configured),
+        )
 
         # Anime fansub version preference: auto-append as tiebreaker for anime content.
         # Prefers v2 over v1, v3 over v2, etc. — always desirable for anime.
@@ -366,6 +503,7 @@ class SourceSorter:
             sort_methods.append((self._get_package_sort_key, False))
 
         self.sort_methods = sort_methods
+        self._active_sort_methods = sort_methods
 
     def _get_type_sort_order(self):
         """
@@ -437,11 +575,35 @@ class SourceSorter:
         :return: The list of sorted sources
         :rtype: list
         """
+        # M12: the continuity sort key is only an override (first/highest-priority sort method,
+        # ahead of the user's own Source Type / Release Group levels) for tiers 3-4 (same hash, or
+        # the same release apart from episode number/title) — a near-certain continuation of the
+        # same release, or for a user pin (explicit, not inferred, at any tier). Tiers 1-2 (same
+        # group+quality, possibly different source/codec/HDR) are a much weaker inferred signal —
+        # just "stylistically similar" — so they are demoted to a final tiebreak instead, applied
+        # only among sources that already tie on the user's own sort levels, never ahead of them.
+        has_continuity = bool(self.sort_methods) and self.sort_methods[0][0] == self._get_last_release_name_sort_key
+        rest = list(self.sort_methods[1:]) if has_continuity else list(self.sort_methods)
+        max_tier = max((continuity_tier(self._last_release, s) for s in sources_list), default=0) if has_continuity else 0
+        demote = has_continuity and not self._pinned and max_tier < 3
+
+        # M9: promote season packs only when no near-certain continuation exists yet (a binge start:
+        # the first episode ever played, a new season, or a stored release that is gone) and there is
+        # no pin (a pin is the user's explicit choice and is never second-guessed by a pack guess).
+        if self._binge_enabled and not self._pinned and max_tier < 3:
+            i = self._binge_insert_at
+            rest = rest[:i] + [(self._get_binge_pack_sort_key, False)] + rest[i:]
+
+        if has_continuity:
+            self._active_sort_methods = (rest + [self.sort_methods[0]]) if demote else ([self.sort_methods[0]] + rest)
+        else:
+            self._active_sort_methods = rest
+
         sources_list = sorted(sources_list, key=lambda s: s['release_title'])
         return sorted(sources_list, key=self._get_sort_key_tuple, reverse=True)
 
     def _get_sort_key_tuple(self, source):
-        return tuple(-sm(source) if reverse else sm(source) for (sm, reverse) in self.sort_methods if sm)
+        return tuple(-sm(source) if reverse else sm(source) for (sm, reverse) in self._active_sort_methods if sm)
 
     def _get_type_sort_key(self, source):
         return self.type_priorities.get(source.get("type"), -99)
@@ -481,11 +643,9 @@ class SourceSorter:
         return max(hdrp, dvp)
 
     def _get_last_release_name_sort_key(self, source):
-        sm = SequenceMatcher(None, self.last_release_name, source['release_title'], autojunk=False)
-        if sm.real_quick_ratio() < 1:
-            return 0
-        ratio = sm.ratio()
-        return 0 if ratio < 0.85 else ratio
+        # 4 same hash, 3 same release apart from episode number/title, 2 same group+quality+source+codec+HDR,
+        # 1 same group+quality only, 0 no match — the user's own sort levels still order everything inside each tier.
+        return continuity_tier(self._last_release, source)
 
     @staticmethod
     def _get_audio_channels_sort_key(source):
@@ -547,3 +707,10 @@ class SourceSorter:
         return {'single': 3, 'season': 2, 'show': 1}.get(
             source.get('package', ''), 0
         )
+
+    @staticmethod
+    def _get_binge_pack_sort_key(source):
+        """M9: promote a season pack (not a full-show pack) at the start of a binge, so the chain
+        that follows (tier 4, same hash) comes from one torrent. See _sort_sources for when this
+        key is actually included."""
+        return 1 if source.get('package') == 'season' else 0

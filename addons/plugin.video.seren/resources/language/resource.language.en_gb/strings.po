@@ -3218,8 +3218,8 @@ msgstr "Status"
 
 #: /resources/settings.xml:1570
 msgctxt "#30569"
-msgid "Prioritize the Last Resolved Show Release Name"
-msgstr "Prioritize the Last Resolved Show Release Name"
+msgid "Keep the Same Release for Next Episodes"
+msgstr "Keep the Same Release for Next Episodes"
 
 #: /resources/settings.xml:1583 /resources/settings.xml:1606
 #: /resources/settings.xml:1629 /resources/settings.xml:1652
@@ -4251,8 +4251,8 @@ msgid "Tier 6 — Public Trackers"
 msgstr "Tier 6 — Public Trackers"
 
 msgctxt "#30810"
-msgid "Reliable public torrent trackers. Providers: EZTV, Kickass2, PirateBay, YTS, TorrentFunk, TorrentGalaxy, Torlock."
-msgstr "Reliable public torrent trackers. Providers: EZTV, Kickass2, PirateBay, YTS, TorrentFunk, TorrentGalaxy, Torlock."
+msgid "Reliable public torrent trackers. Providers: EZTV, Kickass2, PirateBay, YTS, TorrentFunk, TheRARBG, Torlock."
+msgstr "Reliable public torrent trackers. Providers: EZTV, Kickass2, PirateBay, YTS, TorrentFunk, TheRARBG, Torlock."
 
 msgctxt "#30811"
 msgid "Easynews"
@@ -5575,22 +5575,6 @@ msgctxt "#31168"
 msgid "Backup, restore, or wipe Seren's settings and data"
 msgstr "Backup, restore, or wipe Seren's settings and data"
 
-msgctxt "#31169"
-msgid "Local Files"
-msgstr "Local Files"
-
-msgctxt "#31170"
-msgid "Local/NAS File Scraper"
-msgstr "Local/NAS File Scraper"
-
-msgctxt "#31171"
-msgid "Enable or disable scanning local or network-mounted (SMB/NFS) folders for video files matching your library. Uses the folder below and the Downloads location, if set."
-msgstr "Enable or disable scanning local or network-mounted (SMB/NFS) folders for video files matching your library. Uses the folder below and the Downloads location, if set."
-
-msgctxt "#31172"
-msgid "Local scraper folder"
-msgstr "Local scraper folder"
-
 msgctxt "#31173"
 msgid "Downloads"
 msgstr "Downloads"
@@ -5614,14 +5598,6 @@ msgstr "Limited"
 msgctxt "#31178"
 msgid "Concurrent Download Limit"
 msgstr "Concurrent Download Limit"
-
-msgctxt "#31179"
-msgid "Move Completed Downloads to Local Library"
-msgstr "Move Completed Downloads to Local Library"
-
-msgctxt "#31180"
-msgid "When enabled, a completed download is relocated into the Local Scraper folder, preserving any subfolder structure. Requires both the Downloads location and Local Scraper folder to be set."
-msgstr "When enabled, a completed download is relocated into the Local Scraper folder, preserving any subfolder structure. Requires both the Downloads location and Local Scraper folder to be set."
 
 msgctxt "#31181"
 msgid "Organize Downloads into Subfolders"
@@ -5914,10 +5890,6 @@ msgstr "Check installed provider packages for updates now and choose which one t
 msgctxt "#31253"
 msgid "Opens a window listing your installed provider packages, where you can view their details and toggle individual providers within each package on or off."
 msgstr "Opens a window listing your installed provider packages, where you can view their details and toggle individual providers within each package on or off."
-
-msgctxt "#31254"
-msgid "Folder Seren scans for local or NAS video files when Local/NAS File Scraper is enabled. Download Location (if set) is scanned as well - only one of the two needs to be set."
-msgstr "Folder Seren scans for local or NAS video files when Local/NAS File Scraper is enabled. Download Location (if set) is scanned as well - only one of the two needs to be set."
 
 msgctxt "#31255"
 msgid "Include Orion's torrent results when scraping. Only takes effect while Orion (Orionoid) above is enabled."
@@ -6308,8 +6280,8 @@ msgid "Opens a window to set the order sources are ranked in, including source t
 msgstr "Opens a window to set the order sources are ranked in, including source type, debrid provider, and HDR format priority."
 
 msgctxt "#31352"
-msgid "When picking a source for an episode, prioritize release names matching whatever you last played from that show, to keep binge-watching on a consistent encode/release group. TV only - has no effect on movies."
-msgstr "When picking a source for an episode, prioritize release names matching whatever you last played from that show, to keep binge-watching on a consistent encode/release group. TV only - has no effect on movies."
+msgid "The next episode picks the same release as the one you last watched from that show. If the background search near the end of an episode doesn't find it, a full scrape runs. TV only."
+msgstr "The next episode picks the same release as the one you last watched from that show. If the background search near the end of an episode doesn't find it, a full scrape runs. TV only."
 
 msgctxt "#31353"
 msgid "Which service's info (title, plot, cast, etc.) wins when merging metadata from multiple sources: Trakt, TMDb, or TVDB."
@@ -8279,10 +8251,34 @@ msgctxt "#31816"
 msgid "Shows a row at the top of a list that changes several titles at once: Restore Dropped Shows or Movies (Trakt, MDBList, WeTrakr), Restore Shows on Hold (WeTrakr) and Drop Shows on the Trakt watchlist. Turn off to hide all of them. A single title can still be changed from its own menu."
 msgstr ""
 
-msgctxt "#31817"
-msgid "Prefetch sources when an OpenInfo page stays open"
+msgctxt "#31819"
+msgid "Always use this release for this show"
 msgstr ""
 
-msgctxt "#31818"
-msgid "Queues the silent re-scrape for the movie, or its next-up episode, after about 8 seconds spent on its OpenInfo page. Uses provider and debrid requests for titles you may not end up playing."
+msgctxt "#31820"
+msgid "Stop always using this release"
+msgstr ""
+
+msgctxt "#31821"
+msgid "Always use this release for this show instead"
+msgstr ""
+
+msgctxt "#31822"
+msgid "Stop always using the pinned release"
+msgstr ""
+
+msgctxt "#31823"
+msgid "This show will always use this release when it is available"
+msgstr ""
+
+msgctxt "#31824"
+msgid "This show no longer uses a pinned release"
+msgstr ""
+
+msgctxt "#31825"
+msgid "Prefer a Season Pack When Starting a Show"
+msgstr ""
+
+msgctxt "#31826"
+msgid "When no release from your last episode is available (first episode, new season), a season pack is preferred over single-episode releases of the same quality, so the following episodes play from the same torrent. Your quality, source type and release group order still come first; seeders and size come after. Needs Keep the Same Release for Next Episodes."
 msgstr ""

@@ -1735,31 +1735,6 @@ class GlobalVariables:
     def wetrakr_active(self):
         return bool(self.get_setting('wetrakr.auth')) and self.get_bool_setting('wetrakr.enabled', True)
 
-    def local_scraping_configured(self):
-        """Settings-only check, no I/O — safe to call from the synchronous dispatch path."""
-        if not self.get_bool_setting('local.fileInspection'):
-            return False
-        for setting_id in ('local.location', 'download.location'):
-            folder = (self.get_setting(setting_id) or '').strip()
-            if folder and folder.lower() != 'userdata':
-                return True
-        return False
-
-    def local_playback_available(self):
-        """Adds a filesystem liveness probe on top of local_scraping_configured() —
-        only call this from a worker thread, never the synchronous dispatch path."""
-        if not self.local_scraping_configured():
-            return False
-        tried = []
-        for setting_id in ('local.location', 'download.location'):
-            folder = (self.get_setting(setting_id) or '').strip()
-            if folder and folder.lower() != 'userdata':
-                tried.append(folder)
-                if xbmcvfs.exists(tools.ensure_path_is_dir(folder)):
-                    return True
-        self.log(f"Local scraper: configured folder(s) not accessible: {tried}", "info")
-        return False
-
     @cached_property
     def _premiumize_enabled(self):
         return bool(self.get_setting("premiumize.token") != "" and self.get_bool_setting("premiumize.enabled"))
@@ -2195,7 +2170,7 @@ class GlobalVariables:
                 self.log(f"InfoTagVideo.addVideoStream failed: {exc}", "warning")
         item.addStreamInfo("video", {})
 
-    def close_directory(self, content_type, sort=False, cache=False):
+    def close_directory(self, content_type, sort=False, cache=False, switch_menu=False):
         if sort == "title":
             xbmcplugin.addSortMethod(self.PLUGIN_HANDLE, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE)
         if sort == "episode":
@@ -2203,7 +2178,8 @@ class GlobalVariables:
         if not sort:
             xbmcplugin.addSortMethod(self.PLUGIN_HANDLE, xbmcplugin.SORT_METHOD_NONE)
         xbmcplugin.setContent(self.PLUGIN_HANDLE, content_type)
-        menu_caching = self.menu_caching_enabled or cache
+        # switch_menu: rows depend on the watch-service switches, so Kodi must not keep a copy (it showed the old menu after a switch)
+        menu_caching = (self.menu_caching_enabled or cache) and not switch_menu
         xbmcplugin.endOfDirectory(self.PLUGIN_HANDLE, cacheToDisc=menu_caching)
         self.set_view_type(content_type)
 

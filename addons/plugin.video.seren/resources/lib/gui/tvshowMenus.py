@@ -215,7 +215,7 @@ class Menus:
                 description=g.get_language_string(30374),
                 menu_item=g.create_icon_dict("shows_search", g.ICONS_PATH),
             )
-        g.close_directory(g.CONTENT_MENU)
+        g.close_directory(g.CONTENT_MENU, switch_menu=True)
 
     @staticmethod
     def my_shows():
@@ -561,7 +561,7 @@ class Menus:
                 description=g.get_language_string(31742),
                 menu_item=g.create_icon_dict("shows_watched", g.ICONS_PATH),
             )
-        g.close_directory(g.CONTENT_MENU)
+        g.close_directory(g.CONTENT_MENU, switch_menu=True)
 
     def generic_endpoint(self, endpoint):
         trakt_endpoint = f"shows/{endpoint}"
@@ -616,7 +616,7 @@ class Menus:
             hide_unaired=False,
             hide_watched=False,
         )
-        if g.PAGE == 1 and g.get_bool_setting("general.dropped.restoreHeader", True):
+        if g.PAGE == 1 and g.get_bool_setting("general.dropped.restoreHeader", False):
             g.add_directory_item(
                 g.get_language_string(31521),
                 action="traktWatchlistBulkDrop",
@@ -677,7 +677,7 @@ class Menus:
     def dropped_shows(self):
         paginate = not g.get_bool_setting("general.paginatetraktlists")
         hide_watched = g.get_bool_setting("trakt.dropped.hideWatched")
-        show_restore = g.get_bool_setting("general.dropped.restoreHeader", True)
+        show_restore = g.get_bool_setting("general.dropped.restoreHeader", False)
         trakt_list = self.shows_database.extract_trakt_page(
             "users/hidden/dropped",
             type="show",

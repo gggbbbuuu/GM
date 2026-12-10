@@ -326,6 +326,21 @@ def _release_run():
     g.clear_runtime_setting(_RUNNING_KEY)
 
 
+def _wait_while_busy():
+    """Waits (at most MAX_DELAY) while Kodi is busy starting a video. False when the due run is no longer wanted."""
+    from resources.lib.modules import bridgeHold
+
+    reason = bridgeHold.hold_reason()
+    if not reason:
+        return True
+    g.log(f"bridgeSync: due, waiting - {reason}", "info")
+    waited = bridgeHold.wait_clear(bridgeHold.MAX_DELAY, abort=g.abort_requested)
+    if g.abort_requested():
+        return False
+    g.log(f"bridgeSync: waited {waited:.0f}s", "info")
+    return bool(_enabled() and _interval_elapsed())  # another run may have happened, or sync switched off, meanwhile
+
+
 def run(force=False):
     """Returns True when a reconciliation really ran (the trigger schedules follow-ups only after one)."""
     if not _enabled():
@@ -336,6 +351,10 @@ def run(force=False):
         g.log("bridgeSync: a previous run is still in progress - skipping", "info")
         return False
     try:
+        # A forced run comes from the trigger, which has already checked; a timed one waits here while Kodi is busy. The wait is
+        # inside the run flag, so no second run can start beside this one.
+        if not force and not _wait_while_busy():
+            return False
         from resources.lib.database.bridge_sync import BridgeSyncDatabase
 
         bridge = _Bridge(bridge_providers(), BridgeSyncDatabase())
@@ -485,13 +504,18 @@ class _Bridge:
             bridge_entries.begin_run()  # the service lives for hours: forget the per-run anime caches
         except Exception as e:
             g.log(f"bridgeSync: anime cache reset failed - {type(e).__name__}", "warning")
-        for fn in (
-            self._sync_watched_movies,
-            self._sync_watched_episodes,
-            self._sync_watchlist,
-            self._sync_collection,
-            self._sync_progress,
+        self._paused_total = 0
+        for number, fn in enumerate(
+            (
+                self._sync_watched_movies,
+                self._sync_watched_episodes,
+                self._sync_watchlist,
+                self._sync_collection,
+                self._sync_progress,
+            )
         ):
+            if number:  # only between two steps: each step reads and writes on its own, so nothing it read goes stale
+                self._pause_if_busy(fn.__name__)
             if g.abort_requested():
                 return
             try:
@@ -501,6 +525,18 @@ class _Bridge:
         self._simkl_finish()
         self._finish_run()
         g.log("bridgeSync: reconciliation complete", "info")
+
+    def _pause_if_busy(self, label):
+        """Waits a short while when Kodi is busy starting a video (capped per step and per run)."""
+        from resources.lib.modules import bridgeHold
+
+        left = bridgeHold.PAUSE_TOTAL - self._paused_total
+        reason = bridgeHold.hold_reason(start=False) if left > 0 else ""
+        if not reason:
+            return
+        waited = bridgeHold.wait_clear(min(bridgeHold.PAUSE_STEP, left), start=False, abort=g.abort_requested)
+        self._paused_total += waited
+        g.log(f"bridgeSync: paused {waited:.0f}s before {label} - {reason}", "info")
 
     # endregion
 

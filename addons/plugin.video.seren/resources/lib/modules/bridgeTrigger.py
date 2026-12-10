@@ -17,7 +17,8 @@ _FOLLOWUP_DELAY seconds, up to _MAX_FOLLOWUPS times; a removal also has to have 
 bridgeSync._REMOVE_CONFIRM_SECONDS, so two reads made seconds apart can never confirm each other.
 
 The service thread does no network work and holds no token: the reads and the run happen in RunPlugin interpreters, like
-every other heavy job in Seren. It never starts one while a video plays (the request stays and is served afterwards).
+every other heavy job in Seren. It never starts one while a video plays, nor while Kodi is busy starting one (modules/bridgeHold.py, at most
+MAX_DELAY); the request stays and is served afterwards.
 """
 import threading
 import time
@@ -70,6 +71,7 @@ class BridgeTrigger(threading.Thread):
         self._started_at = 0.0  # when the interpreter we are waiting for was started; 0 = not waiting
         self._followup_at = 0.0
         self._followups = 0
+        self._held_since = 0.0
 
     def stop(self):
         self._stop_event.set()
@@ -124,7 +126,15 @@ class BridgeTrigger(threading.Thread):
         if now - self._last_start < _MIN_GAP:
             return
         if xbmc.Player().isPlaying():
+            self._held_since = 0.0  # the longest wait counts one unbroken busy stretch, not one spread over an episode
             return
+        from resources.lib.modules import bridgeHold
+
+        if bridgeHold.hold_reason():  # Kodi is busy starting a video: wait, at most MAX_DELAY
+            self._held_since = self._held_since or now
+            if now - self._held_since < bridgeHold.MAX_DELAY:
+                return
+        self._held_since = 0.0
         if action == "bridgeTriggerPoll":
             self._last_poll = now
         else:

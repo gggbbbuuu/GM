@@ -5,6 +5,7 @@ import xbmc
 from resources.lib.database import mdblist_sync
 from resources.lib.modules.exceptions import ActivitySyncFailure
 from resources.lib.modules.global_lock import GlobalLock
+from resources.lib.modules.inprocess import refresh_widgets_after_sync
 from resources.lib.modules.globals import g
 
 
@@ -124,7 +125,7 @@ class MDBListSyncDatabase(mdblist_sync.MDBListSyncDatabase):
 
             if watched_count or playback_count:
                 g.notification_unless_playing(g.ADDON_NAME, g.get_language_string(30953).format(watched_count, playback_count))
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=widgetRefresh&playing=False")')
+                refresh_widgets_after_sync()
 
     def _sync_dropped(self, stamp):
         """Which shows are dropped (GET sync/dropped), read only when MDBList's dropped_at moved (it moves on a drop and on a restore,

@@ -23,6 +23,11 @@ class PlayingNext(SmartPlayWindow):
                 pass
             g.clear_runtime_setting("anime.skipOutroEnd")
 
+        # A short title ("Episode 13") leaves the right half of its line free for the plot; wide characters count twice
+        title = str((self.item_information or {}).get("info", {}).get("title") or "")
+        if sum(2 if ord(c) > 0x2E7F else 1 for c in title) <= 12:
+            self.setProperty("plot.tall", "true")
+
     def smart_play_action(self):
         if self.default_action == 1 and self.playing_file == self.getPlayingFile() and not self.closed:
             self.pause()

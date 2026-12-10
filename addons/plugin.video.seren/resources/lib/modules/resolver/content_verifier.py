@@ -536,6 +536,9 @@ class ContentVerifier:
             r"(?:сезон[а-я]*|temporadas?|staffel|saisons?|stagion[ei]|sezon|seizoen|"
             r"säsong|mùa|phần|ซีซ[\u0e31\u0e48]*น|ภาค|ฤดูกาล(?:ที่)?|シーズン|시즌|الموسم|موسم)"
             r"\W{0,3}(\d+)(?:\s*[-–—~〜]\s*(\d+))?"), False),
+        # "1ª Temporada", "2º Temporada": number before the word. The ordinal sign is required and the
+        # plural "Temporadas" (a multi-season pack) is left alone.
+        (re.compile(r"(?<!\d)(\d{1,2})\s*(?:ª|º|°|&ordf;|&ordm;)[\s._]*temporada(?![a-z])()"), False),  # () = no range: _marker_ranges reads group 2
         # "第1季", "第1-3季", "第2期"
         (re.compile(r"第\s*(\d+)(?:\s*[-–—~〜至到]\s*第?(\d+))?\s*[季期]"), False),
     )
@@ -627,7 +630,7 @@ class ContentVerifier:
 
         # Common SxxExx patterns against Trakt season/episode
         patterns = [
-            rf"s0?{re.escape(s)} ?e0?{re.escape(e)}(?:e\d+)?(?:\s|$|\.)",
+            rf"s0?{re.escape(s)} ?(?:(?:episode|ep) ?|e)0?{re.escape(e)}(?:e\d+)?(?:\s|$|\.)",
             rf"season ?0?{re.escape(s)} ?(?:episode|ep) ?0?{re.escape(e)}",
             rf" 0?{re.escape(s)} ?x ?0?{re.escape(e)} ",
         ]
@@ -648,7 +651,7 @@ class ContentVerifier:
 
             # SxxExx patterns against alt season/episode
             alt_sxe_patterns = [
-                rf"s0?{re.escape(alt_s)} ?e0?{re.escape(alt_e)}(?:e\d+)?(?:\s|$|\.)",
+                rf"s0?{re.escape(alt_s)} ?(?:(?:episode|ep) ?|e)0?{re.escape(alt_e)}(?:e\d+)?(?:\s|$|\.)",
                 rf"season ?0?{re.escape(alt_s)} ?(?:episode|ep) ?0?{re.escape(alt_e)}",
                 rf" 0?{re.escape(alt_s)} ?x ?0?{re.escape(alt_e)} ",
             ]
@@ -686,6 +689,12 @@ class ContentVerifier:
             if has_ordinal_season and has_ep_num:
                 return True
 
+        # The fallback regex ignores the season in "S02 Ep 08" forms: reject another season here
+        stated = re.findall(r"\bs0?(\d{1,2}) ?(?:ep|episode) ?\d", clean_release)
+        allowed = {int(n) for n in (season, alt_s) if n.isdigit()}
+        if stated and allowed and not allowed.intersection(int(n) for n in stated):
+            return False
+
         # Also accept if the full episode regex matches
         return self._verify_episode_regex(clean_release)
 
@@ -708,6 +717,12 @@ class ContentVerifier:
         for pattern in season_patterns:
             if pattern in clean_release:
                 return True
+
+        # "S1E1-7 of 7" / "S1E1-7 (7)": episodes 1..N of this season
+        run = re.search(rf"\bs0?{re.escape(season)} ?e0?1 (\d+) (?:of \d+|\1\b)", clean_release)
+        episode = str(self.info.get("episode", ""))
+        if run and episode.isdigit() and int(episode) <= int(run.group(1)):
+            return True
 
         # Also check the cour-corrected alternative season if present
         alt_s = str(self.info.get("alternative_season", ""))
@@ -737,6 +752,18 @@ class ContentVerifier:
         ]
         if any(kw in clean_release for kw in pack_keywords):
             return True
+
+        # "INTEGRALE" = complete, but "S02 INTEGRALE" / "Saison 2 Integrale" is only that season
+        if "integrale" in clean_release:
+            named = re.findall(
+                r"(?:\bs|\b(?:season|saison|stagione|temporada|staffel)s? ?)0?(\d{1,2})(?!\d)"
+                r"(?: (?:a |to )?s?0?(\d{1,2})(?![\dp]))?"
+                r"|\b(\d{1,2}) ?(?:ere|er|eme|st|nd|rd|th)? (?:season|saison|temporada)\b",
+                clean_release,
+            )
+            numbers = [int(n) for groups in named for n in groups if n]
+            if not numbers or (season.isdigit() and min(numbers) <= int(season) <= max(numbers)):
+                return True
 
         # Check for season range that includes our season (e.g. "s01 s05")
         s = int(season) if season.isdigit() else 0

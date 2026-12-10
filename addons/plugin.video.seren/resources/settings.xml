@@ -30,7 +30,7 @@
 				</setting>
 				<setting id="general.dropped.restoreHeader" type="boolean" label="31815" help="31816">
 					<level>0</level>
-					<default>true</default>
+					<default>false</default>
 					<control type="toggle"/>
 				</setting>
 				<setting id="general.genres.endpoint.movies" type="integer" label="30447" help="31220">
@@ -479,16 +479,6 @@
 						<dependency type="visible">
 							<condition operator="is" setting="download.concurrency.mode">1</condition>
 						</dependency>
-						<dependency type="visible">
-							<condition operator="is" setting="download.enabled">true</condition>
-						</dependency>
-					</dependencies>
-				</setting>
-				<setting id="download.automoveToLocal" type="boolean" label="31179" help="31180">
-					<level>0</level>
-					<default>false</default>
-					<control type="toggle"/>
-					<dependencies>
 						<dependency type="visible">
 							<condition operator="is" setting="download.enabled">true</condition>
 						</dependency>
@@ -3175,27 +3165,6 @@
 					<control type="toggle"/>
 				</setting>
 			</group>
-			<group id="3b" label="31169">
-				<setting id="local.fileInspection" type="boolean" label="31170" help="31171">
-					<level>0</level>
-					<default>false</default>
-					<control type="toggle"/>
-				</setting>
-				<setting id="local.location" type="path" label="31172" help="31254">
-					<level>0</level>
-					<default/>
-					<dependencies>
-						<dependency type="visible">
-							<condition operator="is" setting="local.fileInspection">true</condition>
-						</dependency>
-					</dependencies>
-					<constraints>
-						<allowempty>true</allowempty>
-						<writable>true</writable>
-					</constraints>
-					<control type="button" format="path"/>
-				</setting>
-			</group>
 			<group id="3" label="30794">
 				<setting id="scraping.tier0" type="boolean" label="30795" help="30796">
 					<level>0</level>
@@ -3274,16 +3243,6 @@
 					<control type="toggle"/>
 				</setting>
 				<setting id="scraping.prefetchWhilePlaying" type="boolean" label="31646" help="31647">
-					<level>0</level>
-					<default>true</default>
-					<dependencies>
-						<dependency type="enable">
-							<condition operator="is" setting="general.torrentCache">true</condition>
-						</dependency>
-					</dependencies>
-					<control type="toggle"/>
-				</setting>
-				<setting id="scraping.prefetchFromInfo" type="boolean" label="31817" help="31818">
 					<level>0</level>
 					<default>true</default>
 					<dependencies>
@@ -3866,8 +3825,18 @@
 				</setting>
 				<setting id="general.lastreleasenamepriority" type="boolean" label="30569" help="31352">
 					<level>0</level>
-					<default>true</default>
+					<default>false</default>
 					<control type="toggle"/>
+				</setting>
+				<setting id="general.bingePreferSeasonPack" type="boolean" label="31825" help="31826">
+					<level>0</level>
+					<default>false</default>
+					<control type="toggle"/>
+					<dependencies>
+						<dependency type="visible">
+							<condition operator="is" setting="general.lastreleasenamepriority">true</condition>
+						</dependency>
+					</dependencies>
 				</setting>
 				<setting id="releasegroups.autoupdate" type="boolean" label="31749" help="31750">
 					<level>0</level>

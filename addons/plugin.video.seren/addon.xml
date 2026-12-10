@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.seren" version="4.0.21" name="Seren" provider-name="Nixgates">
+<addon id="plugin.video.seren" version="4.0.23" name="Seren" provider-name="Nixgates">
     <requires>
         <import addon="xbmc.addon" version="17.9.910" />
         <import addon="xbmc.python" version="3.0.0" />
@@ -67,8 +67,9 @@
             <screenshot>resources/screenshots/screenshot-04.jpg</screenshot>
         </assets>
         <news>
-            Changelog 3.9.294
-[CHANGE] The switch for the Restore rows now also hides &quot;Drop Shows&quot; (Trakt watchlist) and &quot;Restore Shows on Hold&quot; (WeTrakr).
+            Changelog 3.9.304
+[NEW] Source Select: "Always use this release for this show" pins a release per show, so every later episode uses it when available, ahead of your own sort order (needs Keep the Same Release for Next Episodes). Unpin with "Stop always using this release".
+[NEW] Prefer a Season Pack When Starting a Show (new setting, off by default): when no release from your last episode is available yet (the first episode, or a new season), a season pack is preferred over single-episode releases of the same quality, so later episodes play from the same torrent. Your own quality, source type and release group order still come first.
         </news>
     </extension>
 </addon>

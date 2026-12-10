@@ -165,7 +165,7 @@ class SerenPlayer(xbmc.Player):
     def bookmark_sync(self):
         return bookmark.TraktSyncDatabase()
 
-    def play_source(self, stream_link, item_information, resume_time=None):
+    def play_source(self, stream_link, item_information, resume_time=None, direct=False):
         """Method for handling playing of sources.
 
         :param stream_link: Direct link of source to be played or dict containing more information about the stream
@@ -175,6 +175,8 @@ class SerenPlayer(xbmc.Player):
         :type item_information:dict
         :param resume_time:Time to resume the source at
         :type resume_time:int
+        :param direct: start with Player.play() (a Source Select re-pick, whose plugin handle is already used)
+        :type direct: bool
         :rtype:None
         """
         self.pre_scrape_initiated = False
@@ -205,7 +207,10 @@ class SerenPlayer(xbmc.Player):
         self.playing_next_time = max(self.playing_next_time, (self.item_information["info"].get("duration") or 0) * (1 - (g.get_int_setting("playingnext.percent") / 100)))
 
         self._playback_marker = g.set_playback_marker(item_information)
-        xbmcplugin.setResolvedUrl(g.PLUGIN_HANDLE, True, self._create_list_item(stream_link))
+        if direct:
+            self.play(stream_link, listitem=self._create_list_item(stream_link))
+        else:
+            xbmcplugin.setResolvedUrl(g.PLUGIN_HANDLE, True, self._create_list_item(stream_link))
 
         # Start skip-segment handler in background for episodes and movies
         if (
@@ -279,6 +284,7 @@ class SerenPlayer(xbmc.Player):
 
         # Manually trigger start state
         self.playback_started = True
+        self._clear_start_hold()
         self._claim_cleanup()
         self.playback_timestamp = time.time()
         try:
@@ -506,11 +512,19 @@ class SerenPlayer(xbmc.Player):
 
     # endregion
 
+    @staticmethod
+    def _clear_start_hold():
+        """Cross-Service Sync: the video is up, so the "starting" hold of this play request ends."""
+        from resources.lib.modules import bridgeHold
+
+        bridgeHold.clear_hold("Seren.Start")
+
     def _start_playback(self):
         if self.playback_started:
             return
 
         self.playback_started = True
+        self._clear_start_hold()
         self._claim_cleanup()
         self.playback_timestamp = time.time()
         self._running_path = self.getPlayingFile()
@@ -528,6 +542,9 @@ class SerenPlayer(xbmc.Player):
         if self._end_playback_done:
             return
         self._end_playback_done = True
+        from resources.lib.modules import bridgeHold
+
+        bridgeHold.set_hold("Seren.Quiet", bridgeHold.QUIET)  # Cross-Service Sync waits a moment after a video stops
         g.clear_playback_marker(self._playback_marker)
         locale_playback.restore_catalog_locale(self._locale_backup)
         self._handle_bookmark()

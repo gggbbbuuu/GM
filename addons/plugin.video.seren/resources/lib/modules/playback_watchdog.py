@@ -31,7 +31,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib.modules.globals import g
-from resources.lib.modules.resolver import Resolver
+from resources.lib.modules.resolver import Resolver, _stash_last_resolution
 from resources.lib.modules.resolver.content_verifier import ContentVerifier
 
 # Resume seek retry (3.9.104). Kodi can drop the first seekTime() when it arrives while the stream is still being
@@ -191,6 +191,8 @@ class PlaybackWatchdog(xbmc.Player):
         # Public: what the router hands to the next watchdog when a rescrape follows (see attempt_playback's carry)
         self.attempts_made = 0
         self.failed_titles = set()
+        # Public: the source attempt_playback actually committed to, for release_memory.remember() (SMR Phase 2)
+        self.committed_source = None
         self._monitor = xbmc.Monitor()
 
         # AV change tracking — fires when subtitle/audio streams change
@@ -329,6 +331,7 @@ class PlaybackWatchdog(xbmc.Player):
         """
         self._resume_time = float(resume_time) if resume_time else None
         self._playback_marker = ""
+        self.committed_source = None
         resolver = Resolver()
         verifier = ContentVerifier(item_information, sources)
         attempts = carry[0] if carry else 0
@@ -430,10 +433,21 @@ class PlaybackWatchdog(xbmc.Player):
             result = self._try_play(stream_link, source, item_information)
 
             if result == "success":
+                from resources.lib.modules import bridgeHold
+
+                bridgeHold.clear_hold("Seren.Start")
                 g.log(
                     f"Watchdog: Playback committed after {attempts} attempt(s)",
                     "info",
                 )
+                # OpenInfo's "last resolution" dialog is only written by resolve_multiple_until_valid_link, which
+                # the watchdog replaces (see module docstring); stash the watchdog's own committed pick here so
+                # OpenInfo shows what actually played, not a stale pre-scrape pick (SMR19).
+                try:
+                    _stash_last_resolution(source, item_information, release_title)
+                except Exception:
+                    g.log_stacktrace()
+                self.committed_source = source
                 return stream_link, release_title
 
             if result == "ended":
@@ -496,6 +510,11 @@ class PlaybackWatchdog(xbmc.Player):
         # Let Kodi deliver callbacks that are already waiting (earlier playback, the previous attempt's stop) before the
         # flags are cleared, so they cannot land inside this attempt. _playback_ended() catches any that still do.
         self._monitor.waitForAbort(0.2)
+
+        # Cross-Service Sync waits while this attempt starts (modules/bridgeHold.py), retries included
+        from resources.lib.modules import bridgeHold
+
+        bridgeHold.set_hold("Seren.Start", bridgeHold.START)
 
         # Reset state
         self._playback_error = False

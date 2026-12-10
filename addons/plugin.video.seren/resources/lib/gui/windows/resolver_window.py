@@ -3,6 +3,7 @@ from resources.lib.common import tools
 from resources.lib.gui.windows.single_item_window import SingleItemWindow
 from resources.lib.gui.windows.source_window import _get_quality_color
 from resources.lib.modules.globals import g
+from resources.lib.modules.resolver import _stash_last_resolution
 from resources.lib.modules.resolver import Resolver
 from resources.lib.modules.resolver.content_verifier import ContentVerifier
 
@@ -15,6 +16,7 @@ class ResolverWindow(SingleItemWindow):
     def __init__(self, xml_file, location=None, item_information=None, close_callback=None):
         super().__init__(xml_file, location, item_information=item_information)
         self.return_data = None, None
+        self.return_source = None
         self.progress = 1
         self.resolver = None
         self.sources = None
@@ -81,8 +83,15 @@ class ResolverWindow(SingleItemWindow):
                         continue
                     # Save the winning release title so reorder_sources() can
                     # bubble it to the top on the next play for the same series.
+                    self.return_source = source
                     if release_title:
                         g.set_setting('resolver.last_played_source', release_title)
+                    # OpenInfo's "last played" record: this window does not go through resolve_multiple_until_valid_link
+                    if not self.canceled:
+                        try:
+                            _stash_last_resolution(source, self.item_information, release_title)
+                        except Exception:
+                            g.log_stacktrace()
                     break
             except Exception:
                 g.log_stacktrace()

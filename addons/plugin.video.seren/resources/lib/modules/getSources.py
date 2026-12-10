@@ -90,7 +90,7 @@ SCRAPER_TIERS = {
     'bitsearch': 5, 'knaben': 5, 'torrentscsv': 5,
     # Tier 6 — Reliable public trackers
     'eztv': 6, 'kickass2': 6, 'piratebay': 6, 'yts': 6,
-    'torlock': 6, 'torrentfunk': 6, 'torrentgalaxy': 6,
+    'torlock': 6, 'torrentfunk': 6, 'therarbg': 6,
     # Tier 7 — Slow or unreliable
     'kickass': 7, 'magnetdl': 7, 'showrss': 7,
     'torrentdownload': 7, 'torrentproject2': 7,
@@ -186,12 +186,51 @@ def _coerce_seeds(value):
     return 0
 
 
+_PACK_MULTI_SEASON_RE = re.compile(r"\bs\d{1,2}\s?-\s?s?\d{1,2}\b|seasons?\s?\d{1,2}\s?-\s?\d{1,2}")
+_PACK_EP_RANGE_RE = re.compile(
+    r"\bs(\d{1,2})\s?e(?:p(?:isodes?)?)?\s?\(?\s?(\d{1,3})\s?(?:-|~|to)\s?(?:e(?:p(?:isodes?)?)?\s?)?(\d{1,3})"
+    r"(?![\dpk]|\s?bit|\s[01]\b)")  # not 1080p / 10bit / 4K / "5 1" audio
+_PACK_EP_MULTI_RE = re.compile(r"\bs(\d{1,2})((?:\s?e\d{1,3}){2,})(?!\d)")
+
+
+def _int_or_none(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def pack_range_excludes(torrent, item_information):
+    """True when a season pack's title states an episode range (S01 Ep 01-02, S01E01-E07, S01E01E02)
+    for this season that leaves out the requested episode. Anything unclear is kept."""
+    info = (item_information or {}).get("info", {})
+    if info.get("mediatype") != g.MEDIA_EPISODE or torrent.get("package") != "season":
+        return False
+    title = re.sub(r"[._]+", " ", str(torrent.get("release_title") or "").lower())
+    if "complete" in title or _PACK_MULTI_SEASON_RE.search(title):
+        return False
+    seasons = {s for s in (_int_or_none(info.get("season")), _int_or_none(info.get("alternative_season"))) if s is not None}
+    episodes = {e for e in (_int_or_none(info.get("episode")), _int_or_none(info.get("alternative_episode"))) if e is not None}
+    if not seasons or not episodes:
+        return False
+    covered = []
+    for m in _PACK_EP_RANGE_RE.finditer(title):
+        low, high = int(m.group(2)), int(m.group(3))
+        if int(m.group(1)) in seasons and high > low:
+            covered.append(set(range(low, high + 1)))
+    for m in _PACK_EP_MULTI_RE.finditer(title):
+        if int(m.group(1)) in seasons:
+            covered.append({int(n) for n in re.findall(r"\d+", m.group(2))})
+    return bool(covered) and not any(episodes & c for c in covered)
+
+
 class Sources:
     """
     Handles fetching and processing of available sources for provided meta data
     """
 
-    def __init__(self, item_information, background_refresh=False, quiet=False, full_scrape=False, allow_fallback=False, fallback_note=None):
+    def __init__(self, item_information, background_refresh=False, quiet=False, full_scrape=False, allow_fallback=False, fallback_note=None,
+                 stop_check=None):
         self.hash_regex = re.compile(r'btih:(.*?)(?:&|$)')
         # A full scrape is asked for by the user (Full Scrape buttons in source select): every enabled provider of
         # every enabled tier is asked and nothing ends the scrape early - Tier 0 (stored releases) is ignored,
@@ -207,6 +246,8 @@ class Sources:
         # quiet: no pop-ups from a background refresh nobody asked for (the next-up prefetch repeats every cycle)
         self.quiet = quiet
         self.canceled = False
+        # Optional callable: True ends the keep-alive wait, for a background scrape that is no longer wanted
+        self._stop_check = stop_check
         self.torrent_cache = TorrentCache()
         self.torrent_threads = ThreadPool()
         self.hoster_threads = ThreadPool()
@@ -413,7 +454,6 @@ class Sources:
             self._create_hoster_threads()
             self._create_adaptive_threads()
             self._create_direct_threads()
-            self._create_local_threads()
 
             start_time = time.time()
             while (
@@ -423,7 +463,6 @@ class Sources:
                 + len(self.direct_providers)
                 + len(self.cloud_scrapers)
                 <= 0
-                and not g.local_scraping_configured()
             ):
                 self.runtime = time.time() - start_time
                 if self.runtime > 5:
@@ -462,7 +501,6 @@ class Sources:
                             + len(self.adaptive_providers)
                             + len(self.direct_providers)
                             + (1 if self.cloud_scrapers else 0)
-                            + (1 if g.local_scraping_configured() else 0)
                         )
                         * 100
                     )
@@ -491,6 +529,10 @@ class Sources:
                 ):
                     # Give some time for scrapers to initiate
                     break
+
+                if self._stop_check and not self.canceled and self._stop_check():
+                    g.log("Background full scrape stopped: the next episode is starting", "info")
+                    self.canceled = True
 
                 if self.canceled or self.runtime >= self.timeout:
                     self._keepalive_timed_out = not self.canceled
@@ -636,6 +678,8 @@ class Sources:
         """
         if g.REQUEST_PARAMS.get('action', '') == "preScrape":
             self.silent = True
+            # a full scrape turns the window on; during playback it must stay hidden
+            self.window.silent = True
             self.timeout = 180
             self._prem_terminate = self._disabled_prem_terminate
 
@@ -1127,29 +1171,6 @@ class Sources:
                 self._get_provider_sources, self.item_information, i, 'direct', self._process_direct_source
             )
 
-    def _create_local_threads(self):
-        if self.background_refresh or not g.local_scraping_configured():
-            return
-        self.direct_threads.put(self._get_local_sources, self.item_information)
-
-    def _get_local_sources(self, info):
-        provider_name = 'LOCAL'
-        try:
-            self.sources_information['statistics']['remainingProviders'].append(provider_name)
-            if self.media_type == g.MEDIA_EPISODE:
-                simple_info = self._build_simple_show_info(info)
-            else:
-                simple_info = self._build_simple_movie_info(info)
-            from resources.lib.modules.local_scraper import LocalFileScraper
-            results = LocalFileScraper(self._prem_terminate).get_sources(info, simple_info)
-            if results:
-                self.sources_information['directSources'] += results
-        except Exception as e:
-            g.log(f"Local scraper failed: {e}", "warning")
-        finally:
-            with contextlib.suppress(ValueError):
-                self.sources_information['statistics']['remainingProviders'].remove(provider_name)
-
     def _check_local_torrent_database(self):
         if g.get_bool_setting('general.torrentCache'):
             self.window.set_text(
@@ -1252,7 +1273,10 @@ class Sources:
     def _finish_without_playable(self):
         """What a scrape that ends with no playable source does: offer cache assist, cancel the playback."""
         self._build_cache_assist()
-        g.cancel_playback()
+        if (g.REQUEST_PARAMS or {}).get("action") != "preScrape":
+            g.cancel_playback()
+        else:
+            g.log("Pre-scrape: no playable source, playlist left as it is", "info")
         if self.silent:
             g.notification(g.ADDON_NAME, g.get_language_string(30055))
 
@@ -1268,7 +1292,7 @@ class Sources:
         'nyaa': 'nyaa', 'nyaa.si': 'nyaa',
         'magnetdl': 'magnetdl',
         'bitsearch': 'bitsearch',
-        'torrentgalaxy': 'torrentgalaxy',
+        'therarbg': 'therarbg', 'torrentgalaxy': 'therarbg',
         'animetosho': 'animetosho', 'animetosho.org': 'animetosho', 'animetosho.xyz': 'animetosho',
         'animetosho.net': 'animetosho',
         'subsplease': 'subsplease', 'subsplease.org': 'subsplease',
@@ -1716,7 +1740,8 @@ class Sources:
             self.torrent_cache.clear_item(self.item_information)
 
     def _get_local_torrent_results(self):
-        relevant_torrents = self.torrent_cache.get_torrents(self.item_information)
+        # The stored rows stay as they are: a range pack is right for the episodes it does cover
+        relevant_torrents = self._drop_out_of_range_packs(self.torrent_cache.get_torrents(self.item_information))
 
         if len(relevant_torrents) > 0:
             for torrent in relevant_torrents:
@@ -2014,6 +2039,7 @@ class Sources:
                         self._perf_hashes.setdefault(provider_name.lower(), set()).update(torrent_results)
 
                     self._store_torrent_results(torrent_results.values())
+                    torrent_results = {t['hash']: t for t in self._drop_out_of_range_packs(list(torrent_results.values()))}
 
                     if self.canceled:
                         return
@@ -2868,6 +2894,13 @@ class Sources:
             return 0
 
         return int(torrent['seeds'])
+
+    def _drop_out_of_range_packs(self, torrents):
+        kept = [t for t in torrents if not pack_range_excludes(t, self.item_information)]
+        if len(kept) != len(torrents):
+            g.log(f"Range packs: hid {len(torrents) - len(kept)} pack(s) whose stated episode range "
+                  f"leaves out this episode", "info")
+        return kept
 
     def _merge_torrents(self, new_torrents):
         """Merge new torrents into allTorrents, preserving the highest seed count per hash."""

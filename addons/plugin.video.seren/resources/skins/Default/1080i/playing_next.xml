@@ -68,6 +68,32 @@
 				<texture colordiffuse="99000000">white.png</texture>
 			</control>
 
+			<!-- Plot, top right: the taller box only when the title is short enough to leave that line free -->
+			<control type="textbox">
+				<left>270</left>
+				<top>14</top>
+				<width>315</width>
+				<height>80</height>
+				<font>font10</font>
+				<textcolor>ddffffff</textcolor>
+				<align>left</align>
+				<label>$INFO[Window.Property(item.info.plot)]</label>
+				<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+				<visible>!String.IsEmpty(Window.Property(item.info.plot)) + !String.IsEmpty(Window.Property(plot.tall))</visible>
+			</control>
+			<control type="textbox">
+				<left>270</left>
+				<top>46</top>
+				<width>315</width>
+				<height>56</height>
+				<font>font10</font>
+				<textcolor>ddffffff</textcolor>
+				<align>left</align>
+				<label>$INFO[Window.Property(item.info.plot)]</label>
+				<autoscroll delay="6000" time="3000" repeat="8000">true</autoscroll>
+				<visible>!String.IsEmpty(Window.Property(item.info.plot)) + String.IsEmpty(Window.Property(plot.tall))</visible>
+			</control>
+
 			<!-- Labels -->
 			<control type="group">
 				<top>20</top>

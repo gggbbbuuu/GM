@@ -44,6 +44,7 @@ if tools.is_stub():
     from mock_kodi import MOCK
 
 from resources.lib.modules.globals import g
+from resources.lib.modules import inprocess
 
 from resources.lib.modules.seren_version import do_version_change
 from resources.lib.modules.serenMonitor import SerenMonitor
@@ -53,6 +54,7 @@ from resources.lib.modules.locale_playback import recover_orphaned_locale_overri
 from resources.lib.modules.accountmgr_sync import sync_accountmgr_credentials, snapshot_enabled_flags, protect_enabled_flags
 
 g.init_globals(sys.argv)
+g.IN_SERVICE = True  # 4.0.22: this interpreter runs the periodic jobs itself, see modules/inprocess.py
 do_version_change()
 
 # Snapshot user's intended enabled/disabled state BEFORE Account Manager runs its own
@@ -135,6 +137,12 @@ try:
     except Exception as e:
         g.log(f"startupHousekeeping failed: {e}", "warning")
 
+    # replaces a switched-off service's page with the main menu; started before the wait so a reopen right after startup works
+    from resources.lib.modules.menu_redirect import MenuRedirect
+
+    menu_redirect = MenuRedirect()
+    menu_redirect.start()
+
     g.wait_for_abort(45)  # Let widget loads settle; same 45 s the three staggered ticks used to take before the first maintenance run
 
     # Restore any enabled flags Account Manager re-enabled against the user's intent.
@@ -145,18 +153,15 @@ try:
     # does no network work itself, it only starts plugin interpreters (modules/bridgeTrigger.py).
     from resources.lib.modules.bridgeTrigger import BridgeTrigger
 
-    bridge_trigger = BridgeTrigger()
-    bridge_trigger.start()
+    # 4.0.22: only when it has something to do; it starts interpreters of its own (bridgeSyncNow, bridgeTriggerPoll)
+    from resources.lib.modules.bridgeTrigger import dynamic_enabled
 
-    # Looks every 3 minutes (two small files, no network) whether a paused service may answer again or a saved change can go out
-    try:
-        from resources.lib.modules.limitWatch import LimitWatch
+    if dynamic_enabled():
+        bridge_trigger = BridgeTrigger()
+        bridge_trigger.start()
 
-        limit_watch = LimitWatch()
-        limit_watch.start()
-    except Exception as e:  # the watcher is an extra: the maintenance cycle still does the same work, only less often
-        g.log(f"LimitWatch not started: {e}", "warning")
-
+    # 4.0.22: upstream's LimitWatch thread is not started. It only started a limitCheck interpreter; the maintenance cycle
+    # below does the same work every 13-17 minutes, in this process.
     # The anime mappings (Fribb index, MAL dubs, AniDB titles) are refreshed here, in the service's own loop, once a day
     # (each download also skips itself when its data is fresh). Not in the start-up RunPlugin interpreter (it hung Kodi's
     # Python, 4.0.8) and not in a thread of this script: a thread left waiting on Seren's shared Monitor when g.deinit()
@@ -174,21 +179,21 @@ try:
         if not g.wait_for_abort(15):  # Sleep to make sure tokens refreshed during maintenance
             trakt, mdblist, simkl = _sync_configured()
             if trakt:
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncTraktActivities")')
+                inprocess.sync_trakt()
         if not g.wait_for_abort(15):  # Stagger the provider syncs onto separate ticks so their plugin
             if mdblist:
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncMDBListActivities")')
+                inprocess.sync_mdblist()
         if not g.wait_for_abort(15):  # interpreters are never created all at once (deadlock risk under RLI)
             if simkl:
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncSimklActivities")')
+                inprocess.sync_simkl()
         # WeTrakr's sync on its own tick too, only when signed in and enabled: no extra wait or interpreter for anyone else. Every second
         # loop (the first one included): its daily request limit is shared by all users.
         if loop_number % 2 == 0 and g.wetrakr_active():
             if not g.wait_for_abort(15):
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=syncWeTrakrActivities")')
+                inprocess.sync_wetrakr()
         if not g.wait_for_abort(15):  # Sleep to let the provider syncs above actually complete first
             if _bridge_needed():
-                xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=bridgeSync")')
+                inprocess.bridge_sync()
         if not g.wait_for_abort(30):  # Sleep to make sure we don't possibly clobber settings (the timezone check writes one)
             # Orphaned-metadata cleanup (at most once a day) then the local timezone check, in one interpreter.
             # 30 s = the gap the timezone check had after bridgeSync when it was its own RunPlugin.
@@ -214,10 +219,10 @@ finally:
     except NameError:
         pass  # the service stopped before the trigger was started
     try:
-        limit_watch.stop()
-        limit_watch.join(5)
+        menu_redirect.stop()
+        menu_redirect.join(5)
     except NameError:
-        pass  # the service stopped before the watcher was started
+        pass  # the service stopped before this watcher was started
     xbmcgui.Window(10000).clearProperty('seren.service.ready')
     del monitor
     g.deinit()

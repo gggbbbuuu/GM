@@ -1342,7 +1342,7 @@ class Menus:
                 tmdb_ids.append(tmdb_id)
 
         has_more = bool((response.get("pagination") or {}).get("has_more"))
-        if g.PAGE == 1 and g.get_bool_setting("general.dropped.restoreHeader", True):
+        if g.PAGE == 1 and g.get_bool_setting("general.dropped.restoreHeader", False):
             g.add_directory_item(
                 g.get_language_string(31547),
                 action="mdblistDroppedShowsRestore",

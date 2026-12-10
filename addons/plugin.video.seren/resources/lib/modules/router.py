@@ -1,6 +1,7 @@
 import xbmc
 import xbmcgui
 
+from resources.lib.modules import release_memory
 from resources.lib.modules.exceptions import NoPlayableSourcesException
 from resources.lib.modules.globals import g
 
@@ -345,6 +346,12 @@ def dispatch(params):
         homeMenu.Menus().home()
         return
 
+    # a page of a switched-off watch service reopened in the Videos window goes to the main menu (modules/menu_redirect.py)
+    from resources.lib.modules.menu_redirect import redirect_if_switched_off
+
+    if redirect_if_switched_off(action):
+        return
+
     # O(1) dict dispatch for simple routes (~95 of ~120 total)
     handler = _ROUTE_TABLE.get(action)
     if handler is not None:
@@ -529,6 +536,11 @@ def dispatch(params):
         play_token = ""
 
         try:
+            # Cross-Service Sync waits while this item is scraped and started (modules/bridgeHold.py)
+            from resources.lib.modules import bridgeHold
+
+            bridgeHold.set_hold("Seren.Start", bridgeHold.START)
+
             # Check to confirm user has a debrid provider authenticated and enabled
             if not g.premium_check() and ProviderCache().debrid_providers_enabed():
                 xbmcgui.Dialog().ok(
@@ -568,7 +580,7 @@ def dispatch(params):
             background = helpers.show_persistent_window_if_required(item_information)
             # Clear out last resolved title for a show if we are doing a rescrape
             if overwrite_cache and item_information['info']['mediatype'] == g.MEDIA_EPISODE:
-                g.clear_runtime_setting(f"last_resolved_release_title.{item_information['info']['trakt_show_id']}")
+                release_memory.forget(item_information['info']['trakt_show_id'])
 
             # Get Sources
             sources_helper = helpers.SourcesHelper()
@@ -645,9 +657,9 @@ def dispatch(params):
                         return
                     # Set last resolved title for episode release group continuity
                     if watchdog_used and _release_title and ii['info']['mediatype'] == g.MEDIA_EPISODE:
-                        g.set_runtime_setting(
-                            f"last_resolved_release_title.{ii['info']['trakt_show_id']}",
-                            _release_title,
+                        release_memory.remember(
+                            ii['info']['trakt_show_id'], _release_title,
+                            source=watchdog.committed_source, season=ii['info'].get('season'),
                         )
                 else:
                     stream_link = helpers.Resolverhelper().resolve_silent_or_visible(
@@ -713,9 +725,9 @@ def dispatch(params):
                             if not stream_link and watchdog.user_stopped_early:
                                 return
                             if watchdog_used and _release_title and ii2['info']['mediatype'] == g.MEDIA_EPISODE:
-                                g.set_runtime_setting(
-                                    f"last_resolved_release_title.{ii2['info']['trakt_show_id']}",
-                                    _release_title,
+                                release_memory.remember(
+                                    ii2['info']['trakt_show_id'], _release_title,
+                                    source=watchdog.committed_source, season=ii2['info'].get('season'),
                                 )
                         else:
                             stream_link = helpers.Resolverhelper().resolve_silent_or_visible(
@@ -819,7 +831,7 @@ def dispatch(params):
                 elif used_source_select:
                     # In-process source select loop — no PLAYLIST, no new plugin invocation.
                     # First play consumes setResolvedUrl (one-shot per handle); re-opens use
-                    # Player.play() + attach_to_playing() which bypasses setResolvedUrl.
+                    # play_source(direct=True), which uses Player.play() instead of setResolvedUrl.
                     from resources.lib.gui.windows.source_select import SourceSelect
                     from resources.lib.database.skinManager import SkinManager as _SM
                     current_link = stream_link
@@ -829,12 +841,9 @@ def dispatch(params):
                             seren_player.play_source(current_link, ii, resume_time=resume_time)
                             first_play = False
                         else:
-                            seren_player.playing_file = current_link
-                            seren_player.item_information = ii
-                            listitem = seren_player._create_list_item(current_link)
-                            xbmc.Player().play(current_link, listitem=listitem)
-                            g.wait_for_abort(0.5)
-                            seren_player.attach_to_playing(current_link, ii, resume_time=None)
+                            # Same start-up as the first pick: onAVStarted marks playback started once Kodi knows
+                            # the file and its duration. Attaching right after play() tracked nothing.
+                            seren_player.play_source(current_link, ii, direct=True)
 
                         if seren_player.playback_ended or g.abort_requested():
                             break
@@ -853,6 +862,7 @@ def dispatch(params):
 
                         new_link = None
                         try:
+                            bridgeHold.set_hold("Seren.Start", bridgeHold.START)
                             window = SourceSelect(
                                 *_SM().confirm_skin_path("source_select.xml"),
                                 item_information=ii,
@@ -907,15 +917,20 @@ def dispatch(params):
             g.cancel_playback()
         finally:
             g.release_play_start(play_token)
+            from resources.lib.modules import bridgeHold
+
+            bridgeHold.clear_hold("Seren.Start")
 
     elif action == "preScrape":
 
         from resources.lib.database.skinManager import SkinManager
+        from resources.lib.modules import bridgeHold
         from resources.lib.modules import helpers
 
         try:
             from resources.lib.common import tools
 
+            bridgeHold.set_hold("Seren.PreScrape", bridgeHold.PRESCRAPE)
             item_information = tools.get_item_information(action_args)
 
             # Get Sources
@@ -934,9 +949,19 @@ def dispatch(params):
             if g.get_int_setting(f"general.playstyle{source_select_style}") == 0 and sources:
                 from resources.lib.modules import resolver
 
-                helpers.Resolverhelper().resolve_silent_or_visible(sources, ii, pack_select)
+                if item_information["info"]["mediatype"] == g.MEDIA_EPISODE:
+                    sources = sources_helper.same_release_full_scrape(action_args, ii, uncached, sources_list, sources)
+                    if sources is None:
+                        return
+
+                # The watchdog resolves at play time and never reads this cached link
+                if not g.get_bool_setting("playback.watchdog", False):
+                    helpers.Resolverhelper().resolve_silent_or_visible(sources, ii, pack_select)
+                else:
+                    g.log("Pre-scrape: watchdog on, resolve left to playback", "info")
         finally:
             g.set_runtime_setting("tempSilent", False)
+            bridgeHold.clear_hold("Seren.PreScrape")
 
         g.log("Pre-scraping completed")
 
@@ -969,7 +994,13 @@ def dispatch(params):
                     return
             g.log(f"{label}: re-scraping trakt id {item_information.get('trakt_id')}", "info")
             refresher = Sources(item_information, background_refresh=True, quiet=label == "Prefetch")
-            refresher.get_sources()
+            from resources.lib.modules import bridgeHold
+
+            bridgeHold.set_hold("Seren.Prefetch", bridgeHold.PREFETCH)  # Cross-Service Sync waits while this search runs
+            try:
+                refresher.get_sources()
+            finally:
+                bridgeHold.clear_hold("Seren.Prefetch")
             if item_information["info"]["mediatype"] == g.MEDIA_EPISODE:
                 noun, newest = "episode", refresher.torrent_cache.get_episode_release_expiry(item_information)
             else:

@@ -16,7 +16,6 @@ from resources.lib.debrid.premiumize import Premiumize
 from resources.lib.debrid.real_debrid import RealDebrid
 from resources.lib.modules.download_paths import build_download_subdir
 from resources.lib.modules.download_paths import join_download_path
-from resources.lib.modules.download_paths import move_to_local_library
 from resources.lib.modules.exceptions import FileAlreadyExists
 from resources.lib.modules.exceptions import GeneralIOError
 from resources.lib.modules.exceptions import InvalidSourceType
@@ -404,7 +403,6 @@ class _DownloadTask:
                 slots.release()
         self._output_file.close()
         g.log(f"Download complete: {self._output_path}")
-        self._output_path = move_to_local_library(self._output_path)
         xbmcgui.Dialog().notification(g.ADDON_NAME, g.get_language_string(30642).format(self.output_filename))
         return True
 

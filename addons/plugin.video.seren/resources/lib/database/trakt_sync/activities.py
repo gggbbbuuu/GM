@@ -8,6 +8,7 @@ from resources.lib.database import trakt_sync
 from resources.lib.database.trakt_sync import hidden, reset_watching
 from resources.lib.modules.exceptions import ActivitySyncFailure
 from resources.lib.modules.global_lock import GlobalLock
+from resources.lib.modules.inprocess import refresh_widgets_after_sync
 from resources.lib.modules.globals import g
 from resources.lib.modules.metadataHandler import MetadataHandler
 from resources.lib.modules.timeLogger import stopwatch
@@ -210,7 +211,7 @@ class TraktSyncDatabase(trakt_sync.TraktSyncDatabase):
 
         if not self.sync_errors:
             self._update_activity_record("all_activities", update_time)
-            xbmc.executebuiltin('RunPlugin("plugin://plugin.video.seren/?action=widgetRefresh&playing=False")')
+            refresh_widgets_after_sync()
 
     def _do_sync_acitivites(self, remote_activities):
         total_activities = len(self._sync_activities_list)

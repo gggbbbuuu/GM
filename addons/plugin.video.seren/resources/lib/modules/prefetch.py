@@ -25,7 +25,6 @@ from resources.lib.modules.globals import g
 BACKGROUND_PREFETCH = False
 PREFETCH_SETTING = "scraping.prefetchNextUp"
 PLAYBACK_SETTING = "scraping.prefetchWhilePlaying"
-INFO_SETTING = "scraping.prefetchFromInfo"
 INFO_DELAY = "00:02"
 # How many of the most recently watched shows are looked at per cycle (the first one without stored results is queued).
 PREFETCH_CANDIDATES = 3
@@ -246,11 +245,11 @@ def prefetch_following_episode(trakt_id):
 def prefetch_from_info(tmdb_id, mediatype):
     """Queued by OpenInfo's own AlarmClock while its movie/show page stays open. tmdb_id is the TMDb id of the
     movie/show itself; mediatype is 'movie' or anything else (OpenInfo sends 'tvshow') for a show. Returns the
-    queued Trakt id, or None (setting/torrent cache off, something already playing, no Trakt match, a never-watched
+    queued Trakt id, or None (torrent cache off, something already playing, no Trakt match, a never-watched
     show with no next-up episode, results already stored, or a recent guard)."""
     if not BACKGROUND_PREFETCH:
         return None
-    if not g.get_bool_setting(INFO_SETTING) or not g.get_bool_setting("general.torrentCache"):
+    if not g.get_bool_setting("general.torrentCache"):
         return None
     if xbmc.Player().isPlayingVideo():
         return None
