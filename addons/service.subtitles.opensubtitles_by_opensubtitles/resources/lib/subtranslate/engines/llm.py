@@ -197,9 +197,15 @@ class LLMEngine(Engine):
         raise NotImplementedError
 
     def _translate(self, texts, target, source, context, attempt=0):
+        key = (tuple(texts), target, source)
+        done = self._parts.get(key) if self._parts is not None else None
+        if done is not None:  # 2026-12-07: translated before a "wait" of the service sent the batch again
+            return done
         system, user = build_messages(texts, target, source, context)
         try:
-            return Translation(parse_answer(self.complete(system, user), len(texts)))
+            result = Translation(parse_answer(self.complete(system, user), len(texts)))
+            self._keep_part(key, result)
+            return result
         except auto_model.ModelGoneError:
             if not self._switch_model():
                 raise
@@ -213,6 +219,19 @@ class LLMEngine(Engine):
         first = self._translate(texts[:middle], target, source, context)
         second = self._translate(texts[middle:], target, source, context)
         return Translation(first.texts + second.texts)
+
+    # 2026-12-07 (user's log, Groq free: a batch split in parts, then "tokens per minute used up": the pipeline waits
+    # and sends the whole batch again, and the parts translated were lost, the batch starting over every minute): the
+    # parts translated are kept for a while, a batch sent again takes them back.
+    _parts = None
+    PARTS_KEPT = 64
+
+    def _keep_part(self, key, result):
+        if self._parts is None:
+            self._parts = {}
+        if len(self._parts) >= self.PARTS_KEPT:
+            self._parts.pop(next(iter(self._parts)))
+        self._parts[key] = result
 
     test_timeout = 45  # seconds: "Test connection" must not wait minutes on a busy service
     test_retries = 2

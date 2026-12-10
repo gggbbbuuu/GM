@@ -402,6 +402,11 @@
           <default>true</default>
           <control type="toggle"/>
         </setting>
+        <setting id="custom_progress" type="boolean" label="32861" help="32863">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
       </group>
       <group id="5" label="32310">
         <setting id="auto_on_play" type="boolean" label="32311" help="32312">

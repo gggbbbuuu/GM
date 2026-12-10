@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="service.subtitles.opensubtitles_by_opensubtitles" name="Opensubtitles and more" version="6.41.8" provider-name="McFL7, GKoBu">
+<addon id="service.subtitles.opensubtitles_by_opensubtitles" name="Opensubtitles and more" version="6.41.12" provider-name="McFL7, GKoBu">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -34,7 +34,7 @@
     <license>GPL-2.0-or-later</license>
     <website>https://repo-mcfly.lexik.net/</website>
     <source>https://repo-mcfly.lexik.net/</source>
-    <news>v6.41.7 (2026-12-05) - Βased on SubTranslate 0.41.5</news>
+    <news>v6.41.12 (2026-12-10) - Βased on SubTranslate 0.41.5</news>
     <assets>
       <icon>resources/icon.png</icon>
     </assets>

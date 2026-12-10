@@ -19,6 +19,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 
 from .. import engines
@@ -137,6 +138,10 @@ def filter_chain(service_ids, configs, now=None):
     return available or list(service_ids)
 
 
+TAKES_OVER = 33790  # "%s takes over: %s, %s" (new service, failed service, reason)
+PAUSED_UNTIL = 33791  # "%s takes over: %s paused until %s"
+
+
 def event_handler(settings, notify_switch=None):
     """``on_event`` of the translator: remembers failures and successes; ``notify_switch(failed_name,
     error, new_name)`` is called once when another service takes over."""
@@ -149,13 +154,13 @@ def event_handler(settings, notify_switch=None):
         if kind == "failed":
             record_failure(service_id, settings.engine_configs.get(service_id), error,
                            threshold=getattr(settings, "service_failures", 1))
-            failed.setdefault(engine.name, error)
+            failed.setdefault(engines.catalog.short_name(engine), error)
         elif kind == "ok":
             record_success(service_id)
             if notify_switch and failed:
                 name, error = next(iter(failed.items()))
-                if name != engine.name:
-                    notify_switch(name, error, engine.name)
+                if name != engines.catalog.short_name(engine):
+                    notify_switch(name, error, engines.catalog.short_name(engine))
                 failed.clear()
 
     return handle
@@ -172,10 +177,17 @@ def error_code(err):
     return getattr(err, "code", None) or "failed"
 
 
+OVERLOADED = 32859  # "service overloaded"
+
+
 def reason_text(err_or_code):
     """Short localized reason: "key refused", "quota reached"..."""
     code = err_or_code if isinstance(err_or_code, str) or err_or_code is None else (
         "network" if isinstance(err_or_code, NetworkError) else getattr(err_or_code, "code", None))
+    # 2026-12-10 (user report: Gemini HTTP 503 said "too many requests"): an error of the server is not a limit of
+    # the user, it is said as such (the engines keep it as "rate_limit": retried and set aside the same way)
+    if code == "rate_limit" and re.search(r"HTTP 5\d\d", str(err_or_code)):
+        return common.tr(OVERLOADED)
     return common.tr(REASONS.get(code, 33066))
 
 
@@ -186,7 +198,8 @@ def notifier(settings):
         # the box during playback
         import logging
 
-        text = common.tr(33056, failed_name, reason_text(error), new_name)
+        # 2026-12-08 (user report: cut by the box): the service taking over first, short names
+        text = common.tr(TAKES_OVER, new_name, failed_name, reason_text(error))
         logging.getLogger("subtranslate").info(text)
         common.notify(text, time_ms=6000, in_box=True)
     return show

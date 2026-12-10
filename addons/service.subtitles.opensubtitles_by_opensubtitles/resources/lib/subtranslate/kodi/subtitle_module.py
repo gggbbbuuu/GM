@@ -64,6 +64,7 @@ from .common import (
     write_both_outputs,
     write_text,
 )
+from .progress_dialog import progress_dialog
 
 log = logging.getLogger("subtranslate")
 
@@ -119,14 +120,16 @@ class SearchProgress(object):
 
     def start(self, total):
         self.heading = tr(32770, self.media.describe() if self.media is not None else "?")
-        self.dialog = xbmcgui.DialogProgress()
+        self.dialog = progress_dialog()
         self.dialog.create(ADDON_NAME, self.heading)
 
     def update(self, statuses, total):
         if self.dialog is None:
             return
-        done = " · ".join("%s %s" % (colored(s.provider.name, s.provider.color), online.status_text(s, short=True))
-                          for s in statuses)
+        sources = ["%s %s" % (colored(s.provider.name, s.provider.color), online.status_text(s, short=True))
+                   for s in statuses]
+        per_line = 2 if self.dialog.tall else len(sources) or 1  # 2026-12-10: the add-on's window: two per line
+        done = "\n".join(" · ".join(sources[i:i + per_line]) for i in range(0, len(sources), per_line))
         lines = [self.heading, done or "..."]
         lines.append(tr(32772))
         self.dialog.update(int(len(statuses) * 100 / total) if total else 100, "\n".join(lines))
@@ -1505,7 +1508,7 @@ def _translate_with_service(src, target, video, settings, origin=None, release=N
                                  "mode": "wait" if mode == "wait" else "progressive", "origin": origin,
                                  "release": release or "", "embedded": rest})
     heading = "%s\n%s" % (tr(32530, origin or basename(src)), tr(32203, target_name))
-    dialog = xbmcgui.DialogProgress()
+    dialog = progress_dialog()
     dialog.create(ADDON_NAME, heading)
     monitor = xbmc.Monitor()
     started = time.time()
@@ -1555,7 +1558,7 @@ def _translate_here(src, target, video, settings, origin=None, release=None):
     log.info("Translating %s (%s) to %s", basename(src), enc, target)
     target_name = lang_name(target)
     heading = "%s\n%s" % (tr(32530, origin or basename(src)), tr(32203, target_name))
-    dialog = xbmcgui.DialogProgress()
+    dialog = progress_dialog()
     dialog.create(ADDON_NAME, heading)
     monitor = xbmc.Monitor()
 

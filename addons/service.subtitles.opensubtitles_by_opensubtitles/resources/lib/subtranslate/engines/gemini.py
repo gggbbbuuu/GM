@@ -47,6 +47,8 @@ class GeminiEngine(LLMEngine):
         body = resp.text
         if resp.status in (401, 403) or "API_KEY_INVALID" in body or "API key not valid" in body:
             raise AuthError("Gemini: invalid API key")
+        if resp.status == 402:  # 2026-12-08 (user's log: "Gemini: HTTP 402"): no credit / quota of the account
+            raise QuotaError("Gemini: no quota left (%s)" % (_google_message(body) or "HTTP 402"))
         if resp.status == 404:
             raise ModelGoneError("Gemini: model %r not found" % self.model)  # another one takes over (0.31.0)
         if resp.status == 429:

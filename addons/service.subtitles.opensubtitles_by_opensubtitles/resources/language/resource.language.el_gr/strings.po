@@ -1435,9 +1435,25 @@ msgctxt "#32857"
 msgid "not applicable (Greek is not the target language)"
 msgstr "δεν ισχύει (τα ελληνικά δεν είναι η γλώσσα προορισμού)"
 
+msgctxt "#32859"
+msgid "service overloaded"
+msgstr "υπηρεσία υπερφορτωμένη"
+
 msgctxt "#32858"
 msgid "OpenSubtitles.org did not work: downloaded from OpenSubtitles.com"
 msgstr "Το OpenSubtitles.org δεν λειτούργησε: λήψη από το OpenSubtitles.com"
+
+msgctxt "#32861"
+msgid "Progress window of the add-on"
+msgstr "Δικό του παράθυρο προόδου"
+
+msgctxt "#32862"
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+msgctxt "#32863"
+msgid "The search and the translation show their progress in a larger window of the add-on, so that all lines are visible. Off: Kodi's own progress dialog."
+msgstr "Η αναζήτηση και η μετάφραση δείχνουν την πρόοδο σε μεγαλύτερο παράθυρο του πρόσθετου, ώστε να φαίνονται όλες οι γραμμές. Κλειστό: το παράθυρο προόδου του Kodi."
 
 msgctxt "#32860"
 msgid "Subtitle display updated"
@@ -3378,3 +3394,7 @@ msgstr "Ή μετάφραση %s > %s (%s)"
 msgctxt "#33522"
 msgid "Or translate the video's track %s > %s"
 msgstr "Ή μετάφραση του κομματιού του βίντεο %s > %s"
+
+msgctxt "#33790"
+msgid "%s takes over: %s, %s"
+msgstr "Αναλαμβάνει το %s: %s, %s"

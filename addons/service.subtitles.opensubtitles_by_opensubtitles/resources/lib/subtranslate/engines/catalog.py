@@ -102,3 +102,21 @@ def menu_order():
     default = order({})
     return ([sid for sid in default if BY_ID[sid].section in FREE_SECTIONS]
             + [sid for sid in default if BY_ID[sid].section not in FREE_SECTIONS])
+
+
+# 2026-12-08 (user report: "... set aside until its settings change (key refused): ..." cut by the message box):
+# short names in the messages (the whole names stay in the settings)
+SHORT = {"claude": "Claude", "openai": "OpenAI", "gemini": "Gemini", "deepseek": "DeepSeek", "mistral": "Mistral",
+         "xai": "Grok", "together": "Together", "custom": "OpenAI-compatible", "deepl": "DeepL", "azure": "Microsoft",
+         "ollama": "Ollama", "lmstudio": "LM Studio", "google": "Google", "mozhi": "Mozhi", "groq": "Groq",
+         "cerebras": "Cerebras", "openrouter": "OpenRouter", "libretranslate": "LibreTranslate",
+         "mymemory": "MyMemory", "qwen": "Qwen", "kimi": "Kimi", "glm": "GLM", "nvidia": "NVIDIA",
+         "cloudflare": "Cloudflare", "ovh": "OVHcloud", "siliconflow": "SiliconFlow"}
+
+
+def short_name(service):
+    """Short name of a service (an id, or an engine with ``id`` / ``name``)."""
+    sid = service if isinstance(service, str) else getattr(service, "id", "")
+    if sid in SHORT:
+        return SHORT[sid]
+    return getattr(service, "name", None) or (BY_ID[sid].name if sid in BY_ID else str(service))

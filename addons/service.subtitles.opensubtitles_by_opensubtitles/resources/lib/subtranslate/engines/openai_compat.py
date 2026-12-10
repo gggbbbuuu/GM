@@ -28,12 +28,22 @@ WORKING_FIRST = {"nvidia": ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/ne
 # Requests per minute of the free offers (0.27.0): requests are spaced out accordingly, so that a free
 # service is not refused in the middle of a film. The limits a service announces in its answers
 # (ratelimit headers) are followed too, and they are higher with a paid key.
-FREE_RPM = {"ovh": 2, "groq": 30, "openrouter": 20, "nvidia": 40, "cloudflare": 300}  # Mistral: paid only (2026-12-02)
+FREE_RPM = {"ovh": 2, "groq": 10, "openrouter": 20, "nvidia": 40, "cloudflare": 300}  # Mistral: paid only (2026-12-02)
 # 2026-12-02 (user request: no slowing down to the free limits with a paid plan; nothing tells the plan to a
 # key): these services are not paced from the start; their first "too many requests" says the limit of the plan
 # ("requests per minute (RPM): Limit 30"), followed from then on.
 PACED_AFTER_LIMIT = ("groq",)
 _RPM_LIMIT = re.compile(r"requests per minute \(RPM\): Limit (\d+)", re.I)
+# 2026-12-07 (user report, Groq free: "json_validate_failed", "rate_limit_exceeded (OTPM)"; Groq's free tier from
+# 2026-12-14: 10 requests per minute and 100 per day, per model): the tokens per minute are followed too (the
+# "remaining tokens" of each answer), a limit of tokens per minute is waited for (not a failure), a request
+# larger than the limit is split, and a model whose daily quota is spent gives way to another model of the service.
+_TOKEN_LIMIT = re.compile(r"tokens per minute \((O?TPM)\): Limit (\d+), Used (\d+), Requested (\d+)", re.I)
+_DAILY = re.compile(r"per day|\(TPD\)|\(RPD\)|daily", re.I)
+FREE_DAILY_REQUESTS = 1000  # a plan with at most this many requests a day is a free one (Groq: 1000, then 100)
+TOKEN_WAIT_MAX = 60  # seconds waited at most for the tokens of the minute
+_SPENT = {}  # (service, model) -> the day its daily quota was spent (models switched until the next day)
+GROQ_BATCH = 40  # 2026-12-07: lines in one request to Groq (the free minute has 8,000 tokens)
 SLOW_RPM = 5  # at most this many requests per minute: more lines in each request
 SLOW_BATCH = 150
 
@@ -49,6 +59,27 @@ _GONE = re.compile(r"model_not_found|model_decommissioned|decommissioned|does no
 _NOT_TEXT_MODEL = re.compile(r"guard|whisper|\btts\b|-tts|tts-|embed|rerank|moderation|orpheus|playai|"
                              r"\bocr\b|-ocr|parse|retriever|reward|safety", re.I)  # seconds: a server of the local network answers at once, or not at all
 from .llm import InvalidOutput, LLMEngine
+
+def _groq_effort(model):
+    """Groq's ``reasoning_effort`` for a model that thinks before answering: gpt-oss "low" (it cannot be "none"),
+    Qwen 3 "none" (2026-12-08, user decision: fewer tokens of the free minute and day). None for the others."""
+    name = model.lower()
+    if "gpt-oss" in name:
+        return "low"
+    if re.search(r"qwen-?3", name):
+        return "none"
+    return None
+
+
+class DailyQuotaError(QuotaError):
+    """The daily quota of the model is spent (and no other model of the service is left)."""
+
+
+class TokenLimitError(RateLimitError):
+    """The tokens of the minute are used up: waited for, then sent again (not a failure of the service)."""
+
+    wait_ok = True
+
 
 # preset id: (label, base URL, suggested model, key required)
 PRESETS = {
@@ -95,6 +126,12 @@ class OpenAICompatEngine(LLMEngine):
             if rpm <= SLOW_RPM and not int(config.get("batch_size") or 0) > SLOW_BATCH:
                 self.max_items, self.max_chars = SLOW_BATCH, SLOW_BATCH * 100
         self.optional = {"response_format": True, "temperature": True}
+        if self.id == "groq":
+            # 2026-12-07 (user's log: about 7,000 of the 8,000 tokens of a free minute used by one request of 80
+            # lines, gpt-oss thinking at its "medium" default): 40 lines a request, and gpt-oss asked to think little
+            self.optional["reasoning_effort"] = True
+            if not int(config.get("batch_size") or 0):
+                self.max_items, self.max_chars = GROQ_BATCH, GROQ_BATCH * 100
         if self.id == "glm":
             self.optional["thinking"] = True  # GLM thinks by default: much slower for subtitles
         if self.id == "siliconflow":
@@ -117,10 +154,68 @@ class OpenAICompatEngine(LLMEngine):
             return rpm if free else None
         return rpm
 
+    last_tokens = 0  # tokens of the last request (prompt and answer), from its answer
+
+    def _note_tokens(self, resp):
+        """2026-12-07: the tokens left for the minute (Groq: ``x-ratelimit-remaining-tokens``): when the next
+        request (about as large as the last one) would not fit, it waits for their reset. A free plan (few
+        requests a day) is paced to its requests per minute from its first answer."""
+        import time
+
+        if self.id in PACED_AFTER_LIMIT and not getattr(self, "_plan_known", False):
+            daily = _first_header(resp, ("x-ratelimit-limit-requests",))
+            try:
+                if daily is not None:
+                    self._plan_known = True
+                    if int(float(daily)) <= FREE_DAILY_REQUESTS:
+                        self.min_interval = max(self.min_interval, 60.0 / FREE_RPM.get(self.id, 30) * 1.05)
+            except ValueError:
+                pass
+        if resp.status == 200:
+            try:
+                self.last_tokens = int((resp.json().get("usage") or {}).get("total_tokens") or 0)
+            except (ValueError, AttributeError, TypeError):
+                pass
+        left = _first_header(resp, ("x-ratelimit-remaining-tokens",))
+        if left is None or not self.last_tokens:
+            return
+        try:
+            if int(float(left)) >= self.last_tokens:
+                return
+        except ValueError:
+            return
+        reset = _seconds(_first_header(resp, ("x-ratelimit-reset-tokens",)))
+        self.next_allowed = max(self.next_allowed, time.time() + (reset if reset is not None else 60.0))
+
+    def _spent_today(self, model):
+        import time
+
+        return _SPENT.get((self.id, model)) == time.strftime("%Y-%m-%d")
+
+    def _next_model(self):
+        """2026-12-07: the daily quota of the model is spent (Groq: per model): another model of the service
+        for the rest of the day, without changing the setting. False when none is left."""
+        import time
+
+        from . import auto_model
+
+        _SPENT[(self.id, self.model)] = time.strftime("%Y-%m-%d")
+        try:
+            names = self.models()
+        except Exception:  # noqa: BLE001 - the quota error is raised instead
+            names = []
+        spent = [name for name in names if self._spent_today(name)]
+        new = auto_model.pick(self.id, names, getattr(self, "model_dates", None), exclude=spent)
+        if not new or new == self.model:
+            return False
+        self._forced_model = new
+        return True
+
     def _note_limits(self, resp):
         """Follow the limits announced in the answer: when no request is left, wait for the reset."""
         import time
 
+        self._note_tokens(resp)
         remaining = _first_header(resp, ("x-ratelimit-remaining-requests", "x-ratelimit-remaining-minute",
                                          "ratelimit-remaining"))
         structured = resp.header("ratelimit")  # Cloudflare: '"default";r=1199;t=1' (r = left, t = reset)
@@ -230,6 +325,10 @@ class OpenAICompatEngine(LLMEngine):
         if resp.status == 200:
             return
         body = resp.text
+        if resp.status == 403 and self.id == "cloudflare" and self.model:
+            # 2026-12-08 (user's log: "invalid API key" right after choosing a model, the key tested fine): the model
+            # is not offered to this account: another model of the list takes over (said), the key is not blamed
+            raise ModelGoneError("%s: model %r not available to this account (%s)" % (self.name, self.model, _detail(body)))
         if resp.status in (401, 403):
             raise AuthError("%s: invalid API key" % self.name)
         if resp.status == 402:
@@ -252,8 +351,19 @@ class OpenAICompatEngine(LLMEngine):
         if resp.status == 413:
             raise InvalidOutput("request too large")
         if resp.status == 429:
-            if "insufficient_quota" in body or re.search(r"per day|\(TPD\)|\(RPD\)|daily", body, re.I):
+            if "insufficient_quota" in body:
                 raise QuotaError("%s: daily quota exhausted" % self.name)
+            if _DAILY.search(body):
+                raise DailyQuotaError("%s: daily quota exhausted" % self.name)
+            tokens = _TOKEN_LIMIT.search(body)
+            if tokens:
+                limit, used, wanted = (int(tokens.group(i)) for i in (2, 3, 4))
+                if wanted > limit:
+                    raise InvalidOutput("request too large")  # never fits: the lines are split
+                wait = _retry_after(resp)
+                raise TokenLimitError("%s: %s limit, %d of %d tokens used" % (self.name, tokens.group(1).upper(),
+                                                                                used, limit),
+                                      retry_after=min(wait if wait is not None else 60.0, TOKEN_WAIT_MAX))
             if self.id in PACED_AFTER_LIMIT:  # the plan's limit, followed from now on
                 found = _RPM_LIMIT.search(body)
                 rpm = int(found.group(1)) if found else FREE_RPM.get(self.id, 30)
@@ -267,6 +377,8 @@ class OpenAICompatEngine(LLMEngine):
         unreachable = getattr(self, "_unreachable", None)
         if unreachable is not None:
             raise unreachable
+        if self._spent_today(self.model):  # its daily quota spent in an earlier translation: another model
+            self._next_model()
         no_think = self.no_think
         prompt = system + "\n/no_think" if no_think else system  # Qwen3 and other hybrid models: no thinking
         body = {"messages": [{"role": "system", "content": prompt}, {"role": "user", "content": user}]}
@@ -284,6 +396,10 @@ class OpenAICompatEngine(LLMEngine):
             body["thinking"] = {"type": "disabled"}  # refused by models that always think: dropped below
         if self.model:
             body["model"] = self.model
+        if self.id == "groq" and self.optional.get("reasoning_effort"):
+            effort = _groq_effort(self.model or "")
+            if effort:  # (a model that refuses it: dropped below and sent again)
+                body["reasoning_effort"] = effort
         if self.optional["temperature"]:
             body["temperature"] = 0.2
         if self.optional["response_format"]:
@@ -294,6 +410,14 @@ class OpenAICompatEngine(LLMEngine):
                 and self.default_model and getattr(self, "_refused_model", None) is None:
             # The chosen model cannot translate: the suggested model takes over (0.28.2).
             self._refused_model = self.model
+            return self.complete(system, user)
+        if resp.status == 400 and "json_validate_failed" in resp.text and self.optional["response_format"]:
+            # 2026-12-07 (user report, Groq): the model's answer was not strict JSON and Groq refused it: sent again
+            # without the JSON mode (the answer is read all the same)
+            self.optional["response_format"] = False
+            return self.complete(system, user)
+        if resp.status == 429 and _DAILY.search(resp.text) and "insufficient_quota" not in resp.text \
+                and self._next_model():
             return self.complete(system, user)
         if resp.status in (400, 422):
             message = resp.text.lower().replace("_", "")

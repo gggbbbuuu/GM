@@ -12,6 +12,7 @@ FORMAT_VERSION = "2"
 MAX_RETRY_DELAY = 60
 # When another service can take over: one retry at most, and only after a short wait (0.24.0).
 SPARE_RETRIES = 1
+TOKEN_WAITS = 8  # 2026-12-07: waits for the tokens of the minute, for one batch
 SPARE_MAX_DELAY = 5
 
 
@@ -160,7 +161,7 @@ class Translator(object):
                 formality=options.formality,
                 detected=detected,
             )
-            attempt = 0
+            attempt = waits = 0
             retries = getattr(engine, "max_retries", self.max_retries)
             if spare:  # another service can take over: do not wait long on this one
                 retries = min(retries, SPARE_RETRIES)
@@ -173,6 +174,15 @@ class Translator(object):
                     break
                 except (RateLimitError, NetworkError) as err:
                     self._last_request[engine.id] = time.time()
+                    if getattr(err, "wait_ok", False) and waits < TOKEN_WAITS:
+                        # 2026-12-07 (user report, Groq free): the tokens of the minute used up: the service
+                        # works, its minute is waited for (also when another service could take over)
+                        waits += 1
+                        delay = min(err.retry_after or MAX_RETRY_DELAY, MAX_RETRY_DELAY)
+                        self.log.info("%s: %s, retry in %.1fs", engine.name, err, delay)
+                        self._event("wait", engine, {"seconds": delay, "reason": "limit"})
+                        self._wait(delay)
+                        continue
                     attempt += 1
                     if attempt > retries:
                         raise

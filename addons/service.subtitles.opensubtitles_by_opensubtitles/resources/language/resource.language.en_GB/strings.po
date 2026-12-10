@@ -1435,8 +1435,24 @@ msgctxt "#32857"
 msgid "not applicable (Greek is not the target language)"
 msgstr ""
 
+msgctxt "#32859"
+msgid "service overloaded"
+msgstr ""
+
 msgctxt "#32858"
 msgid "OpenSubtitles.org did not work: downloaded from OpenSubtitles.com"
+msgstr ""
+
+msgctxt "#32861"
+msgid "Progress window of the add-on"
+msgstr ""
+
+msgctxt "#32862"
+msgid "Cancel"
+msgstr ""
+
+msgctxt "#32863"
+msgid "The search and the translation show their progress in a larger window of the add-on, so that all lines are visible. Off: Kodi's own progress dialog."
 msgstr ""
 
 msgctxt "#32860"
@@ -3889,4 +3905,8 @@ msgstr ""
 
 msgctxt "#33660"
 msgid "On: the voice-over stops at the threshold below, so nothing is charged. Turn it off with a paid plan (Azure Standard S0, or Google with billing accepted beyond the free characters): Opensubtitles and more then never stops the voice-over and keeps counting the characters."
+msgstr ""
+
+msgctxt "#33790"
+msgid "%s takes over: %s, %s"
 msgstr ""
