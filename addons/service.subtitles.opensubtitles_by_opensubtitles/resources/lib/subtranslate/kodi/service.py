@@ -142,10 +142,10 @@ class _Player(xbmc.Player):
             self.service.on_playback_started()
 
     def onPlayBackStopped(self):
-        self.service.on_playback_stopped()
+        self.service.note_stopped()
 
     def onPlayBackEnded(self):
-        self.service.on_playback_stopped(ended=True)
+        self.service.note_stopped(ended=True)
 
     def onPlayBackPaused(self):
         if self._active():
@@ -160,6 +160,17 @@ class _Player(xbmc.Player):
 
 
 
+# 2026-12-10: the automatic mode is not run for these (no subtitle site has their videos)
+AUTO_SKIP_PATHS = ("googlevideo.com", "youtube", "plugin.video.tubed", "plugin.video.invidious")
+CLOSE_VERSION = 33803  # "Subtitle of another version (%s): out of sync? Other actions > Synchronise by ear"
+CLOSE_SYNCED_TRACK, CLOSE_SYNCED_LANG = 33805, 33806  # another version put in sync on a track / another language
+CLOSE_SYNCED_TRACK_TRANSLATED, CLOSE_SYNCED_LANG_TRANSLATED = 33807, 33808  # ... then translated
+LOOSE_SCORE = 0.7  # 2026-12-16: another version of another source: its lines must match this share of the reference
+CLOSE_SYNC_TRIES = 2  # subtitles of the video's own version downloaded at most as a timing reference
+QUOTA_PROVIDERS = ("opensubtitles",)  # few downloads a day without an account: used last as a reference
+CLOSE_VERSION_TRANSLATED = 33804  # "%s subtitle of another version (%s), translated into %s. Out of sync? ..."
+STOP_SETTLE_S = 1  # 2026-12-08: seconds without playing before the end of a video is handled
+STOP_MAX_S = 10  # ... or at most this long after Kodi said the video stops
 _suitable = online.suitable  # 0.40.8~beta1: shared with the "Best match" of the results window
 
 class Service(xbmc.Monitor):
@@ -203,6 +214,8 @@ class Service(xbmc.Monitor):
         self.voice_reattach = None  # 0.5.5: (subtitle, time) to load again when Kodi opens the video again
         self.voice_checked_at = 0.0
         self.last_choice = None  # 0.39.2~beta19: "as_is" or "translation", the last one chosen for the video
+        self.stop_due = None  # 2026-12-08: (time, ended) when Kodi said the video stops, until the player has closed
+        self.stop_closed_at = None
         # 0.37.0~beta19 (user's log: every card made twice, every key given back twice): two instances of the
         # service ran together, most likely the old one left running when Kodi updated the add-on. The last
         # one started is in charge; an older one sees it and stops.
@@ -301,6 +314,9 @@ class Service(xbmc.Monitor):
             current.last_reload = time.time()
 
     def on_playback_started(self):
+        if getattr(self, "stop_due", None):  # 2026-12-08: another video started before the last one was cleaned up
+            due, self.stop_due, self.stop_closed_at = self.stop_due, None, None
+            self.on_playback_stopped(ended=due[1])
         reattach = getattr(self, "voice_reattach", None)
         if reattach and time.time() - reattach[1] < 60:  # 0.5.5: the video opened again by Kodi (passthrough)
             self.voice_reattach = None  # 0.5.6: not a new playback (no automatic search, no new statistics)
@@ -423,6 +439,43 @@ class Service(xbmc.Monitor):
         except Exception:
             log.exception("Context Cards: sweep")
 
+    def note_stopped(self, ended=False):
+        """2026-12-08 (Graylog: on Windows, Kodi crashed twice while a video closed, the Context Cards being made):
+        Kodi says the video stops while its player is still closing. Nothing is touched now (the message box is
+        frozen at once); the cards, the box and the rest are stopped by ``check_stop_due`` once the player has
+        closed."""
+        try:
+            from .toast import TOAST
+
+            TOAST.frozen = True
+        except Exception:  # noqa: BLE001
+            pass
+        self.stop_due = (time.time(), ended or bool(getattr(self, "stop_due", None) and self.stop_due[1]))
+        log.info("Service: the video stops; cleaning up once Kodi has closed it")
+
+    def check_stop_due(self, now=None):
+        """The end of the video handled once Kodi's player has closed (``STOP_SETTLE_S`` without playing), or after
+        ``STOP_MAX_S`` at most."""
+        due = getattr(self, "stop_due", None)
+        if not due:
+            return False
+        now = time.time() if now is None else now
+        try:
+            closing = self.player.isPlaying()
+        except RuntimeError:
+            closing = False
+        if closing and now - due[0] < STOP_MAX_S:
+            self.stop_closed_at = None
+            return False
+        if not closing:
+            seen = getattr(self, "stop_closed_at", None) or now
+            self.stop_closed_at = seen
+            if now - seen < STOP_SETTLE_S and now - due[0] < STOP_MAX_S:
+                return False
+        self.stop_due, self.stop_closed_at = None, None
+        self.on_playback_stopped(ended=due[1])
+        return True
+
     def on_playback_stopped(self, ended=False):
         if getattr(self, "narrator", None) is not None:  # feature/lektor: the voice-over of this video
             self.narrator.stop()
@@ -466,6 +519,12 @@ class Service(xbmc.Monitor):
         self.presearch_at = None
         self._send_usage(ended)
         self._release_memory()
+        try:  # 2026-12-08: the player has closed: the box can be used again
+            from .toast import TOAST
+
+            TOAST.frozen = False
+        except Exception:  # noqa: BLE001
+            pass
 
     def _usage_length(self):
         try:
@@ -2070,6 +2129,8 @@ class Service(xbmc.Monitor):
 
     def check_cards(self):
         """Cards ready: the subtitle shown is written again with them and reloaded."""
+        if getattr(self, "stop_due", None):
+            return False  # 2026-12-08: the video is closing: no subtitle loaded, no box, until Kodi has closed it
         from . import context_cards as cards
 
         from .toast import TOAST
@@ -2544,7 +2605,28 @@ class Service(xbmc.Monitor):
         target = settings.resolve_target()
         if self._has_target_subtitle(target):
             return False
+        pointless = self._auto_pointless()
+        if pointless:  # 2026-12-10: no subtitle can exist for it: nothing searched, nothing said
+            log.info("Service: automatic mode not run (%s)", pointless)
+            return False
         return self._auto_choose(target, finder.playing_video())
+
+    def _auto_pointless(self):
+        """2026-12-10: the kind of video no subtitle site has: YouTube, live TV or a live stream (no length)."""
+        try:
+            path = (self._playing_file() or "").lower()
+        except Exception:  # noqa: BLE001
+            path = ""
+        if any(mark in path for mark in AUTO_SKIP_PATHS):
+            return "a video of YouTube"
+        if path.startswith("pvr://"):
+            return "live TV"
+        try:
+            if self.player.isPlayingVideo() and not self.player.getTotalTime():
+                return "a live stream"
+        except (RuntimeError, AttributeError, TypeError):
+            pass
+        return ""
 
     def _auto_choose(self, target, video):
         """Best subtitle, in this order: an online one in the target language of the same version (loaded
@@ -2552,6 +2634,11 @@ class Service(xbmc.Monitor):
         translate. Up to ``AUTO_TRIES`` downloads each; nothing loaded unsuitable: a notification says so."""
         settings = self.settings
         self.usage.add(video, a="auto")
+        self.auto_fetched = {}  # 2026-12-10: (provider, ref) -> path: a file downloaded once per run
+        self.auto_english = None  # 2026-12-10: the extra search in English for a timing reference, once per run
+        self.auto_unsynced = 0  # 2026-12-16: other versions refused: their timing not confirmed...
+        self.auto_reference = False  # ... though a reference of the video's timing was there
+        self.auto_alignment = None
         audio = audio_language(target)
         media = finder.current_media()
         outcome = online.search(settings, media, target, audio) if settings.online_enabled else None
@@ -2563,7 +2650,7 @@ class Service(xbmc.Monitor):
                                 hearing.mode_of(settings))
         direct = [r for r in results if languages.same_language(r.language, target)]
         for result in direct[:AUTO_TRIES]:
-            path = online.fetch(settings, result.provider, result.ref, result.language, result.release, media)
+            path = self._auto_fetch(result, media)
             if path:
                 self.player.setSubtitles(xbmcvfs.translatePath(path))
                 # 2026-12-02 (user report: "auto" alone in the usage statistics): what the automatic mode did
@@ -2573,8 +2660,12 @@ class Service(xbmc.Monitor):
                 return True
         if self._auto_embedded(target, video, audio):
             return True
+        # 2026-12-10 (user request): a subtitle in your language of another version, put in sync on the video's
+        # track or on a subtitle of its own version, comes before the translation of that one
+        if self._auto_close_version(outcome, media, target, video, synced_only=True):
+            return True
         for result in [r for r in results if not languages.same_language(r.language, target)][:AUTO_TRIES]:
-            path = online.fetch(settings, result.provider, result.ref, result.language, result.release, media)
+            path = self._auto_fetch(result, media)
             if path:
                 log.info("Service: %s will be translated", self._origin(result))
                 self.usage.add(video, a="translate", src=result.provider,  # 2026-12-02: what auto did
@@ -2584,11 +2675,198 @@ class Service(xbmc.Monitor):
                             "auto_message": tr(32974, lang_name(result.language), lang_name(target),
                                                self._origin(result))}, auto=True)
                 return True
+        if self._auto_close_version(outcome, media, target, video):
+            return True
         log.info("Service: automatic mode found no suitable subtitle (%s)",
                  outcome.no_result_message() if outcome else "online search off")
         self.usage.add(video, err="auto_none")  # 2026-12-02: the automatic mode found nothing
-        notify(tr(32970), time_ms=8000, in_box=True)
+        # 2026-12-10: a video not recognised (a channel, a clip): nothing could be found, not said
+        if not settings.online_enabled or (media is not None and (media.title or media.show or media.imdb
+                                                                  or media.tmdb or media.tvdb)):
+            notify(tr(32970), time_ms=8000, in_box=True)
         return False
+
+    def _auto_fetch(self, result, media):
+        """A result downloaded once per run of the automatic mode (the reference of a sync is not downloaded
+        twice: the daily quota of some sources)."""
+        cache = getattr(self, "auto_fetched", None)
+        if cache is None:
+            cache = self.auto_fetched = {}
+        key = (result.provider, result.ref)
+        if key not in cache:
+            cache[key] = online.fetch(self.settings, result.provider, result.ref, result.language, result.release,
+                                      media)
+        return cache[key]
+
+    def _auto_close_version(self, outcome, media, target, video, synced_only=False):
+        """2026-12-10 (user decision, Graylog: subtitles of other versions only, the first cause of failure): in the
+        last resort, a subtitle of another version from the same source (WEB with WEB...): yours loaded as is, else
+        one translated; a message says how to synchronise it by ear if it is out of sync.
+        2026-12-16 (user request: too strict): also another version of any source whose name says this very video
+        (``online.loose_version``), only when its timing is confirmed on a reference of the video (a track, the
+        index of a track, a subtitle of the video's own version): never one that does not match."""
+        settings = self.settings
+        from .. import hearing
+
+        # ours: never a subtitle of another title (``tier``)
+        found = [r for r in (outcome.all_results if outcome else []) if not _suitable(r, media) and not r.tier]
+        close = [r for r in found if online.close_version(r, media)]
+        loose = sorted([r for r in found if online.loose_version(r, media)], key=lambda r: online.closeness(r, media))
+        if not close and not loose:
+            return False
+        mode = hearing.mode_of(settings)
+        close, loose = hearing.order(close, mode), hearing.order(loose, mode)
+
+        def mine(items):
+            return [r for r in items if languages.same_language(r.language, target)]
+
+        def others(items):
+            return [r for r in items if not languages.same_language(r.language, target)]
+
+        # yours of the same source (in sync or, in the last pass, as it is), yours of any source in sync (first
+        # pass only: the same answer the second time), then the other languages
+        direct = [(r, False) for r in mine(close)[:AUTO_TRIES]]
+        if synced_only:
+            direct += [(r, True) for r in mine(loose)[:AUTO_TRIES]]
+        for result, strict in direct:
+            path = self._auto_fetch(result, media)
+            if not path:
+                continue
+            label = online.close_label(result, media)
+            path, synced = self._close_sync(path, outcome, media, video, target, strict=strict)
+            if (synced_only or strict) and not synced:
+                if strict:
+                    self.auto_unsynced += 1
+                continue  # the translation of the video's own version comes first
+            self.player.setSubtitles(xbmcvfs.translatePath(path))
+            self.usage.add(video, a="asis", src=result.provider, lang=result.language, subsrc=result.release,
+                           closever=(synced[0] if synced else "1") + ("-any" if strict else ""))
+            self.last_as_is = {"video": video, "src": xbmcvfs.translatePath(path), "lang": result.language,
+                               "target": target, "origin": self._origin(result)}
+            self.last_choice = "as_is"
+            log.info("Service: automatic mode: subtitle of another version (%s) loaded: %s", label, result.release)
+            if synced and synced[0] == "track":
+                notify(tr(CLOSE_SYNCED_TRACK, label, synced[1]) + self._shift(), time_ms=8000, in_box=True)
+            elif synced:
+                notify(tr(CLOSE_SYNCED_LANG, label, lang_name(synced[1])) + self._shift(), time_ms=8000,
+                       in_box=True)
+            else:
+                notify(tr(CLOSE_VERSION, label), time_ms=8000, in_box=True)
+            return True
+        if synced_only:
+            return False
+        for result, strict in [(r, False) for r in others(close)[:AUTO_TRIES]] + \
+                [(r, True) for r in others(loose)[:AUTO_TRIES]]:
+            path = self._auto_fetch(result, media)
+            if not path:
+                continue
+            label = online.close_label(result, media)
+            path, synced = self._close_sync(path, outcome, media, video, target, strict=strict)
+            if strict and not synced:
+                self.auto_unsynced += 1
+                continue
+            log.info("Service: automatic mode: subtitle of another version (%s) to translate: %s", label,
+                     result.release)
+            self.usage.add(video, a="translate", src=result.provider, lang="%s-%s" % (result.language or "und", target),
+                           subsrc=result.release, closever=(synced[0] if synced else "1") + ("-any" if strict else ""))
+            if synced and synced[0] == "track":
+                message = tr(CLOSE_SYNCED_TRACK_TRANSLATED, lang_name(result.language), label, synced[1],
+                             lang_name(target)) + self._shift()
+            elif synced:
+                message = tr(CLOSE_SYNCED_LANG_TRANSLATED, lang_name(result.language), label, lang_name(synced[1]),
+                             lang_name(target)) + self._shift()
+            else:
+                message = tr(CLOSE_VERSION_TRANSLATED, lang_name(result.language), label, lang_name(target))
+            self.start({"src": path, "target": target, "video": video, "origin": self._origin(result),
+                        "release": result.release, "lang": result.language or "",
+                        "auto_message": message}, auto=True)
+            return True
+        return False
+
+    def _close_sync(self, path, outcome, media, video, target=None, strict=False):
+        """2026-12-10 (user request): a subtitle of another version put in sync before it is shown or translated:
+        on a text track of the video (when it may be read), else on a subtitle of the video's own version in another
+        language (the lines start at the same moments whatever the language; sources without a daily quota first).
+        Returns ``(path, ("track", number) or ("lang", language) or None)``: the corrected copy, or the file as it
+        was when nothing matched (another edit of the video). 2026-12-16 (user request): a stream whose tracks are
+        not read: on the index of its track (the start times of its lines on the whole video, a few requests);
+        ``strict`` (another source): a better match asked (``LOOSE_SCORE``)."""
+        from .. import formats
+        from ..subtitle import compose_srt
+        from . import resync
+
+        minimum = LOOSE_SCORE if strict else 0.0
+        try:
+            cues = formats.parse_any(read_text(path))
+        except Exception:  # noqa: BLE001
+            return path, None
+        found = None
+        try:
+            whole = resync.allowed(self.settings, video)
+            aligned = resync.align(self.settings, video, cues) if whole else \
+                resync.align_index(self.settings, video, cues)
+            if aligned and aligned[0].score >= minimum:
+                found = (aligned[0], ("track", int(aligned[1])))
+            elif whole or resync.index_allowed(self.settings, video):
+                self.auto_reference = getattr(self, "auto_reference", False) or bool(resync.index_reference(video))
+        except Exception:  # noqa: BLE001 - never the automatic mode
+            log.info("Sync of another version: track not used", exc_info=True)
+        if found is None:
+            found = self._close_sync_on(outcome.all_results if outcome else [], cues, media, minimum)
+        if found is None and target:
+            # 2026-12-10 (user decision): the video's own version is most often subtitled in English (a Korean show
+            # and the like): searched once more in English when it was not among the languages searched
+            audio = audio_language(target)
+            if "en" not in online.search_languages(self.settings, target, audio):
+                try:
+                    extra = getattr(self, "auto_english", None)
+                    if extra is None:  # once per run of the automatic mode
+                        extra = self.auto_english = online.search(self.settings, media, target, audio, langs=["en"])
+                    found = self._close_sync_on(extra.all_results, cues, media, minimum)
+                except Exception:  # noqa: BLE001 - never the automatic mode
+                    log.info("Sync of another version: English not searched", exc_info=True)
+        if found is None:
+            log.info("Sync of another version: nothing matched, the subtitle is kept as it is")
+            return path, None
+        alignment, how = found
+        self.auto_alignment = alignment
+        if not alignment.shifted:
+            return path, how
+        folder = "special://temp/subtranslate/synced/"
+        ensure_dir(folder)
+        synced_path = folder + os.path.splitext(basename(path))[0] + ".srt"
+        write_text(synced_path, compose_srt(resync.apply(cues, alignment)))
+        return synced_path, how
+
+    def _shift(self):
+        """2026-12-16 (user request): " (shift of +2.5 s, speed corrected)" after the message of a subtitle put in
+        sync by the automatic mode ("" when it was not moved)."""
+        from . import pairing
+
+        alignment = getattr(self, "auto_alignment", None)
+        return pairing._shift_text(alignment) if alignment is not None else ""
+
+    def _close_sync_on(self, results, cues, media, minimum=0.0):
+        """``(alignment, ("lang", language))`` of ``cues`` on a subtitle of the video's own version among
+        ``results`` (any language; sources with a daily quota last), or None."""
+        from .. import formats, sync
+
+        refs = [r for r in online.right_title(results) if _suitable(r, media)]
+        refs.sort(key=lambda r: r.provider in QUOTA_PROVIDERS)  # a download that costs nothing first
+        for ref in refs[:CLOSE_SYNC_TRIES]:
+            try:
+                ref_path = self._auto_fetch(ref, media)
+                if not ref_path:
+                    continue
+                alignment = sync.estimate(formats.parse_any(read_text(ref_path)), cues)
+            except Exception:  # noqa: BLE001
+                log.info("Sync of another version: reference not used", exc_info=True)
+                continue
+            log.info("Sync of another version on %s (%s): %r", ref.release, ref.language, alignment)
+            self.auto_reference = True
+            if alignment.usable and alignment.score >= minimum:
+                return alignment, ("lang", ref.language)
+        return None
 
     def _origin(self, result):
         return online.origin_label(self.settings.provider(result.provider).name, result.release, result.language)
@@ -2656,6 +2934,7 @@ class Service(xbmc.Monitor):
                     self.on_playback_stopped()  # its cards, its message box, its pause panel
                     return
                 worked = self.step()
+                self.check_stop_due()
                 self.check_results_shown()
                 self.check_search_again()
                 self.check_audio_change()

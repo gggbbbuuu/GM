@@ -98,6 +98,49 @@ def _is_cloudflare_iuam_challenge(resp, allow_empty_body=False):
 
     return False
 
+_browser_fetch = None
+
+def set_browser_fetch(fn):
+    """Lets a host that can run a real browser open pages behind a browser check (Cloudflare).
+
+    fn(url, headers, timeout) -> (status_code, text, final_url), or None when it cannot. It is called from
+    provider threads, so it must block for at most `timeout` seconds and be safe to call concurrently.
+    It is only called after a GET answers with a browser check the built-in client cannot pass; a page
+    that is still a check counts as None. Set once per process; set_browser_fetch(None) turns it off.
+    Providers marked `browser_check = True` return nothing while no fetch is set.
+    """
+    global _browser_fetch
+    _browser_fetch = fn
+
+def browser_fetch_available():
+    return _browser_fetch is not None
+
+_BROWSER_FETCH_TIMEOUT = 15
+
+def _is_browser_check(status_code, text):
+    return status_code in (403, 429, 503) and any(m in (text or '') for m in ('Just a moment...', '_cf_chl_opt', 'cf-turnstile', 'challenge-platform'))
+
+def _fetch_in_browser(url, headers):
+    fn = _browser_fetch
+    if fn is None:
+        return None
+    try:
+        result = fn(url, headers, _BROWSER_FETCH_TIMEOUT)
+    except Exception:
+        tools.log('browser fetch failed: %s' % redact(url), 'notice')
+        return None
+    if not result:
+        return None
+    (status_code, text, final_url) = result
+    if status_code >= 400 or _is_browser_check(status_code, text):
+        return None
+    response = requests.models.Response()
+    response.status_code = status_code
+    response._content = (text or '').encode('utf-8')
+    response.encoding = 'utf-8'
+    response.url = final_url or url
+    return response
+
 def _get_domain(url): 
     parsed_url = urlparse(url)
     scheme = parsed_url.scheme if parsed_url.scheme != '' else 'https'
@@ -109,10 +152,21 @@ def redact(text):
     # debrid keys ride in provider urls (config params or resolve paths): mask them before logging
     return _redact_re.sub(lambda m: (m.group(1) or m.group(2)) + '***', str(text))
 
+class _Unreachable(Exception):
+    pass
+
+# a domain that did not answer at all is skipped for this long, then checked again: a network blip does not
+# blacklist a mirror for the rest of a long-lived process
+_UNREACHABLE_SECONDS = 60
+
 def _get_head_check(url):
     result = _head_checks.get(url, None)
     if isinstance(result, bool):
         return (url, result)
+    elif isinstance(result, float):
+        if time.time() - result < _UNREACHABLE_SECONDS:
+            raise _Unreachable()
+        return (url, None)
     elif result is not None:
         return _get_head_check(result)
 
@@ -242,6 +296,11 @@ class Request(object):
 
         try:
             response = self._request_core(request, sequental=False)
+            if response.status_code == 501 and self.exc_msg in ('Max retries exceeded', 'request timed out'):
+                # no answer (no DNS, refused, timed out): find_url moves on to the next mirror. Raised, so the
+                # database does not keep it; an HTTP error answer (a 403 wall) still counts as alive.
+                _head_checks[url] = time.time()
+                raise _Unreachable()
             if _is_cloudflare_iuam_challenge(response, allow_empty_body=True):
                 response = lambda: None
                 response.url = url
@@ -252,6 +311,8 @@ class Request(object):
                 response.url = url
                 response.status_code = 200
 
+        except _Unreachable:
+            raise
         except:
             response = lambda: None
             response.url = url
@@ -273,7 +334,10 @@ class Request(object):
         return (response.url, response.status_code)
 
     def head(self, url):
-        return database.get(self._head, 12, url)
+        try:
+            return database.get(self._head, 12, url) or (url, 500)
+        except _Unreachable:
+            return (url, 500)
 
     def find_url(self, urls):
         for url in urls:
@@ -315,7 +379,14 @@ class Request(object):
         request = lambda x: _get(self._cfscrape, url, headers, self._timeout, allow_redirects, x)
         request.url = url
 
-        return self._request_core(request)
+        response = self._request_core(request)
+        if _browser_fetch is not None and (self.exc_msg == 'failed Cloudflare protection' or _is_browser_check(response.status_code, getattr(response, 'text', ''))):
+            # the built-in client cannot pass the page's browser check: let the host's browser open it
+            browser_response = _fetch_in_browser(url, headers)
+            if browser_response is not None:
+                self.exc_msg = ''
+                return browser_response
+        return response
 
     def post(self, url, data, headers={}):
         tools.log('POST: %s' % redact(url), 'debug')

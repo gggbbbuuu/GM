@@ -167,7 +167,7 @@ class BSPlayerProvider(Provider):
                 continue
             result = SubtitleResult(self.id, link, languages.normalize(item.findtext("subLang")),
                                     item.findtext("subName"), False, 0, item.findtext("subName"))
-            result.sync = True  # found by the fingerprint of this very file
+            result.sync = result.hash_match = True  # found by the fingerprint of this very file
             results.append(result)
         return results
 

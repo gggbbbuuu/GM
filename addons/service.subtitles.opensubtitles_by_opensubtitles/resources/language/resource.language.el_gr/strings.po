@@ -3398,3 +3398,87 @@ msgstr "Ή μετάφραση του κομματιού του βίντεο %s >
 msgctxt "#33790"
 msgid "%s takes over: %s, %s"
 msgstr "Αναλαμβάνει το %s: %s, %s"
+
+msgctxt "#33803"
+msgid "Subtitle of another version (%s): out of sync? Other actions... > Synchronise by ear"
+msgstr "Υπότιτλος άλλης έκδοσης (%s): εκτός συγχρονισμού; Άλλες ενέργειες... > Συγχρονισμός με το αυτί"
+
+msgctxt "#33804"
+msgid "%s subtitle of another version (%s), translated into %s. Out of sync? Other actions... > Synchronise by ear"
+msgstr "Υπότιτλος %s άλλης έκδοσης (%s), μεταφρασμένος στα %s. Εκτός συγχρονισμού; Άλλες ενέργειες... > Συγχρονισμός με το αυτί"
+
+msgctxt "#33805"
+msgid "Subtitle of another version (%s), put in sync on track %d of the video"
+msgstr "Υπότιτλος άλλης έκδοσης (%s), συγχρονίστηκε με το κομμάτι %d του βίντεο"
+
+msgctxt "#33806"
+msgid "Subtitle of another version (%s), put in sync on the %s subtitle of your version"
+msgstr "Υπότιτλος άλλης έκδοσης (%s), συγχρονίστηκε με υπότιτλο (%s) της δικής σας έκδοσης"
+
+msgctxt "#33807"
+msgid "%s subtitle of another version (%s), put in sync on track %d of the video and translated into %s"
+msgstr "Υπότιτλος %s άλλης έκδοσης (%s), συγχρονίστηκε με το κομμάτι %d του βίντεο και μεταφράστηκε στα %s"
+
+msgctxt "#33808"
+msgid "%s subtitle of another version (%s), put in sync on the %s subtitle of your version and translated into %s"
+msgstr "Υπότιτλος %s άλλης έκδοσης (%s), συγχρονίστηκε με υπότιτλο (%s) της δικής σας έκδοσης και μεταφράστηκε στα %s"
+
+msgctxt "#33809"
+msgid "Setup assistant"
+msgstr "Βοηθός ρύθμισης"
+
+msgctxt "#33810"
+msgid "Your language, then free AI translations, step by step (about 2 minutes)."
+msgstr "Η γλώσσα σας και μετά δωρεάν μετάφραση με AI, βήμα βήμα (περίπου 2 λεπτά)."
+
+msgctxt "#33811"
+msgid "Opensubtitles and more: setup assistant"
+msgstr "Opensubtitles and more: βοηθός ρύθμισης"
+
+msgctxt "#33812"
+msgid "Translate subtitles into %s?"
+msgstr "Να μεταφράζονται οι υπότιτλοι στα %s;"
+
+msgctxt "#33813"
+msgid "Change"
+msgstr "Αλλαγή"
+
+msgctxt "#33814"
+msgid "Better translations, for free: choose a service"
+msgstr "Καλύτερες μεταφράσεις, δωρεάν: διαλέξτε υπηρεσία"
+
+msgctxt "#33815"
+msgid "Gemini (Google) - advised: the best free one"
+msgstr "Gemini (Google) - προτείνεται: η καλύτερη δωρεάν"
+
+msgctxt "#33816"
+msgid "Groq - very fast"
+msgstr "Groq - πολύ γρήγορη"
+
+msgctxt "#33817"
+msgid "NVIDIA - many models"
+msgstr "NVIDIA - πολλά μοντέλα"
+
+msgctxt "#33818"
+msgid "Later"
+msgstr "Αργότερα"
+
+msgctxt "#33819"
+msgid "1. On your phone or computer, create your free %s key here (sign in, then create a key and copy it):[CR]%s[CR][CR]2. Type it in the next window. Tip: Kore, the official Kodi remote app, can paste it from your phone."
+msgstr "1. Στο κινητό ή στον υπολογιστή, φτιάξτε εδώ το δωρεάν κλειδί σας για %s (συνδεθείτε, δημιουργήστε κλειδί και αντιγράψτε το):[CR]%s[CR][CR]2. Γράψτε το στο επόμενο παράθυρο. Συμβουλή: το Kore, η επίσημη εφαρμογή τηλεχειρισμού του Kodi, μπορεί να το επικολλήσει από το κινητό."
+
+msgctxt "#33820"
+msgid "Type the %s key"
+msgstr "Γράψτε το κλειδί %s"
+
+msgctxt "#33821"
+msgid "Key received: testing %s..."
+msgstr "Το κλειδί παραλήφθηκε: δοκιμή του %s..."
+
+msgctxt "#33822"
+msgid "All set: subtitles are now translated with %s. The Context Cards use it too."
+msgstr "Έτοιμο: οι υπότιτλοι μεταφράζονται πια με %s. Το χρησιμοποιούν και οι Context Cards."
+
+msgctxt "#33823"
+msgid "The key did not work: %s[CR]Try again?"
+msgstr "Το κλειδί δεν λειτούργησε: %s[CR]Νέα προσπάθεια;"

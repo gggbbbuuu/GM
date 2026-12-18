@@ -1221,7 +1221,7 @@ def download(handle, params, settings):
         origin = online.origin_label(provider_name, params.get("name", ""), params.get("lang"))
         src = online.fetch(settings, params["provider"], params.get("ref"), params.get("lang"),
                            params.get("name", ""), finder.current_media())
-        src = _sync_on_video(settings, video, src)  # 0.39.2~beta8
+        src = _sync_on_video(settings, video, src, params)  # 0.39.2~beta8
         action = "load" if params.get("direct") else "translate"
         if action == "load" and src:  # 0.40.2~beta2: a pair made later prefers this subtitle
             pairing.remember_choice(pairing.CHOSEN_PROPERTY, video, params)
@@ -1401,28 +1401,34 @@ def measure_reaction(beeps=5, sleep=None, clock=None, visual=None):
     return reaction
 
 
-def _sync_on_video(settings, video, src):
+def _sync_on_video(settings, video, src, chosen=None):
     """0.39.2~beta8 (user request): a downloaded subtitle aligned on a text track of the video (in sync by
-    nature, any language), shift and speed. Returns the corrected copy (same name), or ``src``."""
+    nature, any language), shift and speed. Returns the corrected copy (same name), or ``src``. 2026-12-16 (user
+    request): a stream whose tracks are not read: aligned on the index of its track (the start times of its lines,
+    a few requests)."""
     from .. import formats
     from ..subtitle import compose_srt
 
     from . import resync
 
-    if not src or not resync.allowed(settings, video) or not finder.embedded_tracks(video):
+    whole = resync.allowed(settings, video)
+    if not src:
         return src
+    if not (whole or resync.index_allowed(settings, video)) or not finder.embedded_tracks(video):
+        return _sync_on_own_version(settings, video, src, chosen)
     dialog = xbmcgui.DialogProgress()
     dialog.create(ADDON_NAME, tr(33446))
     try:
         cues = formats.parse_any(read_text(src))
-        found = resync.align(settings, video, cues, should_stop=dialog.iscanceled)
+        found = resync.align(settings, video, cues, should_stop=dialog.iscanceled) if whole else \
+            resync.align_index(settings, video, cues)
     except Exception as err:
         log.info("Sync on the video: %s", err)
         found = None
     finally:
         dialog.close()
     if not found:
-        return src
+        return _sync_on_own_version(settings, video, src, chosen)
     alignment, number = found
     if not alignment.shifted:
         log.info("Sync on the video: %s already in sync", basename(src))
@@ -1434,6 +1440,58 @@ def _sync_on_video(settings, video, src):
     notify(tr(33447, int(number), pairing._shift_text(alignment)), time_ms=7000, in_box=True)
     log.info("Sync on the video: %s moved on track %s (%r)", basename(src), number, alignment)
     return path
+
+
+OWN_VERSION_TRIES = 2  # subtitles of the video's own version downloaded at most as a timing reference
+
+
+def _sync_on_own_version(settings, video, src, chosen):
+    """2026-12-16 (user request): a subtitle of another version chosen in the window, not put in sync on the video
+    (no track): put in sync on a subtitle of the video's own version in another language, from the same search
+    (the lines start at the same moments whatever the language; sources with a small daily quota last). Returns
+    the corrected copy, or ``src``."""
+    from ..subtitle import compose_srt
+    from . import pairing, resync
+    from .. import sync
+
+    media = finder.current_media()
+    if not src or not chosen or not chosen.get("provider") or media is None:
+        return src
+    release = chosen.get("name", "")
+    mine = providers.SubtitleResult(chosen["provider"], chosen.get("ref"), chosen.get("lang"), release)
+    if online.suitable(mine, media) or not matching.same_video(release, media):
+        return src  # its own version (in sync), or a name that does not say this video
+    data = pairing.stored_data()
+    if data.get("video") and data.get("video") != video:
+        return src
+    refs = [r for r in pairing.stored_results() if (r.provider, r.ref) != (mine.provider, mine.ref)
+            and online.suitable(r, media)]
+    refs.sort(key=lambda r: r.provider in pairing.UNLIMITED_FIRST)
+    if not refs:
+        return src
+    try:
+        cues = formats.parse_any(read_text(src))
+    except Exception:  # noqa: BLE001
+        return src
+    for ref in refs[:OWN_VERSION_TRIES]:
+        try:
+            ref_path = online.fetch(settings, ref.provider, ref.ref, ref.language, ref.release, media)
+            alignment = sync.estimate(formats.parse_any(read_text(ref_path)), cues) if ref_path else None
+        except Exception:  # noqa: BLE001
+            log.info("Sync on your version: reference not used", exc_info=True)
+            continue
+        log.info("Sync on your version: %s (%s): %r", ref.release, ref.language, alignment)
+        if alignment is None or not alignment.usable:
+            continue
+        if not alignment.shifted:
+            return src
+        folder = "special://temp/subtranslate/synced/"
+        ensure_dir(folder)
+        path = folder + os.path.splitext(basename(src))[0] + ".srt"
+        write_text(path, compose_srt(resync.apply(cues, alignment)))
+        notify(tr(33806, online.close_label(mine, media), lang_name(ref.language)), time_ms=7000, in_box=True)
+        return path
+    return src
 
 
 def _in_original_version(lang, target):

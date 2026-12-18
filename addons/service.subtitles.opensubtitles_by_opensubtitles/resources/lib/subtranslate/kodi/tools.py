@@ -488,3 +488,7 @@ def run(argv=None):
 
         Cache(os.path.join(PROFILE_DIR, "cache")).clear()
         notify(tr(32218))
+    elif action == "assistant":  # 2026-12-11 (user request): the setup assistant (language, free AI key)
+        from . import assistant
+
+        assistant.run()

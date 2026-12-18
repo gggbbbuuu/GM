@@ -78,13 +78,53 @@ SUITABLE_MATCH = 4  # match score (title, year or episode) when the version of t
 def suitable(result, media):
     """Automatic mode and "Best match" of the results (0.40.8~beta1): a subtitle of the same version as the video
     (sync icon, or same group / source / resolution); when the name of the video tells nothing of its version,
-    one matching its title."""
+    one matching its title. 2026-12-16: never a forced subtitle (a few lines in a foreign language only)."""
+    if matching.forced_name(getattr(result, "release", ""), media):
+        return False
     if result.sync:
         return True
     video_name = (getattr(media, "filename", "") if media is not None else "") or ""
     if any(matching.release_signature(video_name)):
         return matching.same_release(video_name, result.release)
     return getattr(result, "match", getattr(result, "score", 0)) >= SUITABLE_MATCH
+
+def close_version(result, media):
+    """2026-12-10 (Graylog: 69 % of the automatic mode's failures had subtitles of other versions only): a subtitle
+    of another version from the same source (WEB with WEB, Blu-ray with Blu-ray...), whatever its group or resolution:
+    most likely the same timing. The source family ("web", "bluray"...), else "". 2026-12-16: only a subtitle whose
+    name says the very video (``matching.same_video``: not "1080p.BluRay.x265-GRP" alone, not a forced one)."""
+    video_name = (getattr(media, "filename", "") if media is not None else "") or ""
+    source = matching.release_signature(video_name)[1]
+    release = getattr(result, "release", "") or ""
+    if source and matching.release_signature(release)[1] == source and matching.same_video(release, media):
+        return source
+    return ""
+
+
+def loose_version(result, media):
+    """2026-12-16 (user request: the close versions were too strict): a subtitle of another version, whatever its
+    source, whose name says the very video (title, episode, year; not forced, not another cut). Never used unless
+    its timing is confirmed on a reference of the video (``sync.estimate``)."""
+    return not close_version(result, media) and matching.same_video(getattr(result, "release", "") or "", media)
+
+
+def closeness(result, media):
+    """Sort key of the other versions, closest first: same group, same source, same resolution, then the most
+    downloaded."""
+    video = matching.release_signature((getattr(media, "filename", "") if media is not None else "") or "")
+    own = matching.release_signature(getattr(result, "release", "") or "")
+    same = [bool(a) and a == b for a, b in zip(own, video)]
+    return (not same[0], not same[1], not same[2], -(getattr(result, "downloads", 0) or 0))
+
+
+def close_label(result, media):
+    """What the messages call another version: its source ("WEB", "Blu-ray"...), else its group, else "?"."""
+    group, source, _ = matching.release_signature(getattr(result, "release", "") or "")
+    return SOURCE_LABELS.get(source) or (group.upper() if group else "?")
+
+
+SOURCE_LABELS = {"web": "WEB", "bluray": "Blu-ray", "hdtv": "HDTV", "dvd": "DVD"}
+
 
 def status_text(status, short=False):
     if status.state == "ok":
@@ -164,7 +204,8 @@ def _save(key, outcome):
     def result(r):
         return {"provider": r.provider, "ref": r.ref, "language": r.language, "release": r.release,
                 "hi": r.hearing_impaired, "downloads": r.downloads, "name": r.name, "score": r.score,
-                "sync": r.sync, "tier": getattr(r, "tier", 0), "com_ref": getattr(r, "com_ref", "")}
+                "sync": r.sync, "tier": getattr(r, "tier", 0), "com_ref": getattr(r, "com_ref", ""),
+                "hash": r.hash_match}
 
     data = {"key": key, "time": time.time(), "elapsed": outcome.elapsed,
             "results": [result(r) for r in outcome.all_results],
@@ -188,6 +229,7 @@ def _load(key, media, langs, instances, minutes=CACHE_MINUTES):
         r.score, r.sync = item.get("score", 0), item.get("sync", False)
         r.tier = item.get("tier", 0)
         r.com_ref = item.get("com_ref", "")
+        r.hash_match = item.get("hash", False)
         results.append(r)
     statuses = [providers.SourceStatus(by_id[s["provider"]], s["state"], s["count"], s["message"], s["elapsed"])
                 for s in data.get("statuses", []) if s["provider"] in by_id]

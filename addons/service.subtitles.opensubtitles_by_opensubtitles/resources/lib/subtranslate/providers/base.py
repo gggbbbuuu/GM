@@ -67,6 +67,7 @@ class SubtitleResult(object):
         self.score = 0
         self.sync = False  # release matches the video exactly
         self.com_ref = ""  # OpenSubtitles.org results: the same release on OpenSubtitles.com, if found there too
+        self.hash_match = False  # 2026-12-16: found by the fingerprint of the video file (BSPlayer, OpenSubtitles)
 
     def __repr__(self):
         return "SubtitleResult(%s, %s, %r)" % (self.provider, self.language, self.release)

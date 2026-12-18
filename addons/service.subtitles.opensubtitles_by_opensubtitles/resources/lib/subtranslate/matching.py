@@ -118,6 +118,55 @@ def same_release(a, b):
     return not (res_a and res_b and res_a != res_b)
 
 
+# 2026-12-16 (user request: other versions accepted more widely, never a subtitle that does not match): the marks of
+# a subtitle that is not the whole dialogue, and of a cut of the video (its timing differs from the other cuts)
+_FORCED_RE = re.compile(r"forced|foreign[ ._-]?parts", re.I)
+_CUTS = (("extended", r"extended"), ("directors", r"director'?s[ ._-]?cut|\bdc\b"), ("unrated", r"unrated|uncut"),
+         ("theatrical", r"theatrical"), ("imax", r"imax"))
+
+
+def _title_free(name, media):
+    """The name without the words of the title (a film called "Forced Entry" is not a forced subtitle)."""
+    low = os.path.basename(name or "").lower()
+    title = getattr(media, "name_words", None) or set() if media is not None else set()
+    for word in title:
+        low = re.sub(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(word), " ", low)
+    return low
+
+
+def forced_name(name, media=None):
+    """True when the name says a forced subtitle (only the lines in a foreign language: a few lines)."""
+    return bool(_FORCED_RE.search(_title_free(name, media)))
+
+
+def cut_marks(name, media=None):
+    """The cuts the name speaks of ("extended", "directors"...), as a frozenset."""
+    low = _title_free(name, media)
+    return frozenset(cut for cut, pattern in _CUTS if re.search(r"(?<![a-z0-9])(?:%s)(?![a-z0-9])" % pattern, low))
+
+
+def same_video(subtitle_name, media):
+    """2026-12-16: the name of a subtitle says the very video played, whatever its version: the episode read in it
+    (an episode), or all the words of the title and no other year (a movie); not a forced subtitle, not another
+    cut. ("1080p.BluRay.x265-YAWNiX" says nothing: refused.)"""
+    if media is None or not subtitle_name or forced_name(subtitle_name, media):
+        return False
+    video_name = getattr(media, "filename", "") or ""
+    if cut_marks(subtitle_name, media) != cut_marks(video_name, media):
+        return False
+    score = match_score(subtitle_name, media)
+    if score is None:
+        return False
+    name = os.path.basename(subtitle_name)
+    if media.is_episode:
+        return parse_episode(name) == (media.season, media.episode)
+    title = media.name_words
+    if not title or not title <= set(words(os.path.splitext(name)[0])):
+        return False
+    year = parse_year(name)
+    return not (year and media.year and year != media.year)
+
+
 # 0.39.2~beta4 (user request): the language of the audio, from the tags of a release name. beta5: read only in
 # the technical part of the name (from the year, SxxEyy, resolution or source: never a word of the title), and
 # only used when the file has one audio track. "VOSTFR" (original with French subtitles) says nothing.
@@ -172,6 +221,57 @@ def filename_from_url(url):
     return unquote(os.path.basename(path.rstrip("/")))
 
 
+VIDEO_EXTENSIONS = (".mkv", ".mp4", ".avi", ".m4v", ".ts", ".m2ts", ".mov", ".webm", ".wmv", ".mpg", ".mpeg", ".flv")
+_GENERIC_NAMES = {"video", "stream", "file", "index", "playlist", "master", "dl", "download", "play", "movie",
+                  "media", "content", "manifest", "watch", "get"}
+_QUALITY_RE = re.compile(r"(?:^|[ ._-])(?:\d{3,4}p|2160p|4k|uhd|web-?dl|webrip|bluray|bdrip|brrip|hdtv|remux|x26[45]|"
+                         r"h\.?26[45]|hevc|dvdrip|hdr|amzn|dsnp|nf|atvp|hmax)(?:$|[ ._-])", re.I)
+
+
+def release_like(name):
+    """2026-12-14 (user request: the name of a debrid file): ``name`` looks like the name of a video release
+    (a video file name with an episode, a year or quality marks), not a generic word ("dl", "video.mp4")."""
+    if not name:
+        return False
+    stem, ext = os.path.splitext(name)
+    if ext.lower() not in VIDEO_EXTENSIONS and not (parse_episode(name) or _QUALITY_RE.search(name)):
+        return False
+    if stem.lower() in _GENERIC_NAMES or len(stem) < 6:
+        return False
+    return bool(parse_episode(name) or parse_year(name) or _QUALITY_RE.search(stem))
+
+
+def name_from_release(name):
+    """``Only.Murders.in.the.Building.S03E01.2160p...mkv`` -> ``Only Murders in the Building``: the words before the
+    episode, the year or the quality marks, or "" when nothing is left."""
+    stem = _BRACKETS_RE.sub(" ", os.path.splitext(os.path.basename(name or ""))[0])
+    # 2026-12-16 (Graylog): the episode number put before the name ("05.Secret City.s01.E05...") is not part of it
+    found = parse_episode(stem)
+    lead = re.match(r"(0\d{1,2})[._ ]+(?=[^\W\d_])", stem)  # zero-padded only: "30.Rock.S01E30" keeps "30"
+    if found and lead and int(lead.group(1)) == found[1]:
+        stem = stem[lead.end():]
+    cut = _name_part(stem)
+    if not cut and found:
+        # 2026-12-16 (Graylog, plugin.niv.lostfilm: "S01E01 | Monsalvat (2023)"): the episode first, then the name
+        # after a separator ("|", "/", " - "); without one, the words after may be the episode's own title
+        after = re.split(_EPISODE_SPLIT, stem, maxsplit=1, flags=re.I)
+        tail = re.match(r"\s*(?:\||/|-\s)\s*(.+)", after[2]) if len(after) == 3 else None
+        if tail:
+            cut = _name_part(tail.group(1))
+    return cut
+
+
+_EPISODE_SPLIT = r"(s\d{1,2}[ ._-]?e\d{1,3}(?!\d)|(?<![a-z0-9])\d{1,2}x\d{2,3}(?!\d))"
+
+
+def _name_part(text):
+    """The words of ``text`` before an episode, a year or quality marks ("" when fewer than 2 characters)."""
+    cut = re.split(r"(?:^|[ ._-])(?:s\d{1,2}[ ._-]?e\d|\d{1,2}x\d{2}|19\d\d|20\d\d|\d{3,4}p|2160p|4k)|\s[(|/]",
+                   text, maxsplit=1, flags=re.I)[0]
+    cut = re.sub(r"[._]+", " ", cut).strip(" -|/(")
+    return cut if len(cut) >= 2 else ""
+
+
 def _int(value):
     try:
         number = int(value)
@@ -180,25 +280,76 @@ def _int(value):
         return None
 
 
+_KODI_TAGS = re.compile(r"\[/?(?:B|I|LIGHT|CR|UPPERCASE|LOWERCASE|CAPITALIZE|COLOR[^\]]*)\]", re.I)
+
+
+def kodi_label_text(text):
+    """2026-12-16: a label of Kodi without its formatting tags ("[COLOR=FF0166FC]1080p[/COLOR]" -> "1080p")."""
+    return re.sub(r"\s+", " ", _KODI_TAGS.sub("", text or "")).strip()
+
+
+# 2026-12-16 (Graylog, IPTV add-ons: "GR - Nothing to Lose - 2026", "EN - Baby S03E01", "[FR] ..."): the language or
+# country of a channel's list before the name; upper case and known codes only ("UP - ..." stays)
+_LANG_TAGS = {"EN", "ENG", "GR", "GRE", "EL", "FR", "FRA", "VF", "VOSTFR", "DE", "GER", "ES", "SPA", "IT", "ITA", "NL",
+              "PL", "PT", "BR", "RU", "TR", "AR", "ARA", "AL", "RO", "HU", "CZ", "SK", "HR", "RS", "SR", "BG", "SE",
+              "SW", "NO", "DK", "FI", "UK", "US", "USA", "IN", "HI", "MX", "LAT", "LATAM", "EX", "KR", "JP", "CN",
+              "IR", "IL", "UA", "MULTI", "VO", "VOST", "SUB"}
+_LANG_TAG_RE = re.compile(r"^\s*(?:\[([A-Z]{2,6})\]\s*[-|:]?|\(([A-Z]{2,6})\)\s*[-|:]?|([A-Z]{2,6})\s*[-|:])\s+(?=\S)")
+_TITLE_YEAR_RE = re.compile(r"\s+(?:-\s+|\()((?:19|20)\d\d)\)?\s*$")
+
+
+def channel_title(text):
+    """``(name, year)`` of a title given by an IPTV list: without the language tag before it ("GR - "), and its year
+    after it ("Nothing to Lose - 2026", "Dog (2026)": year None when there is none)."""
+    match = _LANG_TAG_RE.match(text or "")
+    if match and (match.group(1) or match.group(2) or match.group(3)) in _LANG_TAGS:
+        text = text[match.end():]
+    year = None
+    found = _TITLE_YEAR_RE.search(text or "")
+    if found and re.search(r"[^\W\d_]{2,}", text[:found.start()]):  # a name before ("1x01 (2026)" stays)
+        text, year = text[:found.start()].strip(), int(found.group(1))
+    return text, year
+
+
 class MediaRef(object):
     """What is being played."""
 
     def __init__(self, title="", show="", season=None, episode=None, year=None, filename="",
                  imdb="", tmdb="", tvdb=""):
-        self.title = title or ""
-        self.show = show or ""
+        self.title, title_year = channel_title(kodi_label_text(title))
+        self.show = channel_title(kodi_label_text(show))[0]
         self.season = _int(season)
         self.episode = _int(episode)
-        self.year = _int(year)
+        self.year = _int(year) or title_year
         self.filename = filename or ""
         self.imdb = imdb if imdb and str(imdb).startswith("tt") else ""
         self.tmdb = str(tmdb or "")
         self.tvdb = str(tvdb or "")
         self.filehash = ""  # video fingerprint (BSPlayer), computed on demand
         self.filesize = 0
+        # 2026-12-16 (Graylog: "Murderbot" never found; TorrServe gives the file name as the title,
+        # "Murderbot.S01E02.[COLOR=FF0166FC]1080p[/COLOR].rus.LostFilm.TV.mkv"): a title that is the name of a release
+        # is read as one (the show, the episode), not searched as it is
+        # ours: only a title written like a file (a video extension or quality marks): "Blade Runner 2099 S01E01",
+        # a title with its episode, stays a title (``strip_episode`` below)
+        written_as_file = bool(_QUALITY_RE.search(self.title)) or \
+            os.path.splitext(self.title)[1].lower() in VIDEO_EXTENSIONS
+        if written_as_file and not self.show and release_like(self.title) and not (self.imdb or self.tmdb or self.tvdb):
+            if not release_like(self.filename):
+                self.filename = self.title
+            self.title = ""
         found = parse_episode(self.filename)
         if found and (self.season is None or self.episode is None or self.episode == 0):
             self.season, self.episode = found
+        # 2026-12-14 (user request): nothing told by Kodi but the name of a release (a debrid file...): its title, only
+        # when it is sure (an episode number, or a year for a film)
+        self.guessed = False
+        if not (self.title or self.show or self.imdb or self.tmdb or self.tvdb) and release_like(self.filename):
+            name = name_from_release(self.filename)
+            if name and found:
+                self.show, self.guessed = name, True
+            elif name and parse_year(self.filename):
+                self.title, self.guessed = name, True
         if self.year is None:
             self.year = parse_year(self.filename)
         # Some streams give the episode inside the name: no show, and a title "Show S01E02" (or a show with it).

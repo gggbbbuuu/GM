@@ -3910,3 +3910,87 @@ msgstr ""
 msgctxt "#33790"
 msgid "%s takes over: %s, %s"
 msgstr ""
+
+msgctxt "#33803"
+msgid "Subtitle of another version (%s): out of sync? Other actions... > Synchronise by ear"
+msgstr ""
+
+msgctxt "#33804"
+msgid "%s subtitle of another version (%s), translated into %s. Out of sync? Other actions... > Synchronise by ear"
+msgstr ""
+
+msgctxt "#33805"
+msgid "Subtitle of another version (%s), put in sync on track %d of the video"
+msgstr ""
+
+msgctxt "#33806"
+msgid "Subtitle of another version (%s), put in sync on the %s subtitle of your version"
+msgstr ""
+
+msgctxt "#33807"
+msgid "%s subtitle of another version (%s), put in sync on track %d of the video and translated into %s"
+msgstr ""
+
+msgctxt "#33808"
+msgid "%s subtitle of another version (%s), put in sync on the %s subtitle of your version and translated into %s"
+msgstr ""
+
+msgctxt "#33809"
+msgid "Setup assistant"
+msgstr ""
+
+msgctxt "#33810"
+msgid "Your language, then free AI translations, step by step (about 2 minutes)."
+msgstr ""
+
+msgctxt "#33811"
+msgid "Opensubtitles and more: setup assistant"
+msgstr ""
+
+msgctxt "#33812"
+msgid "Translate subtitles into %s?"
+msgstr ""
+
+msgctxt "#33813"
+msgid "Change"
+msgstr ""
+
+msgctxt "#33814"
+msgid "Better translations, for free: choose a service"
+msgstr ""
+
+msgctxt "#33815"
+msgid "Gemini (Google) - advised: the best free one"
+msgstr ""
+
+msgctxt "#33816"
+msgid "Groq - very fast"
+msgstr ""
+
+msgctxt "#33817"
+msgid "NVIDIA - many models"
+msgstr ""
+
+msgctxt "#33818"
+msgid "Later"
+msgstr ""
+
+msgctxt "#33819"
+msgid "1. On your phone or computer, create your free %s key here (sign in, then create a key and copy it):[CR]%s[CR][CR]2. Type it in the next window. Tip: Kore, the official Kodi remote app, can paste it from your phone."
+msgstr ""
+
+msgctxt "#33820"
+msgid "Type the %s key"
+msgstr ""
+
+msgctxt "#33821"
+msgid "Key received: testing %s..."
+msgstr ""
+
+msgctxt "#33822"
+msgid "All set: subtitles are now translated with %s. The Context Cards use it too."
+msgstr ""
+
+msgctxt "#33823"
+msgid "The key did not work: %s[CR]Try again?"
+msgstr ""

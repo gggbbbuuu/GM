@@ -111,6 +111,21 @@ def extract(reader, track, should_stop=None, deadline=None, start_ms=None, end_m
     return subtitle.compose_srt(cues)
 
 
+def index_cues(track):
+    """2026-12-16 (user request): the lines of ``track`` known from the index alone (MKV Cues, MP4 sample tables):
+    their start times on the whole video, without their text, nothing more read. Enough to compare timings
+    (``sync.estimate`` only uses the start times)."""
+    starts = {}
+    for entry in track.entries:
+        start = entry[2]
+        if track.container == "mkv":
+            end = start + (entry[3] or DEFAULT_DURATION)
+        else:
+            end = entry[3] if entry[3] > start else start + DEFAULT_DURATION
+        starts.setdefault(start, end)
+    return [subtitle.Cue(i, start, starts[start], "") for i, start in enumerate(sorted(starts), 1)]
+
+
 def line_count(track, start_ms=None, end_ms=None):
     return len([e for e in track.entries if _in_window(e, track, start_ms, end_ms)])
 

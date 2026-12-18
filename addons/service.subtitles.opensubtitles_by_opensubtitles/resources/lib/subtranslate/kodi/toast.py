@@ -178,6 +178,9 @@ class Toast(object):
         # 0.40.4~beta9 (user request: a box asking for something comes first): True while a sync by ear goes on,
         # even between its steps; the other messages then wait (or are dropped, the progress).
         self.hold = None
+        # 2026-12-08 (Graylog: Kodi crashed twice on Windows while a video closed with the Context Cards being made):
+        # once Kodi says the video stops, the box is not touched until the player has closed (the service unfreezes it)
+        self.frozen = False
 
     def wait_ok(self, text, on_ok, seconds, now=None):
         """The box waits for OK (sync by ear): ``on_ok()`` is called when it is pressed; any other key is given
@@ -215,6 +218,8 @@ class Toast(object):
         from .common import ADDON_PATH
 
         now = now or time.time()
+        if self.frozen:
+            return False  # the video is closing: nothing shown (the messages of this video are not kept)
         if not interactive and self.held():
             log.info("Message box: a sync by ear goes on, message not shown now: %s", text)
             return False
@@ -253,6 +258,8 @@ class Toast(object):
         return False
 
     def tick(self, now=None):
+        if self.frozen:
+            return
         now = now or time.time()
         if self.pending and self.dialog is None and self.waiting is None and not self.held() and \
                 (self.can_show is None or self.can_show()):

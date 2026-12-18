@@ -33,12 +33,97 @@ def playing_video():
     return ""
 
 
-def current_media():
-    """MediaRef of the video being played (None when nothing plays)."""
+def current_media(resolve=True):
+    """MediaRef of the video being played (None when nothing plays). 2026-12-14 (user request): a link with no file
+    name (a debrid link "dl?file=..."): the name the server gives for it (``stream_name``)."""
     video = playing_video()
     if not video:
         return None
-    return matching.MediaRef.from_info(media_info(), video)
+    info = media_info()
+    media = matching.MediaRef.from_info(info, video)
+    if not matching.release_like(media.filename):
+        name = stream_name(video, fetch=resolve)
+        if name:
+            media = matching.MediaRef(title=info.get("title"), show=info.get("show"), season=info.get("season"),
+                                      episode=info.get("episode"), year=info.get("year"), filename=name,
+                                      imdb=info.get("imdb"), tmdb=info.get("tmdb"), tvdb=info.get("tvdb"))
+    return media
+
+
+STREAM_NAME_PROPERTY = "%s.streamname" % ADDON_ID
+STREAM_NAME_TIMEOUT = 5  # seconds for the one request asking the server for the name of the file
+_MANIFESTS = (".m3u8", ".mpd", ".ism", ".f4m")
+
+
+def _content_disposition_name(value):
+    """The file name of a ``Content-Disposition`` header (``filename*=UTF-8''...`` first), or ""."""
+    import re
+    from urllib.parse import unquote
+
+    match = re.search(r"filename\*\s*=\s*[^']*'[^']*'([^;]+)", value or "", re.I)
+    if match:
+        return unquote(match.group(1).strip().strip('"'))
+    match = re.search(r'filename\s*=\s*"([^"]+)"', value or "", re.I) or re.search(r"filename\s*=\s*([^;]+)",
+                                                                                   value or "", re.I)
+    return match.group(1).strip() if match else ""
+
+
+def stream_name(url, fetch=True, opener=None):
+    """2026-12-14 (user request, links such as ``https://...debrid.it/dl?file=5hlg...``): the name of the file a
+    streamed link gives, asked once to the server Kodi reads it from (one HEAD request, else the first byte with a
+    GET; the headers Kodi was given with the link after "|"): its Content-Disposition, else the address after the
+    redirections. Kept for the link (a window property, shared by the service and the subtitle window). "" when
+    there is none, for a local file, a manifest (HLS / DASH) or another kind of link."""
+    import json
+
+    from .common import home_window
+
+    if not url or not url.lower().startswith(("http://", "https://")):
+        return ""
+    base = url.split("|")[0]
+    if base.lower().split("?")[0].endswith(_MANIFESTS):
+        return ""
+    window = home_window()
+    try:
+        cached = json.loads(window.getProperty(STREAM_NAME_PROPERTY) or "{}")
+    except ValueError:
+        cached = {}
+    if cached.get("url") == base:
+        return cached.get("name") or ""
+    if not fetch:
+        return ""
+    name = _ask_stream_name(url, opener)
+    window.setProperty(STREAM_NAME_PROPERTY, json.dumps({"url": base, "name": name}))
+    log.info("Name of the streamed file: %s", name or "none given by the server")
+    return name
+
+
+def _ask_stream_name(url, opener=None):
+    from urllib.parse import parse_qsl
+    from urllib.request import Request, build_opener
+
+    base, _, options = url.partition("|")
+    headers = {"User-Agent": "Mozilla/5.0"}
+    headers.update({k: v for k, v in parse_qsl(options, keep_blank_values=True) if k and v})
+    opener = opener or build_opener()
+    for method, extra in (("HEAD", {}), ("GET", {"Range": "bytes=0-0"})):
+        try:
+            response = opener.open(Request(base, headers=dict(headers, **extra), method=method),
+                                   timeout=STREAM_NAME_TIMEOUT)
+        except Exception as err:  # noqa: BLE001 - refused (405...), unreachable: the next way, or nothing
+            log.debug("Name of the streamed file: %s refused (%s)", method, err)
+            continue
+        try:
+            name = _content_disposition_name(response.headers.get("Content-Disposition", ""))
+            if not matching.release_like(name):
+                name = matching.filename_from_url(getattr(response, "url", "") or response.geturl())
+            return name if matching.release_like(name) else ""
+        finally:
+            try:
+                response.close()
+            except Exception:  # noqa: BLE001
+                pass
+    return ""
 
 
 def playing_since():
@@ -105,6 +190,19 @@ def video_fingerprint(path):
     home_window().setProperty(FINGERPRINT_PROPERTY, json.dumps({"path": path, "hash": value, "size": size}))
     log.debug("Fingerprint %s (%d bytes)", value, size)
     return value, size
+
+
+def known_fingerprint(path):
+    """2026-12-16: True when the fingerprint of ``path`` was computed (remembered for the video being played)."""
+    import json
+
+    from .common import home_window
+
+    try:
+        cached = json.loads(home_window().getProperty(FINGERPRINT_PROPERTY) or "{}")
+    except ValueError:
+        return False
+    return bool(path) and cached.get("path") == path and bool(cached.get("hash"))
 
 
 def is_browsable(path):

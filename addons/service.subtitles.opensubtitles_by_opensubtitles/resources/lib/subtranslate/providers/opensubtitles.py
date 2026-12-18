@@ -224,7 +224,7 @@ class OpenSubtitlesProvider(Provider):
                 attrs.get("release") or files[0].get("file_name"),
                 attrs.get("hearing_impaired"), attrs.get("download_count"), files[0].get("file_name"),
             )
-            result.sync = bool(attrs.get("moviehash_match"))  # 0.39.2~beta8: made for this very file
+            result.sync = result.hash_match = bool(attrs.get("moviehash_match"))  # 0.39.2~beta8: this very file
             results.append(result)
         return results
 

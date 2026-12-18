@@ -64,9 +64,7 @@
               { "base": "https://1337x.to" },
               { "base": "https://1337x.st" },
               { "base": "https://x1337x.ws" },
-              { "base": "https://x1337x.eu" },
-              { "base": "https://x1337x.se" },
-              { "base": "https://1337x.is" }
+              { "base": "https://x1337x.eu" }
           ]
       },
       "-lime": { "search": "", "domains": [{ "base": "" }] },
@@ -127,17 +125,15 @@
               { "base": "https://mediafusionfortheweebs.midnightignite.me" }
           ]
       },
-      "torrentz2": {
-          "search": "/search?q=%s",
-          "domains": [
-              { "base": "https://torrentz2.nz" }
-          ]
-      },
+      "-torrentz2": { "search": "", "domains": [{ "base": "" }] },
       "-torrentz2_": { "search": "", "domains": [{ "base": "" }] },
       "yts": {
           "search": "/api/v2/list_movies.json?query_term=%s",
           "domains": [
-              { "base": "https://yts.mx" }
+              { "base": "https://yts.pw" },
+              { "base": "https://yts.gg" },
+              { "base": "https://yts.bz" },
+              { "base": "https://yts.lt" }
           ]
       },
       "-zooqle": { "search": "", "domains": [{ "base": "" }] }

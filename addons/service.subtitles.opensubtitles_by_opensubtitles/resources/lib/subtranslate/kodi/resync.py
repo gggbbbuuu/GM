@@ -75,6 +75,54 @@ def align(settings, video, cues, should_stop=None):
     return (alignment, number) if alignment.usable else None
 
 
+INDEX_MIN_LINES = 40  # fewer lines in the index of a track: not a reference for a whole video
+_index_cache = {}  # video -> (track number, cues): the index read once per video (in this process)
+
+
+def index_allowed(settings, video):
+    """2026-12-16 (user request): the index of a track is a few requests, read for the list of tracks anyway: used
+    for streams too, unless the sync on the video is off."""
+    mode = getattr(settings, "sync_video_track", "local")
+    return bool(video) and mode != "off" and not video.lower().startswith("plugin://")
+
+
+def index_reference(video):
+    """``(track number, cues)``: the start times of the lines of the text track of the video with the most lines
+    (not a forced one), from the index of the file only; None when there is none."""
+    from .. import embedded
+
+    if video in _index_cache:
+        return _index_cache[video]
+    found = None
+    tracks = [t for t in finder.embedded_tracks(video) if not t.forced and len(t.entries) >= INDEX_MIN_LINES]
+    if tracks:
+        track = max(tracks, key=lambda t: len(t.entries))
+        cues = embedded.index_cues(track)
+        if len(cues) >= INDEX_MIN_LINES:
+            found = (track.number, cues)
+    _index_cache.clear()
+    _index_cache[video] = found
+    return found
+
+
+def align_index(settings, video, cues):
+    """``(alignment, track number)`` of ``cues`` on the index of a track of the video (the whole video: a shift,
+    a speed or a scene more or less is seen), or None. For a stream, where the track itself is not read."""
+    if not cues or not index_allowed(settings, video):
+        return None
+    try:
+        found = index_reference(video)
+    except Exception as err:  # noqa: BLE001 - unreadable, stopped
+        log.info("Sync on the index of the video: not read (%s)", err)
+        return None
+    if not found:
+        return None
+    number, ref = found
+    alignment = sync.estimate(ref, cues)
+    log.info("Sync on the index of track %s: %r", number, alignment)
+    return (alignment, number) if alignment.usable else None
+
+
 def _moved(items, alignment):
     """``(start, end)`` of each item moved: the start follows the shift and the speed, the time on screen stays the
     same (0.39.2~beta16, user request), shortened only if it would now run into the next one."""
