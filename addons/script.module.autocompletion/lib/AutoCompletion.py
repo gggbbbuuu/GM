@@ -88,7 +88,7 @@ class GoogleProvider(BaseProvider):
         self.youtube = kwargs.get("youtube", False)
 
     def fetch_data(self, search_str):
-        url = "search?hl=%s&q=%s&json=t&client=serp" % (SETTING("autocomplete_lang"), quote_plus(search_str))
+        url = "search?hl=%s&q=%s&client=firefox&ie=utf-8&oe=utf-8" % (SETTING("autocomplete_lang"), quote_plus(search_str))
         if self.youtube:
             url += "&ds=yt"
         result = get_JSON_response(url=self.BASE_URL + url,
