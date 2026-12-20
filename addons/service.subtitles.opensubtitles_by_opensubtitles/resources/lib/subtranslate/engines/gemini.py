@@ -102,7 +102,7 @@ class GeminiEngine(LLMEngine):
 
     @property
     def cache_id(self):
-        return "%s:%s" % (self.id, self._busy_model or self.model)
+        return "%s:%s" % (self.id, self._busy_model or self._cache_model())
 
     def models(self):
         """Models of the key that can generate text (``generateContent``)."""

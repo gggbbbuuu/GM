@@ -306,7 +306,7 @@ class OpenAICompatEngine(LLMEngine):
 
     @property
     def cache_id(self):
-        return "openai:%s:%s" % (self.base_url, self.model)
+        return "openai:%s:%s" % (self.base_url, self._cache_model())
 
     def _headers(self):
         key = (self.config.get("api_key") or "").strip()

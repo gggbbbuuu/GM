@@ -188,7 +188,16 @@ class LLMEngine(Engine):
 
     @property
     def cache_id(self):
-        return "%s:%s" % (self.id, self.model)
+        return "%s:%s" % (self.id, self._cache_model())
+
+    def _cache_model(self):
+        """The model in the cache key: "auto" when the setting is "auto" (2026-12-19, Graylog: the same track
+        translated again and again; the model found in the service's list, or the default one when the list could
+        not be read, changed the key), else the model used."""
+        saved = (self.config.get("model") or "").strip() or self.default_model
+        if saved.lower() == auto_model.AUTO and not self._forced_model:
+            return auto_model.AUTO
+        return self.model
 
     def target_code(self, target):
         return languages.normalize(target) or target
