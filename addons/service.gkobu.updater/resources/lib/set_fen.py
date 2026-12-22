@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, xbmcvfs, os, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 import main
 transPath  = xbmcvfs.translatePath
 logo = transPath('special://home/addons/plugin.video.fen/icon.png')
@@ -16,7 +17,7 @@ def setFenSettings():
         gkobufennew = '1.2'
         if gkobufenprev == '' or gkobufenprev is None:
             gkobufenprev = '0'
-        if os.path.exists(os.path.join(addons_folder, 'plugin.video.fen')) and (str(gkobufennew) > str(gkobufenprev) or not os.path.exists(os.path.join(addon_data_folder, 'plugin.video.fen', 'settings.xml'))):
+        if os.path.exists(os.path.join(addons_folder, 'plugin.video.fen')) and (is_newer(gkobufennew, gkobufenprev) or not os.path.exists(os.path.join(addon_data_folder, 'plugin.video.fen', 'settings.xml'))):
             if monitor.waitForAbort(0.5):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του Fen', t=1, image=logo)

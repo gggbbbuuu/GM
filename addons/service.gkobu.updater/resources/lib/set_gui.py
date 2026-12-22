@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 import main
 
 def setguiSettings():
@@ -10,7 +11,7 @@ def setguiSettings():
         gkobuguisetnew = '1.3'
         if gkobuguisetprev == '' or gkobuguisetprev is None:
             gkobuguisetprev = '0'
-        if str(gkobuguisetnew) > str(gkobuguisetprev):
+        if is_newer(gkobuguisetnew, gkobuguisetprev):
             if monitor.waitForAbort(0.5):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του GUI', t=1)

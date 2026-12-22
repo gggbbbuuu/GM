@@ -127,8 +127,10 @@ def StopAllRunning(addonss=None):
                 if len(tid) > 0:
                     addonid = tid[0]
                 if len(tservice) > 0:
-                    if tid == 'plugin.video.seren':
-                        tservice = 'resources/lib/modules/providers/service_manager.py'
+                    if addonid == 'plugin.video.seren':
+                        # Seren's long-life provider service manager runs as a plugin call
+                        # (service.py -> RunPlugin ?action=longLifeServiceManager), i.e. as seren.py
+                        xbmc.executebuiltin('StopScript(%s)' % os.path.join(ADDONS, addonid, 'seren.py'))
                     if "/" in tservice[0]:
                         servicepath = tservice[0].split("/")
                         servicepath = os.path.join(*servicepath)

@@ -1,204 +1,233 @@
-﻿# -*- coding: utf-8 -*-
-import xbmc, xbmcgui, xbmcvfs, sys, json, os, re
-from threading import Thread
+# -*- coding: utf-8 -*-
+"""
+Έλεγχος και παρακολούθηση των ενημερώσεων προσθέτων,
+χωρίς άνοιγμα παραθύρου του Kodi και χωρίς να πειράζεται η πλοήγηση του χρήστη.
 
-dp = xbmcgui.DialogProgressBG()
+Τρέχει με RunScript (το καλεί και το απομακρυσμένο runner.py).
+"""
+import glob
+import json
+import os
+import pathlib
+import re
+import sqlite3
+import sys
+import time
 
-HOME           = xbmcvfs.translatePath('special://home/')
-ADDONS         = os.path.join(HOME,     'addons')
-ADDONPATH      = os.path.join(ADDONS, 'service.gkobu.updater')
-FANART         = os.path.join(ADDONPATH, 'fanart.jpg')
-ICON           = os.path.join(ADDONPATH, 'icon.png')
-SKINFOLD       = os.path.join(ADDONPATH, 'resources', 'skins', 'DefaultSkin', 'media')
-ADDONTITLE     = '[B]GKoBu Υπηρεσία Ενημέρωσης[/B]'
+import xbmc
+import xbmcvfs
 
-class MainMonitor(xbmc.Monitor):
-    def __init__(self):
-        super(MainMonitor, self).__init__()
+# με RunScript ο φάκελος του addon δεν είναι στο sys.path
+ADDON_PATH = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if ADDON_PATH not in sys.path:
+    sys.path.insert(0, ADDON_PATH)
 
-monitor = MainMonitor()
+from resources.lib import busy, ui
 
-ACTION_PREVIOUS_MENU            =  10   ## ESC action
-ACTION_NAV_BACK                 =  92   ## Backspace action
-ACTION_MOVE_LEFT                =   1   ## Left arrow key
-ACTION_MOVE_RIGHT               =   2   ## Right arrow key
-ACTION_MOVE_UP                  =   3   ## Up arrow key
-ACTION_MOVE_DOWN                =   4   ## Down arrow key
-ACTION_MOUSE_WHEEL_UP           = 104   ## Mouse wheel up
-ACTION_MOVE_MOUSE               = 107   ## Down arrow key
-ACTION_SELECT_ITEM              =   7   ## Number Pad Enter
-ACTION_BACKSPACE                = 110   ## ?
-ACTION_MOUSE_LEFT_CLICK         = 100
-ACTION_MOUSE_LONG_CLICK         = 108
+POLL = 0.5           # οι εγκαταστάσεις διαρκούν συχνά λιγότερο από ένα δευτερόλεπτο
+RESCAN = 15          # κάθε πόσα ξαναζητείται ολόκληρη η λίστα (ακριβή κλήση, γεμίζει το log)
+FIRST_SCAN = 5       # η πρώτη επανεξέταση νωρίτερα: έτσι φαίνεται γρήγορα μια ενημέρωση που απέτυχε
+FAILED_GRACE = 3     # τόση ώρα περιμένουμε την καινούργια έκδοση, αφού το πρόσθετο φύγει από τη λίστα
+STALL_TIMEOUT = 60   # καμία ενημέρωση δεν ολοκληρώθηκε τόση ώρα
+TOTAL_TIMEOUT = 300
+COUNT_TIMEOUT = 120  # μέγιστη αναμονή μέχρι να πάρει τιμή ο μετρητής
 
-
-##########################
-### Converted to XML
-##########################
-
-def progress(msg="", t=1, image=ICON, dw='Progress.xml'):
-        class MyWindow(xbmcgui.WindowXMLDialog):
-            def __init__(self, *args, **kwargs):
-                if monitor.waitForAbort(0.5):
-                    sys.exit()
-                # xbmc.sleep(500)
-                self.title = '[COLOR white]%s[/COLOR]' % ADDONTITLE
-                self.image = image
-                if "ERROR" in kwargs["msg"]:
-                    self.image = os.path.join(SKINFOLD, 'Icons', 'defaulticonerror.png')
-                self.fanart = FANART
-                self.msg = '[COLOR darkorange]%s[/COLOR]' % kwargs["msg"]
-                if "ERROR" in kwargs["msg"]:
-                    self.msg = '[COLOR red]%s[/COLOR]' % kwargs["msg"]
+monitor = xbmc.Monitor()
+names = {}  # addonid -> όνομα (όσο ενημερώνεται ένα πρόσθετο μπορεί να μην απαντά)
+icons = {}  # addonid -> εικονίδιο
 
 
-            def onInit(self):
-                self.fanartimage = 101
-                self.titlebox = 102
-                self.imagecontrol = 103
-                self.textbox = 104
-                self.showdialog()
+def log(text):
+    xbmc.log('[service.gkobu.updater] addon updates: %s' % text, xbmc.LOGINFO)
 
-            def showdialog(self):
-                self.getControl(self.imagecontrol).setImage(self.image)
-                self.getControl(self.fanartimage).setImage(os.path.join(SKINFOLD, 'Background', 'progress-dialog-bg.png'))
-                self.getControl(self.fanartimage).setColorDiffuse('9FFFFFFF')
-                self.getControl(self.textbox).setText(self.msg)
-                self.getControl(self.titlebox).setLabel(self.title)
-                w_id = str(xbmcgui.getCurrentWindowDialogId())
-                x_ = 0
-                while x_ < t and xbmc.getCondVisibility("Window.isVisible({})".format(w_id)) and not monitor.abortRequested():
-                    x_ += 1
-                    if monitor.waitForAbort(1):
-                        sys.exit()
-                self.close()
-                
-            def onAction(self,action):
-                if   action == ACTION_PREVIOUS_MENU: self.close()
-                elif action == ACTION_NAV_BACK: self.close()
 
-        cw = MyWindow( dw , ADDONPATH, 'DefaultSkin', title=ADDONTITLE, fanart=FANART, image=image, msg='[B]'+msg+'[/B]', t=t)
-        cw.doModal()
-        del cw
+def pending():
+    """
+    IDs των προσθέτων με διαθέσιμη ενημέρωση (η λίστα του addons://outdated/).
+    Η κλήση ανανεώνει και το System.AddonUpdateCount.
+    """
+    return set(xbmcvfs.listdir('addons://outdated/')[1])
 
-def percentage(part, whole):
-    return 100 * float(part)/float(whole)
 
-def UpdatesStatus():
-    request='{"jsonrpc":"2.0","method":"XBMC.GetInfoLabels","params":{"labels": ["System.AddonUpdateCount"] },"id":1}'
-    response = xbmc.executeJSONRPC(request)
-    response_result = json.loads(response)
-    num = response_result['result']['System.AddonUpdateCount']
-    return num
+def installed_versions():
+    """{addonid: έκδοση} όλων των εγκατεστημένων προσθέτων."""
+    request = {'jsonrpc': '2.0', 'id': 1, 'method': 'Addons.GetAddons', 'params': {'properties': ['version', 'name', 'thumbnail']}}
+    try:
+        addons = json.loads(xbmc.executeJSONRPC(json.dumps(request)))['result']['addons']
+    except Exception as e:
+        log('cannot list the installed add-ons: %r' % e)
+        return {}
+    names.update((a['addonid'], ui.plain(a.get('name')) or a['addonid']) for a in addons)
+    icons.update((a['addonid'], a['thumbnail']) for a in addons if a.get('thumbnail'))
+    return dict((a['addonid'], a['version']) for a in addons)
+
+
+def changed_since(before):
+    now = installed_versions()
+    return set(addon_id for addon_id, version in before.items() if now.get(addon_id, version) != version)
+
+
+def addon_name(addon_id):
+    return names.get(addon_id, addon_id)
+
+
+def single_icon(addon_ids):
+    """Το εικονίδιο του προσθέτου, όταν το μήνυμα αφορά μόνο ένα. Αλλιώς της υπηρεσίας."""
+    return icons.get(min(addon_ids)) if len(addon_ids) == 1 else None
+
+
+def name_list(addon_ids):
+    found = sorted(addon_name(addon_id) for addon_id in addon_ids)
+    text = ', '.join(found[:3])
+    if len(found) > 3:
+        text += ' και άλλα %d' % (len(found) - 3)
+    return text
+
+
+def blocked_addons():
+    """Πρόσθετα με κλειστή αυτόματη ενημέρωση ή καρφιτσωμένη έκδοση: το Kodi δεν τα ενημερώνει μόνο του."""
+    try:
+        folder = xbmcvfs.translatePath('special://home/userdata/Database/')
+        dbs = glob.glob(os.path.join(folder, 'Addons*.db'))
+        db = max(dbs, key=lambda p: int(re.findall(r'\d+', os.path.basename(p))[-1]))
+        con = sqlite3.connect(pathlib.Path(db).as_uri() + '?mode=ro', uri=True, timeout=5)
+        try:
+            return set(row[0] for row in con.execute('SELECT addonID FROM update_rules'))
+        finally:
+            con.close()
+    except Exception as e:
+        log('cannot read the update rules: %r' % e)
+        return set()
+
+
+def update_count():
+    """
+    (πλήθος, μόλις υπολογίστηκε) από το System.AddonUpdateCount.
+    Μετά την εκκίνηση του Kodi είναι κενό μέχρι να τελειώσει ο πρώτος έλεγχος των repositories.
+    (None, False) αν κλείνει το Kodi.
+    """
+    waited = False
+    for _ in range(int(COUNT_TIMEOUT / POLL)):
+        count = xbmc.getInfoLabel('System.AddonUpdateCount')
+        if count.isdigit():
+            return int(count), waited
+        waited = True
+        if monitor.waitForAbort(POLL):
+            return None, False
+    log('the update counter stayed empty')
+    return 0, False
+
+
+def show_updated(updated):
+    ui.finish('Ενημερώθηκαν (%d):[CR]%s' % (len(updated), name_list(updated)), 4, icon=single_icon(updated))
+
+
+def show_failed(failed):
+    log('update failed, the version did not change: %s' % ', '.join(sorted(failed)))
+    ui.finish('ERROR: Αποτυχία ενημέρωσης (%d):[CR]%s' % (len(failed), name_list(failed)), 6)
+
+
+def watch_installs(first, updated, blocked, before, failed):
+    """
+    first: όσα εκκρεμούν, updated: όσα έχουν ήδη ενημερωθεί, failed: εδώ μπαίνουν όσα απέτυχαν.
+    Ένα πρόσθετο ενημερώθηκε μόνο όταν άλλαξε η εγκατεστημένη έκδοση. Αν φύγει από τη λίστα των
+    εκκρεμών χωρίς να αλλάξει (π.χ. ο φάκελός του είναι κλειδωμένος στα Windows), η ενημέρωση απέτυχε.
+    False αν διακόπηκε (κλείσιμο Kodi ή αναπαραγωγή).
+    """
+    remaining = set(first)
+    finished = set(updated)
+    vanished = {}  # addonid -> πότε είδαμε ότι έφυγε από τη λίστα
+    start = last_change = time.time()
+    last_scan = start - (RESCAN - FIRST_SCAN)
+    while remaining:
+        total = len(remaining) + len(finished)
+        # το Kodi εγκαθιστά ένα-ένα, με αλφαβητική σειρά ID
+        current_id = min(remaining)
+        ui.show('Ενημερώνεται[CR]%s' % addon_name(current_id),
+                step='Πρόσθετο %d από %d' % (len(finished) + 1, total),
+                icon=icons.get(current_id))
+        ui.bar(len(finished) * 100 // total)
+        if monitor.waitForAbort(POLL):
+            return False
+        if xbmc.getCondVisibility('Player.HasMedia'):
+            log('playback started, updates continue in the background')
+            return False
+        newly = changed_since(before) & remaining
+        if time.time() - last_scan >= RESCAN:
+            last_scan = time.time()
+            current = pending()
+            for addon_id in remaining - current - newly:
+                vanished.setdefault(addon_id, time.time())
+            for addon_id in current:
+                vanished.pop(addon_id, None)  # ξαναεμφανίστηκε: το Kodi ξαναδοκιμάζει
+            remaining |= current - finished - blocked - failed
+        for addon_id, since in list(vanished.items()):
+            if addon_id in newly:
+                del vanished[addon_id]
+            elif time.time() - since >= FAILED_GRACE:
+                del vanished[addon_id]
+                remaining.discard(addon_id)
+                failed.add(addon_id)
+                last_change = time.time()
+        if newly:
+            remaining -= newly
+            finished |= newly
+            last_change = time.time()
+        elif time.time() - last_change >= STALL_TIMEOUT or time.time() - start >= TOTAL_TIMEOUT:
+            log('still pending: %s' % ', '.join(sorted(remaining)))
+            ui.finish('Εκκρεμούν %d ενημερώσεις:[CR]%s' % (len(remaining), name_list(remaining)), 4,
+                      icon=single_icon(remaining))
+            return True
+    if finished:
+        ui.bar(100)
+        show_updated(finished)
+    return True
+
 
 def updateprogress():
-    progress('Έλεγχος για[CR]ενημερώσεις προσθέτων', t=2)
-    xbmc.executebuiltin('UpdateAddonRepos()')
-    while not UpdatesStatus() >= '0':
-        if monitor.waitForAbort(1):
-            xbmc.executebuiltin('Dialog.Close(all,true)')
-            sys.exit()
-    totalupdates = int(UpdatesStatus())
-    free_mem = int(re.sub(r'\D', '', xbmc.getInfoLabel('System.FreeMemory')))
-    if UpdatesStatus() > '0':
-        if free_mem > 600:
-            xbmc.executebuiltin('Dialog.Close(all,true)')
-            if monitor.waitForAbort(0.5):
-                sys.exit()
-            xbmc.executebuiltin('ActivateWindow(10040,"addons://outdated/")')
-            if UpdatesStatus() > '0':
-                progress('Υπάρχουν %s [CR]ενημερώσεις προσθέτων' % UpdatesStatus())
-                dp.create('Ενημερώσεις προσθέτων', 'Διαθέσιμες %s ενημερώσεις προσθέτων' % UpdatesStatus())
+    # η σημαία κρατάει τη νέα υπηρεσία σε αναμονή, αν ενημερωθεί η ίδια όσο τρέχουμε
+    busy.acquire('addons')
+    try:
+        # οι εκδόσεις πριν τον έλεγχο: έτσι μετράει και ό,τι εγκατασταθεί πριν το δούμε στη λίστα
+        before = installed_versions()
+        # το Kodi ελέγχει τα repositories στο παρασκήνιο
+        xbmc.executebuiltin('UpdateAddonRepos()')
+        # το παράθυρο μένει ανοιχτό για όλη τη διάρκεια του ελέγχου
+        ui.show('Έλεγχος για[CR]ενημερώσεις προσθέτων')
+        ui.working()
+        if not ui.hold(2):
+            return
+        count, just_computed = update_count()
+        if count is None:
+            return
+        # η λίστα ζητείται μόνο αν ο μετρητής δείχνει ότι υπάρχει κάτι
+        found = pending() if count else set()
+        updated = changed_since(before)
+        if not found and not updated:
+            if count and just_computed:
+                ui.finish('Ενημερώθηκαν %d πρόσθετα' % count)
             else:
-                dp.create('Ενημερώσεις προσθέτων', 'Οι ενημερώσεις ολοκληρώθηκαν')
-                if monitor.waitForAbort(2):
-                    dp.close()
-                    sys.exit()
-                dp.close()
-                if xbmc.getCondVisibility("Window.isVisible(10040)"):
-                    # xbmc.executebuiltin('Dialog.Close(all,true)')
-                    xbmc.executebuiltin('Action(Back)')
-                if monitor.waitForAbort(0.5):
-                    sys.exit()
-                xbmc.executebuiltin('Dialog.Close(all,true)')
-                xbmc.executebuiltin('ActivateWindow(10000)')
-                return True
-            Thread(target=progress_notification, daemon=True).start()
-            if monitor.waitForAbort(2):
-                dp.close()
-                sys.exit()
-            x = 0
-            dismiss = 120
-            w_id = str(xbmcgui.getCurrentWindowDialogId())
-            while not UpdatesStatus() == '0'  and x < dismiss and not monitor.abortRequested() and xbmc.getCondVisibility("Window.isVisible({})".format(w_id)):
-                x += 1
-                msg1 = 'Εκκρεμούν %s ενημερώσεις προσθέτων - κλείνω σε %s' % (UpdatesStatus(), str(dismiss-x))
-                msg2 = 'Επιστρέφετε με το πλήκτρο back - κλείνω σε %s' % str(dismiss-x)
-                if (x % 2) == 0:
-                    msg = msg1
-                else:
-                    msg = msg2
-                updateperc = int(percentage(int(UpdatesStatus()), totalupdates))
-                dp.update(updateperc, 'Ενημερώσεις προσθέτων', msg)
-                if monitor.waitForAbort(1):
-                    dp.close()
-                    break
-                    sys.exit()
-            if UpdatesStatus() == '0':
-                dp.update(0, 'Ενημερώσεις προσθέτων', 'Οι ενημερώσεις ολοκληρώθηκαν')
-                if monitor.waitForAbort(2):
-                    dp.close()
-                    sys.exit()
-                if xbmc.getCondVisibility("Window.isVisible({})".format(w_id)):
-                    xbmc.executebuiltin('Action(Back)')
-                    if monitor.waitForAbort(0.5):
-                        dp.close()
-                        sys.exit()
-                dp.close()
-            elif x == 120:
-                dp.update(0, 'Ενημερώσεις προσθέτων', 'Λήξη χρόνου, οι ενημερώσεις δεν έχουν ολοκληρωθει')
-                if monitor.waitForAbort(2):
-                    dp.close()
-                    sys.exit()
-                if xbmc.getCondVisibility("Window.isVisible({})".format(w_id)):
-                    xbmc.executebuiltin('Action(Back)')
-                    if monitor.waitForAbort(0.5):
-                        dp.close()
-                        sys.exit()
-                dp.close()
-            else:
-                dp.update(0, 'Ενημερώσεις προσθέτων', 'Οι ενημερώσεις θα συνεχιστούν στο background')
-                if not xbmc.getCondVisibility("Window.isVisible({})".format(w_id)):
-                    if monitor.waitForAbort(2):
-                        dp.close()
-                        sys.exit()
-                    dp.close()
-                    sys.exit()
-                elif xbmc.getCondVisibility("Window.isVisible({})".format(w_id)):
-                    if monitor.waitForAbort(2):
-                        dp.close()
-                        sys.exit()
-                    xbmc.executebuiltin('Action(Back)')
-                    if monitor.waitForAbort(0.5):
-                        dp.close()
-                        sys.exit()
-            if xbmc.getCondVisibility("Window.isVisible({})".format(w_id)):
-                xbmc.executebuiltin('Action(Back)')
-                if monitor.waitForAbort(0.5):
-                    sys.exit()
-            if xbmc.getCondVisibility("Window.isVisible(10040)"):
-                xbmc.executebuiltin('Action(Back)')
-            if monitor.waitForAbort(0.5):
-                sys.exit()
-            xbmc.executebuiltin('Dialog.Close(all,true)')
-            xbmc.executebuiltin('ActivateWindow(10000)')
-            return True
-    else:
-        progress('Δεν υπάρχουν[CR]ενημερώσεις προσθέτων', t=2)
-        return
+                ui.finish('Δεν υπάρχουν[CR]ενημερώσεις προσθέτων')
+            return
+        blocked = (found - updated) & blocked_addons() if found else set()
+        remaining = found - blocked - updated
+        failed = set()
+        if remaining:
+            if not watch_installs(remaining, updated, blocked, before, failed):
+                return
+        elif updated:
+            show_updated(updated)
+        if failed:
+            show_failed(failed)
+        if blocked:
+            log('updates waiting for manual install: %s' % ', '.join(sorted(blocked)))
+            ui.bar(None)
+            ui.finish('Χειροκίνητη ενημέρωση (%d):[CR]%s' % (len(blocked), name_list(blocked)), 6,
+                      icon=single_icon(blocked))
+    finally:
+        ui.close()
+        busy.release('addons')
 
-def progress_notification():
-    progress('Περιμένετε να ολοκληρωθούν[CR]οι ενημερώσεις προσθέτων', t=180, dw='Progress2.xml')
-    
+
 if __name__ == '__main__':
     updateprogress()

@@ -1,0 +1,9 @@
+{
+  "name"              : "[COLOR white]VID[COLOR orange]NEST[/COLOR]",
+  "icon"              : "http://gknwizard.eu/repo/Builds/GKoBu/xmls/all_gr_sites.png",
+  "plugin"            : "plugin.video.microjen",
+  "priority"          : 98,
+  "is_resolvable"     : "true",
+  "play_movie"        : "plugin://script.module.grs/?url=https%3A%2F%2Fvidnest.pro%2Fembed%2Fmovie%2F{tmdb}&mode=100&name={clearname}&iconimage={poster}&description={plot}&content=&imdb_id={imdb}",
+  "play_episode"      : "plugin://script.module.grs/?url=https%3A%2F%2Fvidnest.pro%2Fembed%2Ftv%2F{tmdb}%2F{season}%2F{episode}&mode=100&name={clearname}&iconimage={poster}&description={plot}&content=&imdb_id={imdb}"
+}

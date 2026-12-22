@@ -7,6 +7,9 @@ KODIV = xbmc.getInfoLabel("System.BuildVersion")[:2]
 def gkobu_version_check():
     addon = main.addon
     gkobu_version = addon.getSetting('shortcutsver') or addon.getSetting('updatesver')
+    if '.' not in gkobu_version:
+        # fresh install: no build version yet, try again on a later start
+        return
     gkobu_kodi_version = gkobu_version.replace(gkobu_version[0:2], KODIV, 1)
     # if gkobuguisetprev == '' or gkobuguisetprev is None:
         # gkobuguisetprev = '0'

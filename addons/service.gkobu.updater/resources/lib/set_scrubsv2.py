@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, xbmcvfs, os, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 import main
 transPath  = xbmcvfs.translatePath
 logo = transPath('special://home/addons/plugin.video.scrubsv2/resources/images/icon.png')
@@ -16,7 +17,7 @@ def setScrubsSettings():
         gkobuscrubsv2new = '1.2'
         if gkobuscrubsv2prev == '' or gkobuscrubsv2prev is None:
             gkobuscrubsv2prev = '0'
-        if os.path.exists(os.path.join(addons_folder, 'plugin.video.scrubsv2')) and (str(gkobuscrubsv2new) > str(gkobuscrubsv2prev) or not os.path.exists(os.path.join(addon_data_folder, 'plugin.video.scrubsv2', 'settings.xml'))):
+        if os.path.exists(os.path.join(addons_folder, 'plugin.video.scrubsv2')) and (is_newer(gkobuscrubsv2new, gkobuscrubsv2prev) or not os.path.exists(os.path.join(addon_data_folder, 'plugin.video.scrubsv2', 'settings.xml'))):
             if monitor.waitForAbort(0.5):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του Scrubs v2', t=1, image=logo)

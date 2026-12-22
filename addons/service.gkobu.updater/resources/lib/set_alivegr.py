@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, xbmcvfs, os, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 
 transPath  = xbmcvfs.translatePath
 logo = transPath('special://home/addons/plugin.video.alivegr/icon.png')
@@ -14,7 +15,7 @@ def setAliveGRSettings():
         gkobualivegrnew = '1.6'
         if gkobualivegrprev == '' or gkobualivegrprev is None:
             gkobualivegrprev = '0'
-        if os.path.exists(os.path.join(addons_folder, 'plugin.video.alivegr')) and str(gkobualivegrnew) > str(gkobualivegrprev):
+        if os.path.exists(os.path.join(addons_folder, 'plugin.video.alivegr')) and is_newer(gkobualivegrnew, gkobualivegrprev):
             if monitor.waitForAbort(0.5):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του AliveGR', t=1, image=logo)

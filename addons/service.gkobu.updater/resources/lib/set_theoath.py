@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, xbmcvfs, os, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 
 transPath  = xbmcvfs.translatePath
 logo = transPath('special://home/addons/plugin.video.theoath/icon.png')
@@ -14,7 +15,7 @@ def setTheOathSettings():
         gkobutheoathnew = '1.2'
         if gkobutheoathprev == '' or gkobutheoathprev is None:
             gkobutheoathprev = '0'
-        if os.path.exists(os.path.join(addons_folder, 'plugin.video.theoath')) and str(gkobutheoathnew) > str(gkobutheoathprev):
+        if os.path.exists(os.path.join(addons_folder, 'plugin.video.theoath')) and is_newer(gkobutheoathnew, gkobutheoathprev):
             if monitor.waitForAbort(0.5):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του TheOath', t=1, image=logo)

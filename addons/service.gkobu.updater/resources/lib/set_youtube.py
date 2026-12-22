@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, xbmcvfs, os, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 
 
 transPath  = xbmcvfs.translatePath
@@ -60,7 +61,7 @@ def setYoutubeSettings():
         gkobuyoutubenew = '1.2'
         if gkobuyoutubeprev == '' or gkobuyoutubeprev is None:
             gkobuyoutubeprev = '0'
-        if os.path.exists(os.path.join(addons_folder, 'plugin.video.youtube')) and str(gkobuyoutubenew) > str(gkobuyoutubeprev):
+        if os.path.exists(os.path.join(addons_folder, 'plugin.video.youtube')) and is_newer(gkobuyoutubenew, gkobuyoutubeprev):
             if monitor.waitForAbort(0.5):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του Youtube', t=1, image=logo)

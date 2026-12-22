@@ -1,6 +1,6 @@
-import xbmcgui, xbmc, sys, os, time
+import xbmc, sys, os, time
 import zipfile
-from resources.lib import monitor
+from resources.lib import monitor, notify
 
 def all(_in, _out, dp=None):
     if dp:
@@ -21,13 +21,10 @@ def allNoProgress(_in, _out):
 
 
 def allWithProgress(_in, _out, dp):
-
-    zin = zipfile.ZipFile(_in,  'r')
-
-    nFiles = float(len(zin.infolist()))
-    count  = 0
-
     try:
+        zin = zipfile.ZipFile(_in,  'r')
+        nFiles = float(len(zin.infolist()))
+        count  = 0
         for item in zin.infolist():
             try:
                 file_date_time = item.date_time
@@ -46,8 +43,9 @@ def allWithProgress(_in, _out, dp):
             except:
                 pass
     except Exception as e:
-        print(str(e))
-        xbmcgui.Dialog().notification("GKoBu", str(e), xbmcgui.NOTIFICATION_ERROR, 3000, False)
+        xbmc.log("[service.gkobu.updater] extract %s: %r" % (_in, e), xbmc.LOGERROR)
+        dp.close()
+        notify.progress('ERROR: Αποτυχία αποσυμπίεσης[CR]%s' % os.path.basename(_in), t=3)
         return False
 
     return True

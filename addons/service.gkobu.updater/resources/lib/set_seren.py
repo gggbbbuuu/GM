@@ -1,6 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 import xbmc, xbmcaddon, xbmcgui, xbmcvfs, os, sys
 from resources.lib import notify, monitor
+from resources.lib.versions import is_newer
 
 transPath  = xbmcvfs.translatePath
 logo = transPath('special://home/addons/plugin.video.seren/ico-seren-2.jpg')
@@ -14,7 +15,7 @@ def setSerenSettings():
         gkobuserennew = '2.2'
         if gkobuserenprev == '' or gkobuserenprev is None:
             gkobuserenprev = '0'
-        if os.path.exists(os.path.join(addons_folder, 'plugin.video.seren')) and str(gkobuserennew) > str(gkobuserenprev):
+        if os.path.exists(os.path.join(addons_folder, 'plugin.video.seren')) and is_newer(gkobuserennew, gkobuserenprev):
             if monitor.waitForAbort(1.0):
                 sys.exit()
             notify.progress('Ξεκινάει η ρύθμιση του Seren', t=1, image=logo)

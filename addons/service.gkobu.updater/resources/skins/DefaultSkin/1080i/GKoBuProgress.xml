@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+    <coordinates>
+        <left>0</left>
+        <top>360</top>
+    </coordinates>
+    <controls>
+        <control type="group">
+            <animation type="WindowOpen" reversible="false">
+                <effect type="slide" start="-520,0" end="0,0" time="400" />
+            </animation>
+            <animation type="WindowClose" reversible="false">
+                <effect type="fade" start="100" end="0" time="300" />
+            </animation>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>520</width>
+                <height>180</height>
+                <texture border="2">Background/ContentPanel.png</texture>
+            </control>
+            <control type="image">
+                <left>10</left>
+                <top>10</top>
+                <width>500</width>
+                <height>160</height>
+                <texture colordiffuse="9FFFFFFF">Background/progress-dialog-bg.png</texture>
+            </control>
+            <control type="label">
+                <left>10</left>
+                <top>10</top>
+                <width>500</width>
+                <height>35</height>
+                <font>font10</font>
+                <aligny>center</aligny>
+                <label>$INFO[Window.Property(title)]</label>
+                <align>center</align>
+            </control>
+            <control type="image">
+                <left>22</left>
+                <top>55</top>
+                <width>100</width>
+                <height>100</height>
+                <aspectratio aligny="center" align="center">keep</aspectratio>
+                <texture>$INFO[Window.Property(icon)]</texture>
+            </control>
+            <control type="label">
+                <left>138</left>
+                <top>48</top>
+                <width>360</width>
+                <height>28</height>
+                <font>font10</font>
+                <aligny>center</aligny>
+                <label>$INFO[Window.Property(step)]</label>
+                <textcolor>FFB0B0B0</textcolor>
+            </control>
+            <control type="textbox">
+                <left>138</left>
+                <top>76</top>
+                <width>360</width>
+                <height>58</height>
+                <font>font10</font>
+                <label>$INFO[Window.Property(message)]</label>
+                <autoscroll time="2000" delay="3000" repeat="5000">true</autoscroll>
+            </control>
+            <control type="group">
+                <left>138</left>
+                <top>146</top>
+                <visible>!String.IsEmpty(Window.Property(percent))</visible>
+                <control type="image">
+                    <width>300</width>
+                    <height>10</height>
+                    <texture colordiffuse="40FFFFFF">white.png</texture>
+                </control>
+                <control type="image">
+                    <left>0</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),5)</visible>
+                </control>
+                <control type="image">
+                    <left>15</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),10)</visible>
+                </control>
+                <control type="image">
+                    <left>30</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),15)</visible>
+                </control>
+                <control type="image">
+                    <left>45</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),20)</visible>
+                </control>
+                <control type="image">
+                    <left>60</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),25)</visible>
+                </control>
+                <control type="image">
+                    <left>75</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),30)</visible>
+                </control>
+                <control type="image">
+                    <left>90</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),35)</visible>
+                </control>
+                <control type="image">
+                    <left>105</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),40)</visible>
+                </control>
+                <control type="image">
+                    <left>120</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),45)</visible>
+                </control>
+                <control type="image">
+                    <left>135</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),50)</visible>
+                </control>
+                <control type="image">
+                    <left>150</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),55)</visible>
+                </control>
+                <control type="image">
+                    <left>165</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),60)</visible>
+                </control>
+                <control type="image">
+                    <left>180</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),65)</visible>
+                </control>
+                <control type="image">
+                    <left>195</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),70)</visible>
+                </control>
+                <control type="image">
+                    <left>210</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),75)</visible>
+                </control>
+                <control type="image">
+                    <left>225</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),80)</visible>
+                </control>
+                <control type="image">
+                    <left>240</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),85)</visible>
+                </control>
+                <control type="image">
+                    <left>255</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),90)</visible>
+                </control>
+                <control type="image">
+                    <left>270</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),95)</visible>
+                </control>
+                <control type="image">
+                    <left>285</left>
+                    <width>15</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <visible>Integer.IsGreaterOrEqual(Window.Property(percentvalue),100)</visible>
+                </control>
+            </control>
+            <control type="group">
+                <left>138</left>
+                <top>146</top>
+                <visible>!String.IsEmpty(Window.Property(working))</visible>
+                <control type="image">
+                    <width>300</width>
+                    <height>10</height>
+                    <texture colordiffuse="40FFFFFF">white.png</texture>
+                </control>
+                <control type="image">
+                    <width>75</width>
+                    <height>10</height>
+                    <texture colordiffuse="FFFF8C00">white.png</texture>
+                    <animation effect="slide" start="0,0" end="225,0" time="900" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
+                </control>
+            </control>
+            <control type="label">
+                <left>446</left>
+                <top>136</top>
+                <width>56</width>
+                <height>30</height>
+                <font>font10</font>
+                <aligny>center</aligny>
+                <label>$INFO[Window.Property(percent)]</label>
+            </control>
+        </control>
+    </controls>
+</window>
