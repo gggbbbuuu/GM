@@ -1,3 +1,4 @@
+import time
 import requests
 from ..tools import debug_log
 
@@ -22,10 +23,29 @@ def validate_xtream_credentials(address: str, username: str, password: str, time
             return False, "Invalid response from player API"
 
         info = user_data.get("user_info", {})
-        debug_log(f"[Xtream] Validation response for {address}: status={info.get('status')}, max_conn={info.get('max_connections')}")
+        status = info.get("status")
+        exp_date = info.get("exp_date")
+        debug_log(f"[Xtream] Validation response for {address}: status={status}, exp_date={exp_date}")
 
-        if info.get("status") == "Disabled":
-            return False, f"Account status: {info.get('status', 'Unknown')}"
+        # A valid Xtream account always carries a status. A missing status
+        # means player_api did not return usable account info (dead/expired
+        # server, wrong endpoint, or credentials no longer recognized) - treat
+        # it as invalid rather than blindly keeping the portal.
+        if not status:
+            return False, "No account status in response"
+
+        # Treat explicitly dead account states as invalid.
+        if status in ("Disabled", "Expired", "Banned"):
+            return False, f"Account status: {status}"
+
+        # Some servers report 'Active' while the account is already past expiry.
+        if exp_date is not None:
+            try:
+                exp = int(float(exp_date))
+                if exp > 0 and exp < time.time():
+                    return False, "Account expired"
+            except (ValueError, TypeError):
+                pass
 
         return True, user_data
     except requests.exceptions.ConnectionError:

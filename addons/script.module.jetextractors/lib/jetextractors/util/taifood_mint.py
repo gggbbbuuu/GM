@@ -1,25 +1,31 @@
-"""Shared taifood/indianservers token mint (embedsports network protocol).
+"""Shared indianservers token mint (embedsports network protocol).
 
-POST https://taifood-blog.asia/fetch with an application/octet-stream
-protobuf payload (field 1 = mint key) and the network's `indians` API-key
-header returns a ChaCha20-Poly1305-encrypted FRESH
+POST <frontend-host>/fetch with an application/octet-stream protobuf
+payload (field 1 = mint key) and the network's `indians` API-key header
+returns a ChaCha20-Poly1305-encrypted FRESH
 *.indianservers.st/secure/ m3u8 URL.
 
-Used by embedhd_api.py (rockylive events; key = numeric event id or slug)
-and embedsport2.py (api.ppv.st streams; key = the iframe path after
-/embed/ == the API's uri_name, including `_540p` quality suffixes and
-multi-path substreams like `cfb/<date>/<event>/skycast`).
+The issuer lives on several frontend hosts that share the protocol and
+accept the same network keys: streamer.st (the /embed/ host behind the
+api.ppv.st alt-site iframes) and taifood-blog.asia (legacy, now dead).
+mint() tries each host/key combination until one returns a playlist.
+
+Used by embedhd_api.py (rockylive events; key = numeric event id or slug),
+embedsport2.py (api.ppv.st streams) and xyz_alt.py (streamer.st alt-site
+iframes); the key is always the iframe path after /embed/ == the API's
+uri_name, including `_540p` quality suffixes and multi-path substreams
+like `cfb/<date>/<event>/skycast` or `nfl/<date>/<event>`.
 
 Tokens are short-window/stateful: never cache a minted URL across
 resolves; re-mint on every resolve and via the proxy refresh callback.
-Hostnames rotate per mint (bharat., netanyahu., vishnu. ...) - accept any
-*.indianservers.st. Playlist bodies carry a cosmetic `## IRON DOME`
-comment.
+Hostnames rotate per mint (bharat., netanyahu., p19-oec-general-*. ...
+...) - accept any *.indianservers.st. Playlist bodies carry a cosmetic
+`## TIKTOK LIVE` / `## IRON DOME` comment.
 
 The protobuf/crypto primitives (_field/_parse_response/_obfuscation_decode
 /CRYPTO_LIB) live in embedsportstop.py - this module is the single
 HTTP+decrypt implementation of the issuer on top of them, so the indians
-key rotates in ONE place.
+keys rotate in ONE place.
 """
 import base64
 from typing import Optional
@@ -42,11 +48,25 @@ else:
     except Exception:
         from Crypto.Cipher import ChaCha20_Poly1305
 
-MINT_HOST = "https://taifood-blog.asia"
-MINT_HOST_NETLOC = "taifood-blog.asia"
-# Network-wide API key; also hardcoded in util/embedsportstop.py (same
-# value; if it rotates, update both).
+# Several network frontends expose the SAME POST /fetch issuer protocol and
+# accept any of the network API keys below; only the host that answers
+# changes (taifood-blog.asia no longer resolves). streamer.st is the one
+# behind the api.ppv.st alt-site iframes and is tried first.
+MINT_HOSTS = (
+    "https://streamer.st",
+    "https://taifood-blog.asia",
+)
+MINT_HOST = MINT_HOSTS[0]
+MINT_HOST_NETLOC = "streamer.st"
+# /embed/ iframe hosts whose uri_name is a valid mint key (path after /embed/).
+IFRAME_HOST_NETLOCS = ("streamer.st", "taifood-blog.asia")
+# Network API keys; also hardcoded in util/embedsportstop.py (same values; if
+# they rotate, update both).
 INDIANS_KEY = "18866ebec06934ba03ad3387e9fc9ebfbf2ea2d0e9305c86797b66c62ee4f8a5"
+INDIANS_KEYS = (
+    INDIANS_KEY,
+    "2dbd1d9154bd809bffa643f10ad810b809700fe4e84dab3056571b08fd8f5679",
+)
 
 # indianservers.st rejects Chrome desktop UA + close-per-request segment
 # fetches with 403. Mirror streamed.py: Samsung TV UA so segment requests
@@ -76,7 +96,7 @@ def ffmpegdirect_live() -> JetInputstreamFFmpegDirect:
 
 def is_taifood_url(url: str) -> bool:
     try:
-        return urlparse(url).netloc == MINT_HOST_NETLOC
+        return urlparse(url).netloc in IFRAME_HOST_NETLOCS
     except Exception:
         return False
 
@@ -97,42 +117,36 @@ def uri_name_from_iframe(iframe_url: str) -> Optional[str]:
     return key or None
 
 
-def stream_headers() -> dict:
+def stream_headers(host: str = MINT_HOST) -> dict:
     return {
         "User-Agent": STREAMED_TV_UA,
-        "Referer": f"{MINT_HOST}/",
+        "Referer": f"{host}/",
     }
 
 
-def mint(event_ref: str, timeout: int = 10) -> Optional[str]:
-    """Ask the network issuer for a fresh indianservers stream URL.
-
-    event_ref: mint key - embedsport2 uri_name (e.g. 'nfl-network_540p',
-    'cfb/2026-10-31/nd-navy/skycast') or embedhd numeric event id/slug;
-    both are accepted as protobuf field 1.
-    """
+def _mint_try(host: str, api_key: str, event_ref: str, timeout: int) -> Optional[str]:
     payload = _field(1, str(event_ref).encode())
     headers = {
-        "indians": INDIANS_KEY,
+        "indians": api_key,
         "content-type": "application/octet-stream",
-        "origin": MINT_HOST,
-        "referer": f"{MINT_HOST}/",
+        "origin": host,
+        "referer": f"{host}/",
         "user-agent": DESKTOP_UA,
         "x-requested-with": "XMLHttpRequest",
     }
     try:
-        r = requests.post(f"{MINT_HOST}/fetch", data=payload,
+        r = requests.post(f"{host}/fetch", data=payload,
                           headers=headers, timeout=timeout, verify=False)
     except Exception as e:
-        debug_log(f"[taifood_mint] mint request failed for {event_ref}: {e}", xbmc.LOGWARNING)
+        debug_log(f"[taifood_mint] mint request failed for {event_ref} @ {host}: {e}", xbmc.LOGWARNING)
         return None
     if r.status_code != 200:
-        debug_log(f"[taifood_mint] mint HTTP {r.status_code} for {event_ref}", xbmc.LOGWARNING)
+        debug_log(f"[taifood_mint] mint HTTP {r.status_code} for {event_ref} @ {host}", xbmc.LOGWARNING)
         return None
     ac = r.headers.get('access-control-expose-headers')
     key = r.headers.get(ac) if ac else None
     if not key:
-        debug_log(f"[taifood_mint] mint response missing cipher key for {event_ref}", xbmc.LOGWARNING)
+        debug_log(f"[taifood_mint] mint response missing cipher key for {event_ref} @ {host}", xbmc.LOGWARNING)
         return None
     try:
         cipher_bytes = _parse_response(r.content)
@@ -156,13 +170,32 @@ def mint(event_ref: str, timeout: int = 10) -> Optional[str]:
                 if CRYPTO_LIB == 'cryptography' else \
                 ChaCha20_Poly1305.new(key=key.encode('utf-8'), nonce=nonce).decrypt(ct).decode('utf-8').strip()
     except Exception as e:
-        debug_log(f"[taifood_mint] mint decrypt failed for {event_ref}: {e}", xbmc.LOGWARNING)
+        debug_log(f"[taifood_mint] mint decrypt failed for {event_ref} @ {host}: {e}", xbmc.LOGWARNING)
         return None
     if not stream_url.startswith("http") or ".m3u8" not in stream_url:
-        debug_log(f"[taifood_mint] mint returned non-playlist for {event_ref}: {stream_url[:80]}", xbmc.LOGWARNING)
+        debug_log(f"[taifood_mint] mint returned non-playlist for {event_ref} @ {host}: {stream_url[:80]}", xbmc.LOGWARNING)
         return None
-    debug_log(f"[taifood_mint] Minted stream for {event_ref}: {stream_url[:120]}", xbmc.LOGINFO)
+    debug_log(f"[taifood_mint] Minted stream for {event_ref} @ {host}: {stream_url[:120]}", xbmc.LOGINFO)
     return stream_url
+
+
+def mint(event_ref: str, timeout: int = 10) -> Optional[str]:
+    """Ask the network issuer for a fresh indianservers stream URL.
+
+    event_ref: mint key - embedsport2 uri_name (e.g. 'nfl-network_540p',
+    'cfb/2026-10-31/nd-navy/skycast', 'nfl/2026-12-20/det-min') or embedhd
+    numeric event id/slug; both are accepted as protobuf field 1.
+
+    Tries every known frontend host and network API key until one returns a
+    decryptable playlist (taifood-blog.asia is decommissioned; streamer.st
+    is the live issuer behind the api.ppv.st alt-site iframes).
+    """
+    for host in MINT_HOSTS:
+        for api_key in INDIANS_KEYS:
+            stream_url = _mint_try(host, api_key, event_ref, timeout)
+            if stream_url:
+                return stream_url
+    return None
 
 
 def verify_m3u8(url: str) -> bool:

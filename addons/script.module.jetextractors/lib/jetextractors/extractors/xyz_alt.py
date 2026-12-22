@@ -209,6 +209,16 @@ class XYZAlt(XYZ):
                 links.append(tlink)
                 return links
 
+        # api.ppv.st alt streams serve streamer.st/embed/<uri_name> iframes:
+        # a JS-only JW Player page with no m3u8 in its HTML. The real
+        # playlist is issued by streamer.st/fetch (same indianservers mint
+        # protocol as taifood, see util/taifood_mint).
+        if urlparse(embed_url).netloc in taifood_mint.IFRAME_HOST_NETLOCS:
+            tlink = self._resolve_taifood_stream(embed_url)
+            if tlink:
+                links.append(tlink)
+                return links
+
         try:
             return self._resolve_embed_page(embed_url, url)
         except Exception as e:
@@ -308,10 +318,11 @@ class XYZAlt(XYZ):
 
         Primary: shared pure-Python issuer (`util/taifood_mint`) used by
         Embedsport2/EmbedHDApi/ReedStreams — POST /fetch protobuf + ChaCha20
-        mint of a fresh *.indianservers.st/secure/ playlist. Tokens are
-        short-window: re-mint on the proxy refresh callback. Segments are
-        WebP-wrapped MPEG-TS (strip_png) and the CDN rejects desktop UA, so
-        StreamProxy uses the Samsung TV UA + prefetch.
+        mint of a fresh *.indianservers.st/secure/ playlist. The issuer is
+        reached via streamer.st (alt-site iframes) or taifood-blog.asia.
+        Tokens are short-window: re-mint on the proxy refresh callback.
+        Segments are PNG-wrapped MPEG-TS (strip_png) and the CDN rejects
+        desktop UA, so StreamProxy uses the Samsung TV UA + prefetch.
 
         Fallback: the local browser-relay daemon (when present) for any case
         the mint path cannot cover.
@@ -340,7 +351,7 @@ class XYZAlt(XYZ):
                         options={
                             "cache_manifest": False,
                             "proxy_absolute_urls": True,
-                            # indianservers segments are WebP-wrapped MPEG-TS.
+                            # indianservers segments are PNG-wrapped MPEG-TS.
                             "strip_png": True,
                             # CDN rejects Chrome desktop UA + close-per-request fetches.
                             "user_agent": taifood_mint.STREAMED_TV_UA,

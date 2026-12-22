@@ -1,5 +1,5 @@
 from ..models import JetExtractor, JetItem, JetLink, JetExtractorProgress, JetInputstreamAdaptive, JetInputstreamFFmpegDirect
-from .._core import get_headers, get_session, find_m3u8, find_iframes, make_link, fetch_json
+from .._core import get_headers, get_session, find_m3u8, find_iframes, make_link, fetch_json, _BROWSER_UA
 from ..util.stream_proxy import get_stream_proxy
 from ..tools import debug_log
 import base64
@@ -21,8 +21,30 @@ LIVETV_COUNTRY_NAMES = {
     "au": "Australia",
     "za": "South Africa",
 }
-_LIVETV_HLS_TOKEN = "https://ondemand.st/papi/hls-token"
+_LIVETV_CH_TOKEN = "https://messi.damitv.st/papi/ch-token"
 _LIVETV_TV_LIST = "https://ondemand.st/papi/tv-list"
+
+
+def _browser_tls_client():
+    """Zero-arg factory for a curl_cffi browser-TLS session (as used by
+    Backdoor2). Used by the stream proxy's `http_client` option so the
+    token-gated `/c/`, `/dl/` and `/alfa/` playlists are fetched with a
+    browser TLS/HTTP2 fingerprint instead of plain requests. Returns None
+    (proxy falls back to requests) when the curl_cffi runtime is unavailable.
+    """
+    try:
+        from .backdoor2 import BrowserSession as _BS
+        if _BS is None:
+            return None
+        return _BS()
+    except Exception:
+        return None
+
+
+# Playlist hosts that answer the token-gated channel paths. scoped so only
+# these hosts go through the browser-TLS client; TikTok-CDN segment hosts
+# keep using the normal requests stack.
+_CDN_HOSTS = ("messi.damitv.st", "damitv.st", "play.damitv.st")
 
 
 def _is_valid_m3u8_url(url: str) -> bool:
@@ -234,33 +256,33 @@ class OnDemand(JetExtractor):
         self._ltv_cache_time = now
         return channels
 
-    def _mint_hls_token(self, referer: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    def _mint_channel_token(self, referer: Optional[str] = None) -> Optional[Dict[str, Any]]:
         try:
-            data = fetch_json(_LIVETV_HLS_TOKEN, referer=referer or f"{self.base_url}/livetv")
+            data = fetch_json(_LIVETV_CH_TOKEN, referer=referer or "https://messi.damitv.st/player/hls/")
             if isinstance(data, dict) and data.get("tk"):
                 return data
         except Exception as e:
-            debug_log(f"[OnDemand] hls-token failed: {e}", xbmc.LOGWARNING)
+            debug_log(f"[OnDemand] ch-token failed: {e}", xbmc.LOGWARNING)
         return None
 
     def _resolve_dlhd_channel(self, channel_id: str, name: str) -> Optional[JetLink]:
-        token = self._mint_hls_token()
+        token = self._mint_channel_token()
         if not token:
-            debug_log(f"[OnDemand] No hls-token for dlhd-{channel_id}", xbmc.LOGWARNING)
+            debug_log(f"[OnDemand] No ch-token for dlhd-{channel_id}", xbmc.LOGWARNING)
             return None
-        m3u8_url = f"{self.base_url}/dl/{channel_id}.m3u8?tk={quote(str(token['tk']))}&e={token.get('e', '')}"
+        m3u8_url = f"https://messi.damitv.st/c/{channel_id}.m3u8?ct={quote(str(token['tk']))}&e={token.get('e', '')}"
         headers = {
-            "User-Agent": _TV_UA,
-            "Referer": f"{self.base_url}/livetv",
-            "Origin": self.base_url,
+            "User-Agent": _BROWSER_UA,
+            "Referer": "https://play.damitv.st/player/hls/",
+            "Origin": "https://play.damitv.st",
         }
 
         def _refresh() -> Optional[dict]:
-            t = self._mint_hls_token()
+            t = self._mint_channel_token()
             if not t:
                 return None
             return {
-                "url": f"{self.base_url}/dl/{channel_id}.m3u8?tk={quote(str(t['tk']))}&e={t.get('e', '')}",
+                "url": f"https://messi.damitv.st/c/{channel_id}.m3u8?ct={quote(str(t['tk']))}&e={t.get('e', '')}",
                 "headers": headers,
             }
 
@@ -268,14 +290,14 @@ class OnDemand(JetExtractor):
             proxy = get_stream_proxy(
                 "ondemand",
                 headers,
-                options={"cache_manifest": False, "keep_alive": True, "strip_png": True, "segment_strip_origin": True, "upstream_keep_alive": True, "prefetch_segments": True},
+                options={"cache_manifest": False, "keep_alive": True, "strip_png": True, "segment_strip_origin": True, "upstream_keep_alive": True, "prefetch_segments": True, "http_client": _browser_tls_client, "http_client_hosts": _CDN_HOSTS},
             )
             proxy_url = proxy.get_proxy_url(m3u8_url, headers, refresh_callback=_refresh)
             debug_log(f"[OnDemand] DLHD proxy ({name}): {proxy_url[:120]}", xbmc.LOGINFO)
             return JetLink(
                 address=proxy_url,
                 name=name,
-                inputstream=JetInputstreamAdaptive(manifest_type="hls", is_realtime_stream=True, stream_mode="live"),
+                inputstream=JetInputstreamFFmpegDirect(manifest_type="hls", is_realtime_stream=True, stream_mode="live"),
             )
         except Exception as e:
             debug_log(f"[OnDemand] DLHD proxy failed for {name}: {e}", xbmc.LOGWARNING)
@@ -375,7 +397,7 @@ class OnDemand(JetExtractor):
     def _proxy_m3u8(self, m3u8_url: str, name: str, referer: str = None, origin: str = None) -> Optional[JetLink]:
         try:
             headers = {
-                "User-Agent": _TV_UA,
+                "User-Agent": _BROWSER_UA,
             }
             if referer:
                 headers["Referer"] = referer
@@ -488,9 +510,9 @@ class OnDemand(JetExtractor):
         The jw page is a JS shim that just redirects to the obfuscated
         `/player/hls/` player, so resolve the `url` param directly:
         - `enc:<b64>`  -> decoded absolute playlist (admin2.formaturamaxi…)
-        - `/c/N.m3u8`  -> playlist gated by a short-lived `/papi/hls-token`
-          (same token scheme as DLHD `/dl/`). The playlist is usually on the
-          `messi.` CDN host while the player page is on `damitv.st`, so the
+        - `/c/N.m3u8`  -> playlist gated by a short-lived `/papi/ch-token`
+          (same `ct` token scheme as DLHD `/c/`). The playlist is usually on
+          the `messi.` CDN host while the player page is on `damitv.st`, so the
           token applies to any damitv-CDN playlist path (`/c/`, `/alfa/`).
           Segments are TikTok-CDN PNG-wrapped TS -> strip_png + refresh
           re-mint; cross-origin segments need their Origin/Referer stripped
@@ -526,25 +548,25 @@ class OnDemand(JetExtractor):
             is_gated_path = parsed_target.path.startswith("/c/") or parsed_target.path.startswith("/alfa/")
             if is_damitv_cdn and is_gated_path:
                 player_referer = f"{target_origin}/player/hls/"
-                token = self._mint_hls_token(referer=player_referer)
+                token = self._mint_channel_token(referer=player_referer)
                 if not token:
-                    debug_log(f"[OnDemand] No hls-token for jw channel {target}", xbmc.LOGWARNING)
+                    debug_log(f"[OnDemand] No ch-token for jw channel {target}", xbmc.LOGWARNING)
                     return None
                 sep = "&" if "?" in target else "?"
-                m3u8_url = f"{target}{sep}tk={quote(str(token['tk']))}&e={token.get('e', '')}"
-                headers = {"User-Agent": _TV_UA, "Referer": player_referer, "Origin": target_origin}
+                m3u8_url = f"{target}{sep}ct={quote(str(token['tk']))}&e={token.get('e', '')}"
+                headers = {"User-Agent": _BROWSER_UA, "Referer": player_referer, "Origin": target_origin}
 
                 def _refresh() -> Optional[dict]:
-                    t = self._mint_hls_token(referer=player_referer)
+                    t = self._mint_channel_token(referer=player_referer)
                     if not t:
                         return None
                     return {
-                        "url": f"{target}{sep}tk={quote(str(t['tk']))}&e={t.get('e', '')}",
+                        "url": f"{target}{sep}ct={quote(str(t['tk']))}&e={t.get('e', '')}",
                         "headers": headers,
                     }
             else:
                 m3u8_url = target
-                headers = {"User-Agent": _TV_UA, "Referer": target_origin + "/", "Origin": target_origin}
+                headers = {"User-Agent": _BROWSER_UA, "Referer": target_origin + "/", "Origin": target_origin}
 
                 def _refresh() -> Optional[dict]:
                     return {"url": m3u8_url, "headers": headers}
@@ -552,7 +574,7 @@ class OnDemand(JetExtractor):
             proxy = get_stream_proxy(
                 "ondemand",
                 headers,
-                options={"cache_manifest": False, "keep_alive": True, "strip_png": True, "segment_strip_origin": True, "upstream_keep_alive": True, "prefetch_segments": True},
+                options={"cache_manifest": False, "keep_alive": True, "strip_png": True, "segment_strip_origin": True, "upstream_keep_alive": True, "prefetch_segments": True, "http_client": _browser_tls_client, "http_client_hosts": _CDN_HOSTS},
             )
             proxy_url = proxy.get_proxy_url(m3u8_url, headers, refresh_callback=_refresh)
             debug_log(f"[OnDemand] jw source ({label}): {proxy_url[:120]}", xbmc.LOGINFO)

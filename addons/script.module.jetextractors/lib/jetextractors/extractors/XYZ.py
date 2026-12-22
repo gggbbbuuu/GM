@@ -47,7 +47,7 @@ class XYZ(JetExtractor):
         return items
 
     def __init__(self) -> None:
-        self.domains = ["xyzstreams.st", "player.xyzstreams.space", "player.xyzstreams.st"]
+        self.domains = ["xyzstreams.space","xyzstreams.st", "player.xyzstreams.space", "player.xyzstreams.st"]
         self.name = "XYZ"
         self.short_name = "XYZ"
         self.base_url = f"https://{self.domains[0]}"

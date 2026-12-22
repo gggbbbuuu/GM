@@ -40,17 +40,10 @@ except Exception:  # Cryptodome exists but may be broken on Xbox
     try:
         from Crypto.Cipher import ChaCha20_Poly1305
         CRYPTO_LIB = 'pycrypto'
-    except Exception:  # PyCryptodome/PyCrypto not available in this Kodi interpreter
-        try:
-            # Xbox Kodi 21 fallback (also works on other platforms where available).
-            from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
-            CRYPTO_LIB = 'cryptography'
-        except Exception:
-            # Kodi 22 / Python 3.14 may reject cryptography's PyO3 extension
-            # inside addon subinterpreters. Pure-Python authenticated decrypt
-            # avoids an import failure that would disable multiple extractors.
-            from .chacha20_fallback import decrypt_chacha20poly1305
-            CRYPTO_LIB = 'python'
+    except Exception:  # PyCrypto not available
+        # Xbox Kodi 21 fallback - cryptography is built-in
+        from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+        CRYPTO_LIB = 'cryptography'
 
 SINGLE_PATH_HOSTS = ("pooembed", "embedindia")
 
@@ -215,15 +208,11 @@ def get_embedsportstop_stream(url: str) -> str:
             ct_with_tag = raw[12:]
 
             if CRYPTO_LIB == 'cryptography':
-                # cryptography decrypt() expects ciphertext + 16-byte tag
-                # together; the third argument is AAD, NOT the tag.
-                cleartext = ChaCha20Poly1305(key.encode('utf-8')).decrypt(nonce, ct_with_tag, None)
-            elif CRYPTO_LIB == 'python':
-                cleartext = decrypt_chacha20poly1305(key.encode('utf-8'), nonce, ct_with_tag)
+                cipher = ChaCha20Poly1305(key.encode('utf-8'))
+                return cipher.decrypt(nonce, ct_with_tag[:-16], ct_with_tag[-16:]).decode('utf-8').strip()
             else:
                 cipher = ChaCha20_Poly1305.new(key=key.encode('utf-8'), nonce=nonce)
-                cleartext = cipher.decrypt_and_verify(ct_with_tag[:-16], ct_with_tag[-16:])
-            return cleartext.decode('utf-8').strip()
+                return cipher.decrypt_and_verify(ct_with_tag[:-16], ct_with_tag[-16:]).decode('utf-8').strip()
 
     # POST failed — try to extract m3u8 directly from the embed page HTML
     if embed_html:

@@ -260,7 +260,8 @@ class ReedStreams(JetExtractor):
             options={
                 "cache_manifest": False,
                 "proxy_absolute_urls": True,
-                # indianservers segments are WebP-wrapped MPEG-TS.
+                # indianservers segments are image-wrapped MPEG-TS (a tiny
+                # PNG/WebP header + raw TS); strip_png recovers the TS.
                 "strip_png": True,
                 # indianservers.st rejects Chrome desktop UA + close-per-request fetches.
                 "user_agent": taifood_mint.STREAMED_TV_UA,

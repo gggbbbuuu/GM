@@ -81,6 +81,9 @@ def add_channels(channels: List[Dict]):
             logo = (ch.get("logo") or "").strip()
             key = f"tim_{name}_{stream_url}"
             rows.append((key, name, stream_url, stream_name, league, logo))
+        # Replace the stored set with the freshly-fetched channels so rotated/
+        # dead stream URLs don't accumulate in the DB.
+        conn.execute("DELETE FROM channels")
         if rows:
             conn.executemany(
                 "INSERT OR REPLACE INTO channels (key, name, stream_url, stream_name, league, logo) VALUES (?, ?, ?, ?, ?, ?)",
@@ -88,6 +91,9 @@ def add_channels(channels: List[Dict]):
             )
             conn.commit()
             debug_log(f"[TimStreamsStore] Stored {len(rows)} 24/7 channels", xbmc.LOGINFO)
+        else:
+            conn.commit()
+            debug_log("[TimStreamsStore] Replaced 24/7 channels with empty set", xbmc.LOGINFO)
     finally:
         conn.close()
 

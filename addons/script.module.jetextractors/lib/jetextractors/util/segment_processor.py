@@ -273,6 +273,11 @@ def _strip_png(data: bytes) -> bytes:
        chunks (TikTok ad-site CDN variant: tiny 64x64 image + ~90 iTXt
        chunks, each holding 32KB of base64; chunks concatenate in keyword
        order and base64-decode to an exact multiple of 188-byte TS packets).
+    6. TS appended directly after a tiny IHDR+IDAT header with no IEND before
+       it (indianservers.st): a 1x1 image header followed immediately by the
+       raw TS stream, and an oversized bogus chunk length makes the chunk
+       loop break. Recovered via _extract_ts_from_idat's whole-buffer TS-sync
+       scan.
     """
     if not data.startswith(PNG_SIG):
         return _strip_webp(data)
@@ -328,6 +333,16 @@ def _strip_png(data: bytes) -> bytes:
                 data[offset + 20],                                     # interlace
             )
         offset = chunk_end
+    # No IEND was reached: either the buffer ended or a bogus/oversized chunk
+    # length terminated the loop (the TS payload is appended right after the
+    # header and the "chunk length" bytes are actually TS data). Recover the
+    # TS from the IDAT or by scanning the whole buffer for the TS sync pattern
+    # instead of returning the PNG unchanged (which Kodi would decode as a
+    # PNG image and immediately EOF on).
+    if idat_data or ihdr:
+        result = _extract_ts_from_idat(data, idat_data, ihdr)
+        if result:
+            return result
     return data
 
 
