@@ -18,6 +18,7 @@
                 <width>520</width>
                 <height>180</height>
                 <texture border="2">Background/ContentPanel.png</texture>
+                <visible>[String.IsEqual(Window.Property(lines),2) | String.IsEmpty(Window.Property(lines))]</visible>
             </control>
             <control type="image">
                 <left>10</left>
@@ -25,6 +26,71 @@
                 <width>500</width>
                 <height>160</height>
                 <texture colordiffuse="9FFFFFFF">Background/progress-dialog-bg.png</texture>
+                <visible>[String.IsEqual(Window.Property(lines),2) | String.IsEmpty(Window.Property(lines))]</visible>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>520</width>
+                <height>210</height>
+                <texture border="2">Background/ContentPanel.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),3)</visible>
+            </control>
+            <control type="image">
+                <left>10</left>
+                <top>10</top>
+                <width>500</width>
+                <height>190</height>
+                <texture colordiffuse="9FFFFFFF">Background/progress-dialog-bg.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),3)</visible>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>520</width>
+                <height>240</height>
+                <texture border="2">Background/ContentPanel.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),4)</visible>
+            </control>
+            <control type="image">
+                <left>10</left>
+                <top>10</top>
+                <width>500</width>
+                <height>220</height>
+                <texture colordiffuse="9FFFFFFF">Background/progress-dialog-bg.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),4)</visible>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>520</width>
+                <height>270</height>
+                <texture border="2">Background/ContentPanel.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),5)</visible>
+            </control>
+            <control type="image">
+                <left>10</left>
+                <top>10</top>
+                <width>500</width>
+                <height>250</height>
+                <texture colordiffuse="9FFFFFFF">Background/progress-dialog-bg.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),5)</visible>
+            </control>
+            <control type="image">
+                <left>0</left>
+                <top>0</top>
+                <width>520</width>
+                <height>300</height>
+                <texture border="2">Background/ContentPanel.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),6)</visible>
+            </control>
+            <control type="image">
+                <left>10</left>
+                <top>10</top>
+                <width>500</width>
+                <height>280</height>
+                <texture colordiffuse="9FFFFFFF">Background/progress-dialog-bg.png</texture>
+                <visible>String.IsEqual(Window.Property(lines),6)</visible>
             </control>
             <control type="label">
                 <left>10</left>
@@ -58,7 +124,7 @@
                 <left>138</left>
                 <top>76</top>
                 <width>360</width>
-                <height>58</height>
+                <height>174</height>
                 <font>font10</font>
                 <label>$INFO[Window.Property(message)]</label>
                 <autoscroll time="2000" delay="3000" repeat="5000">true</autoscroll>
@@ -67,6 +133,10 @@
                 <left>138</left>
                 <top>146</top>
                 <visible>!String.IsEmpty(Window.Property(percent))</visible>
+                <animation effect="slide" start="0,0" end="0,30" time="1" condition="String.IsEqual(Window.Property(lines),3)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,60" time="1" condition="String.IsEqual(Window.Property(lines),4)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,90" time="1" condition="String.IsEqual(Window.Property(lines),5)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,120" time="1" condition="String.IsEqual(Window.Property(lines),6)">Conditional</animation>
                 <control type="image">
                     <width>300</width>
                     <height>10</height>
@@ -217,6 +287,10 @@
                 <left>138</left>
                 <top>146</top>
                 <visible>!String.IsEmpty(Window.Property(working))</visible>
+                <animation effect="slide" start="0,0" end="0,30" time="1" condition="String.IsEqual(Window.Property(lines),3)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,60" time="1" condition="String.IsEqual(Window.Property(lines),4)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,90" time="1" condition="String.IsEqual(Window.Property(lines),5)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,120" time="1" condition="String.IsEqual(Window.Property(lines),6)">Conditional</animation>
                 <control type="image">
                     <width>300</width>
                     <height>10</height>
@@ -237,6 +311,10 @@
                 <font>font10</font>
                 <aligny>center</aligny>
                 <label>$INFO[Window.Property(percent)]</label>
+                <animation effect="slide" start="0,0" end="0,30" time="1" condition="String.IsEqual(Window.Property(lines),3)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,60" time="1" condition="String.IsEqual(Window.Property(lines),4)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,90" time="1" condition="String.IsEqual(Window.Property(lines),5)">Conditional</animation>
+                <animation effect="slide" start="0,0" end="0,120" time="1" condition="String.IsEqual(Window.Property(lines),6)">Conditional</animation>
             </control>
         </control>
     </controls>

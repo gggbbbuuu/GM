@@ -34,11 +34,66 @@ COUNT_TIMEOUT = 120  # μέγιστη αναμονή μέχρι να πάρει 
 
 monitor = xbmc.Monitor()
 names = {}  # addonid -> όνομα (όσο ενημερώνεται ένα πρόσθετο μπορεί να μην απαντά)
+reasons = {}  # addonid -> λόγος αποτυχίας, όπως τον γράφει το Kodi στο log
+_log = {'pos': None}
 icons = {}  # addonid -> εικονίδιο
 
 
 def log(text):
     xbmc.log('[service.gkobu.updater] addon updates: %s' % text, xbmc.LOGINFO)
+
+
+LOG_ERROR = re.compile(r'(?i)\berror\b[^:\n]*: CAddonInstallJob\[([^\]\n]+)\]: (.+?)\s*$')
+DEPENDENCY = re.compile(r'The dependency on (\S+) version (\S+) could not be satisfied')
+
+
+def log_file():
+    return xbmcvfs.translatePath('special://logpath/kodi.log')
+
+
+def start_log():
+    """Από εδώ και πέρα διαβάζονται οι νέες γραμμές του log."""
+    try:
+        _log['pos'] = os.path.getsize(log_file())
+    except OSError:
+        _log['pos'] = None
+
+
+def new_failures():
+    """
+    Το Kodi γράφει στο log γιατί απέτυχε μια εγκατάσταση (π.χ. εξάρτηση που δεν ικανοποιείται), ενώ το πρόσθετο
+    μένει στη λίστα των εκκρεμών. Εδώ μαζεύονται οι νέες τέτοιες γραμμές στο reasons.
+    """
+    if _log['pos'] is None:
+        return
+    try:
+        path = log_file()
+        size = os.path.getsize(path)
+        if size < _log['pos']:
+            _log['pos'] = 0      # το log ξεκίνησε από την αρχή
+        if size == _log['pos']:
+            return
+        with open(path, 'rb') as f:
+            f.seek(_log['pos'])
+            chunk = f.read(size - _log['pos'])
+        # μόνο ολόκληρες γραμμές
+        end = chunk.rfind(b'\n') + 1
+        _log['pos'] += end
+        for line in chunk[:end].decode('utf-8', 'replace').splitlines():
+            found = LOG_ERROR.search(line)
+            if found:
+                reasons[found.group(1)] = found.group(2)
+    except Exception as e:
+        log('cannot read the log: %r' % e)
+        _log['pos'] = None
+
+
+def reason_text(addon_id):
+    reason = reasons.get(addon_id, '')
+    found = DEPENDENCY.search(reason)
+    if found:
+        return 'Δεν ικανοποιείται η εξάρτηση[CR]%s %s' % found.groups()
+    return reason[:80]
 
 
 def pending():
@@ -123,8 +178,14 @@ def show_updated(updated):
 
 
 def show_failed(failed):
-    log('update failed, the version did not change: %s' % ', '.join(sorted(failed)))
-    ui.finish('ERROR: Αποτυχία ενημέρωσης (%d):[CR]%s' % (len(failed), name_list(failed)), 6)
+    log('update failed: %s' % ', '.join('%s (%s)' % (a, reasons.get(a, 'no reason in the log')) for a in sorted(failed)))
+    if len(failed) == 1:
+        addon_id = next(iter(failed))
+        detail = reason_text(addon_id)
+        text = '%s[CR]%s' % (addon_name(addon_id), detail) if detail else addon_name(addon_id)
+    else:
+        text = name_list(failed)
+    ui.finish('ERROR: Αποτυχία ενημέρωσης (%d):[CR]%s' % (len(failed), text), 6)
 
 
 def watch_installs(first, updated, blocked, before, failed):
@@ -153,6 +214,15 @@ def watch_installs(first, updated, blocked, before, failed):
             log('playback started, updates continue in the background')
             return False
         newly = changed_since(before) & remaining
+        new_failures()
+        for addon_id in list(remaining):
+            if addon_id in reasons and addon_id not in newly:
+                remaining.discard(addon_id)   # ο installer του Kodi απέτυχε: δεν υπάρχει λόγος να περιμένουμε
+                vanished.pop(addon_id, None)
+                failed.add(addon_id)
+                last_change = time.time()
+        if not remaining:
+            break
         if time.time() - last_scan >= RESCAN:
             last_scan = time.time()
             current = pending()
@@ -190,6 +260,8 @@ def updateprogress():
     try:
         # οι εκδόσεις πριν τον έλεγχο: έτσι μετράει και ό,τι εγκατασταθεί πριν το δούμε στη λίστα
         before = installed_versions()
+        reasons.clear()
+        start_log()
         # το Kodi ελέγχει τα repositories στο παρασκήνιο
         xbmc.executebuiltin('UpdateAddonRepos()')
         # το παράθυρο μένει ανοιχτό για όλη τη διάρκεια του ελέγχου

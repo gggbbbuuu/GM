@@ -8,6 +8,7 @@
 """
 import os
 import re
+import textwrap
 import threading
 
 import xbmc
@@ -20,6 +21,9 @@ TITLE = _addon.getAddonInfo('name')
 ICON = os.path.join(PATH, 'icon.png')
 ERROR_ICON = os.path.join(PATH, 'resources', 'skins', 'DefaultSkin', 'media', 'Icons', 'defaulticonerror.png')
 XML = 'GKoBuProgress.xml'
+MIN_LINES = 2          # ύψος του πλαισίου για λίγο κείμενο
+MAX_LINES = 6          # ό,τι περισσεύει μένει στο autoscroll
+CHARS_PER_LINE = 22    # εκτίμηση χαρακτήρων ανά γραμμή (το κείμενο έχει πλάτος 360 px, έντονα γράμματα)
 ACTIVE = 'Window.IsActive(%s)' % XML
 
 _lock = threading.RLock()
@@ -43,6 +47,18 @@ def _lost(window):
     return window.seen
 
 
+def lines(text):
+    """
+    Πόσες γραμμές θα πιάσει το μήνυμα (ανάμεσα MIN_LINES και MAX_LINES). Το skin δεν μπορεί να το μετρήσει,
+    οπότε το υπολογίζουμε εδώ και μεγαλώνει το πλαίσιο ανάλογα (ιδιότητα lines). Η εκτίμηση γέρνει προς το μεγαλύτερο.
+    """
+    total = 0
+    for part in re.split(r'\[CR\]', text or '', flags=re.I):
+        part = re.sub(r'\[/?[A-Za-z]+(?:[ =][^\]]*)?\]', '', part)
+        total += max(1, len(textwrap.wrap(part, CHARS_PER_LINE) or ['']))
+    return max(MIN_LINES, min(MAX_LINES, total))
+
+
 def _render():
     global _window
     is_new = _window is None or _lost(_window)
@@ -56,6 +72,7 @@ def _render():
     _window.setProperty('percent', '' if percent is None else '%d%%' % percent)
     _window.setProperty('percentvalue', '' if percent is None else '%d' % percent)
     _window.setProperty('working', _state['working'])
+    _window.setProperty('lines', str(lines(_state['message'])))
     if is_new:
         _window.show()
 
