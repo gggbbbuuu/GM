@@ -331,8 +331,8 @@ class SubzTVProvider(Provider):
         if self._is_page(body):
             raise ProviderError("SubzTV: the site answered with a page instead of the subtitle")
         if body[:4] == b"Rar!":
-            body = self._unrar(body, media)
-        if data.get("pack"):
+            body = self._unrar(body, media, data.get("pack"))  # one subtitle, also out of a season pack
+        elif data.get("pack"):
             body = self._from_pack(body, media)
         return extract_subtitle(body, media)
 
@@ -374,7 +374,7 @@ class SubzTVProvider(Provider):
             raise ProviderError("SubzTV: download failed (HTTP %d)" % resp.status)
         return resp.body
 
-    def _unrar(self, body, media=None):
+    def _unrar(self, body, media=None, pack=False):
         """RAR archives are opened with Kodi's archive support (vfs.libarchive), not available outside Kodi."""
         try:
             import xbmcvfs
@@ -382,6 +382,8 @@ class SubzTVProvider(Provider):
             raise ProviderError("SubzTV: RAR archive not supported here")
         import tempfile
 
+        if pack and (media is None or not media.is_episode):
+            raise ProviderError("SubzTV: season pack not usable here")
         folder = tempfile.mkdtemp(prefix="subztv_")
         path = os.path.join(folder, "sub.rar")
         try:
@@ -390,10 +392,24 @@ class SubzTVProvider(Provider):
             from urllib.parse import quote
 
             root = "archive://%s/" % quote(path.replace("\\", "/"), safe="")
-            _dirs, files = xbmcvfs.listdir(root)
-            names = [f for f in files if f.lower().endswith((".srt", ".sub", ".ass", ".ssa", ".vtt"))]
-            if not names:
+            # 2026-12-23 (user report: a season pack with its episodes in a folder): the folders are read too
+            found, pending, listed = [], [""], False
+            while pending and len(found) + len(pending) < 500:
+                inside = pending.pop(0)
+                dirs, files = xbmcvfs.listdir(root + inside)
+                listed = listed or bool(dirs or files)
+                pending += [inside + d + "/" for d in dirs]
+                found += [inside + f for f in files]
+            if not listed:
                 raise ProviderError("SubzTV: RAR archive could not be read (vfs.libarchive missing?)")
+            names = [f for f in found if f.lower().endswith((".srt", ".sub", ".ass", ".ssa", ".vtt"))]
+            if not names:
+                raise ProviderError("SubzTV: no subtitle file in the RAR archive")
+            if pack:  # only the episode asked for, never another one
+                wanted = (media.season, media.episode)
+                names = [n for n in names if matching.parse_episode(n.split("/")[-1]) == wanted]
+                if not names:
+                    raise ProviderError("SubzTV: this episode is not in the season pack")
             if media is not None:
                 names.sort(key=lambda n: (matching.match_score(n, media) is not None,
                                           matching.match_score(n, media) or 0), reverse=True)
