@@ -37,6 +37,8 @@
         <setting id="url.sootio" type="text" label="Custom Domain:" default="" visible="eq(-1,true)" subsetting="true" />
         <setting id="provider.telepisodes" type="bool" label="TELEPISODES    [COLOR dimgrey][I]https://telepisodes.org[/I][/COLOR]" default="false" />
         <setting id="url.telepisodes" type="text" label="Custom Domain:" default="" visible="eq(-1,true)" subsetting="true" />
+        <setting id="provider.vidnest" type="bool" label="VIDNEST" default="true" />
+        <setting id="url.vidnest" type="text" label="Custom Domain:" default="" visible="eq(-1,true)" subsetting="true" />
         <setting id="provider.vidsrc" type="bool" label="VIDSRC" default="true" />
         <setting id="url.vidsrc" type="text" label="Custom Domain:" default="" visible="eq(-1,true)" subsetting="true" />
         <setting id="provider.vixsrc" type="bool" label="VIXSRC" default="true" />
