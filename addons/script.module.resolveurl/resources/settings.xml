@@ -353,6 +353,10 @@
 		<setting id="DzenResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="DzenResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="DzenResolver_login" type="bool" label="login" default="true" visible="false"/>
+		<setting label="EasySyncr" type="lsep"/>
+		<setting id="EasySyncrResolver_priority" type="number" label="Priority" default="100"/>
+		<setting id="EasySyncrResolver_enabled" type="bool" label="Enabled" default="true"/>
+		<setting id="EasySyncrResolver_login" type="bool" label="login" default="true" visible="false"/>
 		<setting label="EmbedGram" type="lsep"/>
 		<setting id="EmbedGramResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="EmbedGramResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -365,12 +369,12 @@
 		<setting id="EmbedRiseResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="EmbedRiseResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="EmbedRiseResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 4">
 		<setting label="EnterVideo" type="lsep"/>
 		<setting id="EnterVideoResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="EnterVideoResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="EnterVideoResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 4">
 		<setting label="Facebook" type="lsep"/>
 		<setting id="FacebookResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="FacebookResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -440,12 +444,12 @@
 		<setting id="FireStreamResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="FireStreamResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="FireStreamResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 5">
 		<setting label="FlyFile" type="lsep"/>
 		<setting id="FlyFileResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="FlyFileResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="FlyFileResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 5">
 		<setting label="ForaFile" type="lsep"/>
 		<setting id="ForaFileResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="ForaFileResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -515,12 +519,12 @@
 		<setting id="HXFileResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="HXFileResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="HXFileResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 6">
 		<setting label="IndaVideo" type="lsep"/>
 		<setting id="IndaVideoResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="IndaVideoResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="IndaVideoResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 6">
 		<setting label="ItemFix" type="lsep"/>
 		<setting id="ItemFixResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="ItemFixResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -589,12 +593,12 @@
 		<setting id="MightyUploadResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="MightyUploadResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="MightyUploadResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 7">
 		<setting label="MixDrop" type="lsep"/>
 		<setting id="MixDropResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="MixDropResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="MixDropResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 7">
 		<setting label="MP4Upload" type="lsep"/>
 		<setting id="MP4UploadResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="MP4UploadResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -663,12 +667,12 @@
 		<setting id="ReviewTechResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="ReviewTechResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="ReviewTechResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 8">
 		<setting label="Rootz" type="lsep"/>
 		<setting id="RootzResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="RootzResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="RootzResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 8">
 		<setting label="Rumble" type="lsep"/>
 		<setting id="RumbleResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="RumbleResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -689,6 +693,10 @@
 		<setting id="SecVideoResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="SecVideoResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="SecVideoResolver_login" type="bool" label="login" default="true" visible="false"/>
+		<setting label="Seen" type="lsep"/>
+		<setting id="SeenResolver_priority" type="number" label="Priority" default="100"/>
+		<setting id="SeenResolver_enabled" type="bool" label="Enabled" default="true"/>
+		<setting id="SeenResolver_login" type="bool" label="login" default="true" visible="false"/>
 		<setting label="Send" type="lsep"/>
 		<setting id="SendResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="SendResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -733,6 +741,8 @@
 		<setting id="StreamEmbedResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="StreamEmbedResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="StreamEmbedResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 9">
 		<setting label="Streamix" type="lsep"/>
 		<setting id="StreamixResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="StreamixResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -741,8 +751,6 @@
 		<setting id="StreamOriginResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="StreamOriginResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="StreamOriginResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 9">
 		<setting label="StreamoUpload" type="lsep"/>
 		<setting id="StreamoUploadResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="StreamoUploadResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -759,6 +767,10 @@
 		<setting id="StreamUpResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="StreamUpResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="StreamUpResolver_login" type="bool" label="login" default="true" visible="false"/>
+		<setting label="StreamVin" type="lsep"/>
+		<setting id="StreamVinResolver_priority" type="number" label="Priority" default="100"/>
+		<setting id="StreamVinResolver_enabled" type="bool" label="Enabled" default="true"/>
+		<setting id="StreamVinResolver_login" type="bool" label="login" default="true" visible="false"/>
 		<setting label="StreamWish" type="lsep"/>
 		<setting id="StreamWishResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="StreamWishResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -803,6 +815,8 @@
 		<setting id="TVLogyResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="TVLogyResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="TVLogyResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 10">
 		<setting label="Twitch" type="lsep"/>
 		<setting id="TwitchResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="TwitchResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -816,8 +830,6 @@
 		<setting id="UFOloadResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="UFOloadResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="UFOloadResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 10">
 		<setting label="UpBolt" type="lsep"/>
 		<setting id="UpBoltResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="UpBoltResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -878,6 +890,8 @@
 		<setting id="VidBasicResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidBasicResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VidBasicResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 11">
 		<setting label="VidBasicLive" type="lsep"/>
 		<setting id="VidBasicLiveResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidBasicLiveResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -890,8 +904,6 @@
 		<setting id="VideaResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VideaResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VideaResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 11">
 		<setting label="Vidello" type="lsep"/>
 		<setting id="VidelloResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidelloResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -936,6 +948,10 @@
 		<setting id="VidHlsResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidHlsResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VidHlsResolver_login" type="bool" label="login" default="true" visible="false"/>
+		<setting label="Vidlago" type="lsep"/>
+		<setting id="VidlagoResolver_priority" type="number" label="Priority" default="100"/>
+		<setting id="VidlagoResolver_enabled" type="bool" label="Enabled" default="true"/>
+		<setting id="VidlagoResolver_login" type="bool" label="login" default="true" visible="false"/>
 		<setting label="VidLook" type="lsep"/>
 		<setting id="VidLookResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidLookResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -948,6 +964,8 @@
 		<setting id="VidMolyResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidMolyResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VidMolyResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 12">
 		<setting label="VidMX" type="lsep"/>
 		<setting id="VidMXResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidMXResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -964,8 +982,6 @@
 		<setting id="VidoResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidoResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VidoResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 12">
 		<setting label="Vidora" type="lsep"/>
 		<setting id="VidoraResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VidoraResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -1022,6 +1038,8 @@
 		<setting id="VimeosResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VimeosResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VimeosResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 13">
 		<setting label="Vinovo" type="lsep"/>
 		<setting id="VinovoResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VinovoResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -1038,8 +1056,6 @@
 		<setting id="VixStreamResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VixStreamResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="VixStreamResolver_login" type="bool" label="login" default="true" visible="false"/>
-	</category>
-	<category label="Resolvers 13">
 		<setting label="VK" type="lsep"/>
 		<setting id="VKResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="VKResolver_enabled" type="bool" label="Enabled" default="true"/>
@@ -1097,6 +1113,8 @@
 		<setting id="WrzucajResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="WrzucajResolver_enabled" type="bool" label="Enabled" default="true"/>
 		<setting id="WrzucajResolver_login" type="bool" label="login" default="true" visible="false"/>
+	</category>
+	<category label="Resolvers 14">
 		<setting label="Yandex" type="lsep"/>
 		<setting id="YandexResolver_priority" type="number" label="Priority" default="100"/>
 		<setting id="YandexResolver_enabled" type="bool" label="Enabled" default="true"/>
